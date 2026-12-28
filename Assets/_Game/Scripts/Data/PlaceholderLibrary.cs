@@ -18,6 +18,13 @@ namespace Game.Data
         public GameObject characterPlaceholder;
         public Sprite genericIcon;
 
+        [Header("Bonus de loadout (vide = primitive de secours)")]
+        public GameObject turretModel;
+        public GameObject mineModel;
+        public GameObject carePackageModel;
+        public GameObject petModel;
+        public AnimationLibrary petAnimations;
+
         public GameObject GetWeaponPlaceholder(WeaponCategory category)
         {
             foreach (var entry in weaponPlaceholders)

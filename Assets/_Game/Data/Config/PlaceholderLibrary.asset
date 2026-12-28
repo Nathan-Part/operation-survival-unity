@@ -16,3 +16,8 @@ MonoBehaviour:
   enemyPlaceholder: {fileID: 8771091787928289351, guid: cd44bdee40fdd8f49978adf02e8b3bda, type: 3}
   characterPlaceholder: {fileID: 8771091787928289351, guid: f2e48d4d61522a94393e740759f5a4b0, type: 3}
   genericIcon: {fileID: 0}
+  turretModel: {fileID: -7049581264783335834, guid: 7bebee0914c244d499be4592099fc98f, type: 3}
+  mineModel: {fileID: 7406374615776627323, guid: 1ebd099fe89f5fc418966a1a04e3522c, type: 3}
+  carePackageModel: {fileID: 1568160758076107062, guid: f3329bfbecea0f14386ac5728fe6eed0, type: 3}
+  petModel: {fileID: 8771091787928289351, guid: 96a6a9487fdf4d74bbe3dee9742e564f, type: 3}
+  petAnimations: {fileID: 11400000, guid: df4506f1590a108419dbc0d69086550e, type: 2}

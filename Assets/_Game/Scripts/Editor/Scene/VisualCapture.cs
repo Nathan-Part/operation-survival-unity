@@ -9,7 +9,7 @@ namespace Game.Runtime.Editor
 {
     /// Captures de contrôle visuel en ligne de commande (aucune fenêtre, aucune scène du projet modifiée) :
     /// Unity -batchmode -quit -executeMethod Game.Runtime.Editor.VisualCapture.Enemies -captureOut dossier -captureIds grenadier,bomber
-    /// Méthodes : AssignAndCapture, Enemies, Masks, Weapons, Objects. Rendu URP réel, modèles et clips du projet.
+    /// Méthodes : AssignAndCapture, Enemies, Masks, Weapons, Objects, EnemyActions, LoadoutProps. Rendu URP réel, modèles et clips du projet.
     public static class VisualCapture
     {
         const int W = 360, H = 460;
@@ -141,6 +141,61 @@ namespace Game.Runtime.Editor
                 UnityEngine.Object.DestroyImmediate(vm.gameObject); cam.fieldOfView = fov;
                 Save(sheet, $"arme-{w.id}");
             }
+        }
+
+        /// Attaque et mort de chaque ennemi, en trois instants.
+        public static void EnemyActions()
+        {
+            var cam = Stage(); var db = Db; var lib = db.animationLibrary;
+            var wanted = Array.FindAll(db.enemies, e => e != null && e.modelPrefab != null && Wanted(e.id));
+            var sheet = new Texture2D(W * 6, H * wanted.Length, TextureFormat.RGB24, false);
+            for (int i = 0; i < wanted.Length; i++)
+            {
+                var e = wanted[i];
+                for (int a = 0; a < 6; a++)
+                {
+                    var go = Spawn(e.modelPrefab, 1f);
+                    Pose(go, a < 3 ? lib.attack : lib.dead, new[] { 0.2f, 0.45f, 0.7f, 0.3f, 0.6f, 0.98f }[a]);
+                    Aim(cam, new Vector3(0f, 0.8f, 0f), 35f, 5f, 12f);
+                    Shoot(cam, sheet, a, i, wanted.Length);
+                    UnityEngine.Object.DestroyImmediate(go);
+                }
+            }
+            Save(sheet, "ennemis-attaque-mort");
+        }
+
+        /// Bonus de loadout tels que le jeu les crée : tourelle, mine, colis, chien (arrêt, marche, attaque), avec un héros pour l'échelle.
+        public static void LoadoutProps()
+        {
+            AssignImportedArt.Assign();
+            var cam = Stage(); var db = Db; var props = db.placeholders;
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            var hero = Spawn(db.characters[1].ResolveModel(props), 1f); Pose(hero, db.animationLibrary.idle, 0.3f);
+            hero.transform.position = Vector3.left * 1.1f;
+            var spawn = new Func<GameObject>[]
+            {
+                () => Turret.Deploy(Vector3.zero, null, props.turretModel).gameObject,
+                () => ProximityMine.Place(Vector3.zero, null, props.mineModel).gameObject,
+                () => CarePackage.Spawn(Vector3.zero, null, null, null, 0, props.carePackageModel).gameObject,
+                () => PetController.Summon(Vector3.zero, null, null, props.petModel).gameObject,
+            };
+            var sheet = new Texture2D(W * 4, H * 6, TextureFormat.RGB24, false);
+            for (int row = 0; row < 6; row++)
+            {
+                var go = spawn[Mathf.Min(row, 3)]();
+                if (row >= 3)
+                {
+                    var clips = props.petAnimations;
+                    Pose(go.transform.GetChild(0).gameObject, row == 5 ? clips.attack : clips.walk, row == 3 ? 0f : row == 4 ? 0.3f : 0.55f);
+                }
+                for (int a = 0; a < 4; a++)
+                {
+                    Aim(cam, new Vector3(-0.4f, 0.7f, 0f), new[] { 0f, 40f, 90f, 180f }[a], 5f, 10f);
+                    Shoot(cam, sheet, a, row, 6);
+                }
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+            Save(sheet, "bonus-loadout");
         }
 
         /// Tous les modèles du dossier Accessories (reliés ou non), une ligne chacun : face, trois-quarts, profil, dos.

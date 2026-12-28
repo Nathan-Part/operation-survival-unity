@@ -6,11 +6,9 @@ namespace Game.Runtime
     {
         const float PickupR = 1.8f; const int Money = 150;
         Transform player; MetaProgress meta; PlayerHealth health; int seed;
-        public static CarePackage Spawn(Vector3 pos, Transform player, MetaProgress meta, PlayerHealth health, int seed)
+        public static CarePackage Spawn(Vector3 pos, Transform player, MetaProgress meta, PlayerHealth health, int seed, GameObject model = null)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "CarePackage";
-            go.transform.position = pos + Vector3.up * 0.25f; go.transform.localScale = Vector3.one * 0.5f;
-            foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+            var go = PropVisual.Create("CarePackage", pos, 0.25f, model, PrimitiveType.Cube, 0.5f);
             var p = go.AddComponent<CarePackage>(); p.player = player; p.meta = meta; p.health = health; p.seed = seed; return p;
         }
         void Update()

@@ -158,15 +158,17 @@ namespace Game.Runtime
                 { "dog", db.economyConfig.loadoutThresholds.dog },
             };
             loadout.Init(save.selectedLoadout, loadoutThresholds, waveManager);
-            loadout.SetTrigger("mine", () => ProximityMine.Place(GroundInFront(motor, 1.5f), waveManager));
-            loadout.SetTrigger("turret", () => Turret.Deploy(GroundInFront(motor, 1.5f), waveManager));
+            var props = db.placeholders; // peut être absent : primitives de secours
+            loadout.SetTrigger("mine", () => ProximityMine.Place(GroundInFront(motor, 1.5f), waveManager, props != null ? props.mineModel : null));
+            loadout.SetTrigger("turret", () => Turret.Deploy(GroundInFront(motor, 1.5f), waveManager, props != null ? props.turretModel : null));
             loadout.SetTrigger("airstrike", () => Airstrike.CallOnAim(this, weapon.aimCamera, waveManager));
-            loadout.SetTrigger("carepackage", () => CarePackage.Spawn(GroundInFront(motor, 2f), motor.transform, meta, health, Time.frameCount));
-            loadout.SetTrigger("dog", () => PetController.Summon(GroundInFront(motor, 1.2f), motor.transform, waveManager, null)); // modèle pets/chien2 à copier plus tard (T15)
+            loadout.SetTrigger("carepackage", () => CarePackage.Spawn(GroundInFront(motor, 2f), motor.transform, meta, health, Time.frameCount, props != null ? props.carePackageModel : null));
+            loadout.SetTrigger("dog", () => PetController.Summon(GroundInFront(motor, 1.2f), motor.transform, waveManager,
+                props != null ? props.petModel : null, props != null ? props.petAnimations : null));
             if (view.inputBridge != null) view.inputBridge.loadout = loadout;
 
             // Caisse de ravitaillement auto (web #156) : toutes les 4 vagues nettoyées
-            waveManager.CarePackageDue += () => CarePackage.Spawn(GroundInFront(motor, 2f), motor.transform, meta, health, Time.frameCount);
+            waveManager.CarePackageDue += () => CarePackage.Spawn(GroundInFront(motor, 2f), motor.transform, meta, health, Time.frameCount, props != null ? props.carePackageModel : null);
 
             // Suivi de partie (Lot 6, T23) : succès/contrats quotidiens/level-up, toasts HUD.
             var tracker = motor.gameObject.AddComponent<RunTracker>();

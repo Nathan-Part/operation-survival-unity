@@ -185,7 +185,7 @@ namespace Game.Runtime.Editor
                     accessoryModels++;
                 }
             }
-            int objects = AssignObjects(db);
+            int objects = AssignObjects(db) + AssignLoadoutProps(library);
             int enemyModels = AssignEnemyModels(db.enemies, AssetDatabase.LoadAssetAtPath<GameObject>);
 
             AssetDatabase.SaveAssets();
@@ -217,6 +217,36 @@ namespace Game.Runtime.Editor
             foreach (var p in db.powerUps)
                 if (p != null && !string.IsNullOrEmpty(p.id)) Fill(p, ref p.modelPrefab, $"{ObjectFolder}{p.id.Replace('_', '-')}.glb", ref count);
             return count;
+        }
+
+        const string PetPath = "Assets/_Game/Art/Pets/chien2.glb";
+        const string PetAnimationsPath = "Assets/_Game/Data/Config/PetAnimationLibrary.asset";
+
+        /// Tourelle, mine, colis et chien de guerre. Ne remplit que les champs vides.
+        static int AssignLoadoutProps(PlaceholderLibrary library)
+        {
+            int count = 0;
+            Fill(library, ref library.turretModel, ObjectFolder + "turret.glb", ref count);
+            Fill(library, ref library.mineModel, ObjectFolder + "mine.glb", ref count);
+            Fill(library, ref library.carePackageModel, ObjectFolder + "care-package.glb", ref count);
+            Fill(library, ref library.petModel, PetPath, ref count);
+            if (library.petAnimations != null || library.petModel == null) return count;
+            var clips = AssetDatabase.LoadAssetAtPath<AnimationLibrary>(PetAnimationsPath);
+            if (clips == null)
+            {
+                clips = ScriptableObject.CreateInstance<AnimationLibrary>();
+                AssetDatabase.CreateAsset(clips, PetAnimationsPath);
+            }
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(PetPath))
+            {
+                if (!(asset is AnimationClip clip)) continue;
+                if (clip.name.Contains("Walk")) clips.walk = clip;
+                if (clip.name.Contains("Attack")) clips.attack = clip;
+            }
+            EditorUtility.SetDirty(clips);
+            library.petAnimations = clips;
+            EditorUtility.SetDirty(library);
+            return count + 1;
         }
 
         static string IconPath(string file) => $"Assets/_Game/Art/UI/Objects/{file}.png";

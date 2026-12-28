@@ -73,6 +73,12 @@ namespace Game.Runtime
             currentLoops = loop;
         }
 
+        /// Vitesse de lecture du clip courant (0 = pose figée, comme walkAction.paused du web).
+        public void SetRate(float rate)
+        {
+            if (built && currentSlot >= 0) playables[currentSlot].SetSpeed(rate);
+        }
+
         public bool IsPlaying(AnimRole role) => currentSlot == (int)role;
 
         /// Task 13 (danses boutique) : joue un clip ad-hoc (hors AnimRole, ex. DanceData.animationClip)

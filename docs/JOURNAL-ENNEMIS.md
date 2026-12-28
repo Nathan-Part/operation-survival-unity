@@ -30,3 +30,5 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Costumes Insect-Viber et Skeleton-Ram : une seule vue de face. Le dos, le plus visible en 3e personne, serait inventé -> non tentés, affichage actuel conservé.
 - Chien `chien2` : un modèle animé existe déjà à côté de l'image (`chien-rigged.glb`) -> rien fabriqué, il reste à l'importer (TODO 6 de la roadmap).
 - Gadgets (energy-cell, repair-drone, scanner, teleport-beacon) : images arrivées à 02:11, vues seulement au contrôle final. Trophées à cristal, aucune fiche dans le jeu, volume mauvais de trois-quarts -> 1 essai, non livrés (`echec-gadgets.jpg`).
+- Correction : `chien-rigged.glb` (bête violette) ne correspond pas à l'image `chien2.png` (chien robot), contrairement à ce que j'avais noté. Le modèle du jeu web est importé avec ses textures réduites (8,8 -> 1,1 Mo) ; le chien robot n'est pas modélisé.
+- Tourelle, mine et colis : ils existent dans le jeu comme bonus de loadout, sans fiche. Modèles reliés via `PlaceholderLibrary`, primitive de secours conservée. Règles de jeu inchangées.

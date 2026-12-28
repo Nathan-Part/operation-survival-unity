@@ -1,3 +1,4 @@
+using Game.Data;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -8,6 +9,7 @@ namespace Game.Runtime
     public class PetController : MonoBehaviour
     {
         const float Hp0 = 150f, Despawn = 30f, AtkDmg = 12f, AtkCd = 1.4f, HitRange = 1.9f, Retaliate = 10f, SpeedFollow = 3.4f, SpeedChase = 4.6f; // web: pet.js
+        const float TargetHeight = 0.9f, AttackAnimSeconds = 22f / 24f, Fade = 0.12f, ChaseAnimRate = 1.4f; // web: PET_TARGET_H, ATTACK_DURATION, timeScale
 
         public float Hp { get; private set; } = Hp0;
         public float MaxHp => Hp0;
@@ -20,9 +22,10 @@ namespace Game.Runtime
         WaveManager waves;
         NavMeshAgent agent;
         PetState state = PetState.Idle;
-        float diesAt, nextAtk;
+        AnimationDriver driver;
+        float diesAt, nextAtk, attackAnimEnd;
 
-        public static PetController Summon(Vector3 pos, Transform player, WaveManager waves, GameObject model)
+        public static PetController Summon(Vector3 pos, Transform player, WaveManager waves, GameObject model, AnimationLibrary animations = null)
         {
             var go = new GameObject("WarDog");
             go.transform.position = pos;
@@ -30,18 +33,56 @@ namespace Game.Runtime
             agent.radius = 0.4f;
             agent.height = 0.9f;
             agent.speed = SpeedFollow;
+            var p = go.AddComponent<PetController>();
             if (model != null)
             {
                 var v = Instantiate(model, go.transform);
-                v.transform.localScale = Vector3.one * 0.5f; // moitié du joueur (README)
+                FitToGround(v.transform, go.transform);
+                if (animations != null)
+                {
+                    var animator = v.GetComponent<Animator>();
+                    if (animator == null) animator = v.AddComponent<Animator>();
+                    p.driver = v.AddComponent<AnimationDriver>();
+                    p.driver.Bind(animator, animations);
+                }
             }
-            var p = go.AddComponent<PetController>();
             p.player = player;
             p.waves = waves;
             p.agent = agent;
             p.diesAt = Time.time + Despawn;
             Current = p;
             return p;
+        }
+
+        /// Hauteur normalisée sur le squelette et pattes au sol (web: groundAndScale).
+        static void FitToGround(Transform visual, Transform root)
+        {
+            if (!BoneRange(visual, root, out float low, out float high) || high - low < 1e-4f) return;
+            visual.localScale *= TargetHeight / (high - low);
+            BoneRange(visual, root, out low, out _);
+            visual.localPosition += Vector3.down * low;
+        }
+
+        static bool BoneRange(Transform visual, Transform root, out float low, out float high)
+        {
+            low = float.MaxValue; high = float.MinValue;
+            foreach (var skin in visual.GetComponentsInChildren<SkinnedMeshRenderer>())
+                foreach (var bone in skin.bones)
+                {
+                    if (bone == null) continue;
+                    float y = root.InverseTransformPoint(bone.position).y;
+                    low = Mathf.Min(low, y); high = Mathf.Max(high, y);
+                }
+            return high >= low;
+        }
+
+        /// Marche en déplacement, pose figée à l'arrêt, coup de patte à l'attaque (web: setWalking/startAttack).
+        void Animate()
+        {
+            if (driver == null || Time.time < attackAnimEnd) return;
+            driver.Play(AnimRole.Walk, Fade);
+            bool moving = state == PetState.Follow || state == PetState.Chase;
+            driver.SetRate(!moving ? 0f : state == PetState.Chase ? ChaseAnimRate : 1f);
         }
 
         EnemyHealth Nearest(out float dist)
@@ -80,6 +121,9 @@ namespace Game.Runtime
                     {
                         target.ApplyDamage(Mathf.RoundToInt(AtkDmg));
                         nextAtk = Time.time + AtkCd;
+                        Vector3 toTarget = target.transform.position - transform.position; toTarget.y = 0f;
+                        if (toTarget.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toTarget);
+                        if (driver != null) { driver.Play(AnimRole.Attack, Fade, loop: false); attackAnimEnd = Time.time + AttackAnimSeconds; }
                         if (!target.IsDead) Hp -= Retaliate; // riposte web
                     }
                     break;
@@ -87,6 +131,7 @@ namespace Game.Runtime
                     agent.ResetPath();
                     break;
             }
+            Animate();
         }
 
         void OnDestroy()

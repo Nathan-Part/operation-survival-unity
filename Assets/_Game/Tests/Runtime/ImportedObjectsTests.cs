@@ -70,6 +70,31 @@ namespace Game.Runtime.Tests
             }
         }
 
+        static PlaceholderLibrary Props => AssetDatabase.LoadAssetAtPath<PlaceholderLibrary>("Assets/_Game/Data/Config/PlaceholderLibrary.asset");
+
+        [Test]
+        public void LoadoutProps_AreAssigned()
+        {
+            Assert.IsNotNull(Props.turretModel); Assert.IsNotNull(Props.mineModel); Assert.IsNotNull(Props.carePackageModel); Assert.IsNotNull(Props.petModel);
+            Assert.IsNotNull(Props.petAnimations.walk); Assert.IsNotNull(Props.petAnimations.attack);
+        }
+
+        [Test]
+        public void PropVisual_ModelRestsOnGround_AndFallsBackToPrimitive()
+        {
+            var ground = new Vector3(2f, 1f, 3f);
+            var withModel = PropVisual.Create("a", ground, 0.5f, Props.turretModel, PrimitiveType.Cube, 0.3f);
+            var without = PropVisual.Create("b", ground, 0.5f, null, PrimitiveType.Cube, 0.3f);
+            try
+            {
+                Assert.AreEqual(1f, withModel.GetComponentInChildren<Renderer>().bounds.min.y, 0.01f, "posé au sol");
+                Assert.AreEqual(1.5f, withModel.transform.position.y, 1e-4f);
+                Assert.AreEqual(0.3f, without.transform.GetChild(0).localScale.x, 1e-4f, "primitive de secours");
+                Assert.IsFalse(without.GetComponentInChildren<Collider>().enabled);
+            }
+            finally { Object.DestroyImmediate(withModel); Object.DestroyImmediate(without); }
+        }
+
         [Test]
         public void PowerUpPickup_UsesModelWhenPresent_AndColoredOrbOtherwise()
         {

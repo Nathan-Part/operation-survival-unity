@@ -6,11 +6,9 @@ namespace Game.Runtime
     {
         const float Range = 15f, FireCd = 0.5f, Dmg = 12f, Duration = 20f; // web: TURRET_RANGE/FIRE_CD/DMG/DURATION
         WaveManager waves; float diesAt, nextFire;
-        public static Turret Deploy(Vector3 pos, WaveManager waves)
+        public static Turret Deploy(Vector3 pos, WaveManager waves, GameObject model = null)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); go.name = "Turret";
-            go.transform.position = pos + Vector3.up * 0.5f; go.transform.localScale = new Vector3(0.5f, 0.5f, 0.5f);
-            foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+            var go = PropVisual.Create("Turret", pos, 0.5f, model, PrimitiveType.Cylinder, 0.5f);
             var t = go.AddComponent<Turret>(); t.waves = waves; t.diesAt = Time.time + Duration; return t;
         }
         void Update()
@@ -20,7 +18,13 @@ namespace Game.Runtime
             EnemyHealth best = null; float bestD = Range;
             foreach (var e in waves.Alive)
             { if (e == null || e.IsDead) continue; float d = Vector3.Distance(transform.position, e.transform.position); if (d <= bestD) { bestD = d; best = e; } }
+            if (best != null) FaceTarget(best.transform.position);
             if (best != null) { best.ApplyDamage(Mathf.RoundToInt(Dmg)); nextFire = Time.time + FireCd; }
+        }
+        void FaceTarget(Vector3 target)
+        {
+            Vector3 d = target - transform.position; d.y = 0f;
+            if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(d);
         }
     }
 }

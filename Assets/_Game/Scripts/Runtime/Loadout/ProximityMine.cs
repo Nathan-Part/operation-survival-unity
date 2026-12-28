@@ -6,11 +6,9 @@ namespace Game.Runtime
     {
         const float DetectR = 2f, ExplodeR = 4f, Damage = 200f, ArmSeconds = 1f; // web: MINE_DETECT_R/EXPLODE_R/DAMAGE, armement 1s
         WaveManager waves; float armedAt;
-        public static ProximityMine Place(Vector3 pos, WaveManager waves)
+        public static ProximityMine Place(Vector3 pos, WaveManager waves, GameObject model = null)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = "Claymore";
-            go.transform.position = pos; go.transform.localScale = Vector3.one * 0.3f;
-            foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+            var go = PropVisual.Create("Claymore", pos, 0f, model, PrimitiveType.Cube, 0.3f);
             var m = go.AddComponent<ProximityMine>(); m.waves = waves; m.armedAt = Time.time + ArmSeconds; return m;
         }
         void Update()
