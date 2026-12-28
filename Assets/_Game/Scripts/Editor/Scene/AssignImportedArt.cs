@@ -33,6 +33,16 @@ namespace Game.Runtime.Editor
             ("cost:insect", "Assets/_Game/Art/UI/Accessories/insect-viber-suit.png"),
             ("cost:bone", "Assets/_Game/Art/UI/Accessories/skeleton-ram-suit.png"),
         };
+
+        // Modèles 3D des accessoires (accrochés à la tête par HeadAccessory).
+        static readonly (string id, string path)[] AccessoryModels =
+        {
+            ("helm:skull-ram", "Assets/_Game/Art/Accessories/crane-belier.glb"),
+        };
+
+        /// Un modèle dédié par type d'ennemi : déposer `enemie-<id>.glb` dans ce dossier suffit.
+        public static string EnemyModelPath(string enemyId) => $"Assets/_Game/Art/Enemies/enemie-{enemyId}.glb";
+
         // ar-15.glb mesuré ~2,00 m de long tel qu'exporté (mesh brut, aucune correction d'échelle
         // dans le GLB) — un AR-15 réel fait ~0,85-1,00 m : défaut d'export Blender (même famille de
         // problème que d'autres GLB du projet). Corrigé ici en attendant un ré-export à la bonne
@@ -140,8 +150,41 @@ namespace Game.Runtime.Editor
                 }
             }
 
+            // 6. Modèles 3D des accessoires et des ennemis
+            int accessoryModels = 0;
+            foreach (var (id, path) in AccessoryModels)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                if (model == null) { Debug.LogWarning($"AssignImportedArt: GLB manquant {path}"); continue; }
+                foreach (var accessory in db.accessories)
+                {
+                    if (accessory == null || accessory.id != id || accessory.modelPrefab != null) continue;
+                    accessory.modelPrefab = model;
+                    EditorUtility.SetDirty(accessory);
+                    accessoryModels++;
+                }
+            }
+            int enemyModels = AssignEnemyModels(db.enemies, AssetDatabase.LoadAssetAtPath<GameObject>);
+
             AssetDatabase.SaveAssets();
-            Debug.Log($"AssignImportedArt: OK - placeholders branches, {assigned} modele(s) de perso, {clips} clip(s) d'animation assigne(s), {accessoryImages} image(s) d'accessoire assignee(s).");
+            Debug.Log($"AssignImportedArt: OK - placeholders branches, {assigned} modele(s) de perso, {clips} clip(s) d'animation assigne(s), {accessoryImages} image(s) et {accessoryModels} modele(s) d'accessoire, {enemyModels} modele(s) d'ennemi assigne(s).");
+        }
+
+        /// Relie chaque type d'ennemi à son GLB quand il existe. Sans GLB, la fiche reste vide et le
+        /// modèle générique continue de servir ; une assignation déjà faite n'est jamais écrasée.
+        public static int AssignEnemyModels(EnemyData[] enemies, System.Func<string, GameObject> load)
+        {
+            int count = 0;
+            foreach (var enemy in enemies)
+            {
+                if (enemy == null || string.IsNullOrEmpty(enemy.id) || enemy.modelPrefab != null) continue;
+                var model = load(EnemyModelPath(enemy.id));
+                if (model == null) continue;
+                enemy.modelPrefab = model;
+                EditorUtility.SetDirty(enemy);
+                count++;
+            }
+            return count;
         }
 
         static AnimationClip FirstClipAt(string assetPath)

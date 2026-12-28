@@ -1,0 +1,143 @@
+using System;
+using System.IO;
+using Game.Data;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace Game.Runtime.Editor
+{
+    /// Captures de contrôle visuel en ligne de commande (aucune fenêtre, aucune scène du projet modifiée) :
+    /// Unity -batchmode -quit -executeMethod Game.Runtime.Editor.VisualCapture.Enemies -captureOut dossier -captureIds grenadier,bomber
+    /// Méthodes : AssignAndCapture, Enemies, Masks. Rendu URP réel, modèles et clips du projet.
+    public static class VisualCapture
+    {
+        const int W = 360, H = 460;
+        static readonly float[] Turn = { 0f, 90f, 180f };
+
+        static string Arg(string name, string fallback)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, name);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : fallback;
+        }
+
+        static GameDatabase Db => AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+        static bool Wanted(string id) { string ids = Arg("-captureIds", ""); return ids == "" || Array.IndexOf(ids.Split(','), id) >= 0; }
+
+        static Camera Stage()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.57f, 0.6f);
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional; sun.intensity = 1.1f; sun.transform.rotation = Quaternion.Euler(40f, 200f, 0f);
+            var cam = new GameObject("Cam").AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.42f, 0.45f, 0.5f);
+            cam.fieldOfView = 28f; cam.nearClipPlane = 0.02f;
+            return cam;
+        }
+
+        static void Aim(Camera cam, Vector3 target, float yaw, float distance, float pitch = 6f)
+        {
+            cam.transform.position = target + Quaternion.Euler(-pitch, yaw, 0f) * Vector3.forward * distance;
+            cam.transform.LookAt(target);
+        }
+
+        static void Shoot(Camera cam, Texture2D sheet, int col, int row, int rows)
+        {
+            var rt = RenderTexture.GetTemporary(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB, 4);
+            cam.targetTexture = rt; cam.aspect = (float)W / H; cam.Render();
+            RenderTexture.active = rt;
+            sheet.ReadPixels(new Rect(0, 0, W, H), col * W, (rows - 1 - row) * H);
+            RenderTexture.active = null; cam.targetTexture = null; RenderTexture.ReleaseTemporary(rt);
+        }
+
+        static void Save(Texture2D sheet, string name)
+        {
+            string dir = Arg("-captureOut", "docs/captures-ennemis"); Directory.CreateDirectory(dir);
+            sheet.Apply(); File.WriteAllBytes($"{dir}/{name}.jpg", sheet.EncodeToJPG(88));
+            Debug.Log($"VisualCapture: {dir}/{name}.jpg");
+        }
+
+        static GameObject Spawn(GameObject model, float scale)
+        {
+            var go = UnityEngine.Object.Instantiate(model);
+            go.transform.localScale = Vector3.one * scale;
+            if (go.GetComponent<Animator>() == null) go.AddComponent<Animator>();
+            foreach (var s in go.GetComponentsInChildren<SkinnedMeshRenderer>()) s.updateWhenOffscreen = true;
+            return go;
+        }
+
+        /// Applique la pose puis fige la peau dans un maillage statique : hors Play Mode, le skinning GPU
+        /// ne se met pas à jour entre deux rendus de la même image.
+        static void Pose(GameObject go, AnimationClip clip, float t)
+        {
+            if (clip != null) clip.SampleAnimation(go, t * clip.length);
+            foreach (var skin in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var baked = skin.transform.Find("Baked");
+                if (baked == null)
+                {
+                    baked = new GameObject("Baked", typeof(MeshFilter), typeof(MeshRenderer)).transform;
+                    baked.SetParent(skin.transform, false);
+                    baked.GetComponent<MeshFilter>().sharedMesh = new Mesh();
+                    baked.GetComponent<MeshRenderer>().sharedMaterials = skin.sharedMaterials;
+                }
+                skin.BakeMesh(baked.GetComponent<MeshFilter>().sharedMesh, true);
+                baked.GetComponent<MeshFilter>().sharedMesh.RecalculateBounds();
+                skin.enabled = false;
+            }
+        }
+
+        /// Branche les modèles présents puis capture tout (un seul lancement de Unity).
+        public static void AssignAndCapture() { AssignImportedArt.Assign(); Enemies(); Masks(); }
+
+        /// À ~5 m : face, profil, dos × arrêt, marche, course.
+        public static void Enemies()
+        {
+            var cam = Stage(); var db = Db; var lib = db.animationLibrary; // Stage d'abord : NewScene décharge les assets
+            foreach (var e in db.enemies)
+            {
+                if (e == null || !Wanted(e.id)) continue;
+                var go = Spawn(e.modelPrefab != null ? e.modelPrefab : db.placeholders.GetEnemyPlaceholder(), e.scale);
+                var poses = new[] { (lib.idle, 0.3f), (lib.walk, 0.1f), (lib.run, 0.2f) };
+                var sheet = new Texture2D(W * 9, H, TextureFormat.RGB24, false);
+                for (int p = 0; p < poses.Length; p++)
+                {
+                    Pose(go, poses[p].Item1, poses[p].Item2);
+                    for (int a = 0; a < 3; a++) { Aim(cam, new Vector3(0f, 0.92f * e.scale, 0f), Turn[a], 5f * e.scale); Shoot(cam, sheet, p * 3 + a, 0, 1); }
+                }
+                Save(sheet, $"ennemi-{e.id}");
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        /// Chaque masque 3D sur chaque héros : face, profil, dos, trois-quarts (marche du lobby, idle, course).
+        public static void Masks()
+        {
+            var cam = Stage(); var db = Db; var lib = db.animationLibrary; // Stage d'abord : NewScene décharge les assets
+            foreach (var acc in db.accessories)
+            {
+                if (acc == null || acc.accessoryType != AccessoryType.Helmet || acc.modelPrefab == null || !Wanted(acc.id)) continue;
+                var sheet = new Texture2D(W * 6, H * db.characters.Length, TextureFormat.RGB24, false);
+                for (int c = 0; c < db.characters.Length; c++)
+                {
+                    var go = Spawn(db.characters[c].ResolveModel(db.placeholders), 1f);
+                    Pose(go, lib.lobby, 0.2f);
+                    var mask = HeadAccessory.Attach(go.transform, acc.modelPrefab, acc.fitScale, acc.fitOffset);
+                    for (int a = 0; a < 6; a++)
+                    {
+                        if (a == 4) Pose(go, lib.idle, 0.3f);
+                        if (a == 5) Pose(go, lib.run, 0.2f);
+                        if (a < 4) Aim(cam, mask.transform.position, new[] { 0f, 90f, 180f, 35f }[a], 1.7f);
+                        else Aim(cam, new Vector3(0f, 0.95f, 0f), 30f, 5f);
+                        Shoot(cam, sheet, a, c, db.characters.Length);
+                    }
+                    UnityEngine.Object.DestroyImmediate(go);
+                }
+                Save(sheet, "masque-" + acc.id.Replace("helm:", ""));
+            }
+        }
+    }
+}
