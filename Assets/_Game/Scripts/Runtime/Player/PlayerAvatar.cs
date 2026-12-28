@@ -17,12 +17,13 @@ namespace Game.Runtime
         const float LocoFade = 0.2f;  // web: crossfade loco
         const float DeathFade = 0.18f;
 
-        public void Init(GameObject modelPrefab, AnimationLibrary library, PlayerMotor motor, GameObject weaponModel, float weaponModelScale = 1f, Vector3 weaponModelEuler = default)
+        public void Init(GameObject modelPrefab, AnimationLibrary library, PlayerMotor motor, GameObject weaponModel, float weaponModelScale = 1f, Vector3 weaponModelEuler = default,
+            CharacterData character = null, AccessoryData costume = null)
         {
             this.motor = motor;
             if (modelPrefab == null) return;
 
-            visual = Instantiate(modelPrefab, transform);
+            visual = SuitedModel.Spawn(modelPrefab, character, costume, transform);
             visual.transform.localPosition = Vector3.zero; // pivot GLB aux pieds (hypothèse — corrigée ci-dessous si fausse)
             visual.transform.localRotation = Quaternion.identity;
 

@@ -30,6 +30,7 @@ namespace Game.Runtime
         readonly OverheatModel overheat = new OverheatModel();
 
         AmmoModel ammo;
+        int baseMag;
         float cooldownRemaining;
         bool wasReloading;
         bool firePrev;
@@ -64,7 +65,8 @@ namespace Game.Runtime
             EffectiveCooldown = UpgradeFormulas.WeaponCooldown(weapon.cooldown, levels.fireRate);
             EffectiveDmgMult = UpgradeFormulas.WeaponDamageMult(weapon.dmgMult, levels.damage);
             EffectiveRecoil = UpgradeFormulas.WeaponRecoil(weapon.recoil, levels.recoil);
-            ammo = new AmmoModel(UpgradeFormulas.WeaponMag(weapon.mag, levels.mag), weapon.reload);
+            baseMag = UpgradeFormulas.WeaponMag(weapon.mag, levels.mag);
+            ammo = new AmmoModel(baseMag, weapon.reload);
             Mode = FireModeModel.Default(weapon.id, weapon.semiAuto);
             AmmoChanged?.Invoke(ammo.InMag, ammo.MagSize);
         }
@@ -116,6 +118,12 @@ namespace Game.Runtime
             if (Weapon == null || aimCamera == null) return;
             float dt = Time.deltaTime;
 
+            int mag = baseMag * (powerups != null ? powerups.MagMult : 1); // extended_mag (web #95)
+            if (mag != ammo.MagSize)
+            {
+                ammo.Resize(mag);
+                AmmoChanged?.Invoke(ammo.InMag, ammo.MagSize);
+            }
             ammo.Tick(dt);
             if (wasReloading != ammo.IsReloading)
             {
@@ -151,7 +159,7 @@ namespace Game.Runtime
                 switch (Mode)
                 {
                     case FireMode.Semi:
-                        if (fireEdge) Fire(); // un coup par appui, jamais par frame maintenue
+                        if (fireEdge || (FireHeld && powerups != null && powerups.FullAuto)) Fire(); // full_auto (web #154) ; sinon un coup par appui, jamais par frame maintenue
                         break;
                     case FireMode.Burst:
                         if (fireEdge && burstRoutine == null) burstRoutine = StartCoroutine(BurstRoutine());
@@ -164,6 +172,51 @@ namespace Game.Runtime
 
             if (ammo.InMag == 0 && !ammo.IsReloading)
                 ammo.StartReload(); // l'événement ReloadingChanged partira au prochain Update via wasReloading
+        }
+
+        /// Zone de feu à l'impact (munitions incendiaires) — créée par ConsumableThrower.
+        public event Action<Vector3> IgniteRequested;
+
+        /// Balle perdue dans un mur : petite chance de rebondir sur un ennemi proche (web #101).
+        void TryRicochet(RaycastHit wall, Vector3 direction, float dmgMult)
+        {
+            if (powerups == null || powerups.waves == null) return;
+            if (UnityEngine.Random.value > CombatModifiers.RicochetChance * powerups.RicochetMult) return;
+            var reflected = Vector3.Reflect(direction, wall.normal);
+            foreach (var enemy in powerups.waves.Alive)
+            {
+                if (enemy == null || enemy.IsDead || !CombatModifiers.InRicochetCone(wall.point, reflected, enemy.transform.position)) continue;
+                var body = enemy.transform.position + Vector3.up;
+                TracerRequested?.Invoke(body);
+                enemy.TakeHit(body, dmgMult * CombatModifiers.RicochetDamageMult, wall.point);
+                return; // la liste des vivants a pu changer : on s'arrête au premier touché
+            }
+        }
+
+        /// Effets de munitions des power-ups, une fois le coup confirmé (web fireRay).
+        void ApplyAmmoPowerUps(EnemyHealth enemy, RaycastHit hit, Ray ray, int healthBefore, bool lucky)
+        {
+            if (powerups == null) return;
+            if (lucky) CalloutEvents.Raise("COUP CHANCEUX!");
+            powerups.OnDamageDealt(healthBefore - enemy.Health);
+            if (powerups.Incendiary) IgniteRequested?.Invoke(hit.point);
+            if (powerups.Explosive && powerups.waves != null)
+                foreach (var other in new System.Collections.Generic.List<EnemyHealth>(powerups.waves.Alive))
+                {
+                    if (other == null || other == enemy || other.IsDead) continue;
+                    if (Vector3.Distance(other.transform.position, hit.point) < PowerUpRuntime.ExplosiveRadius)
+                        other.ApplyDamage(PowerUpRuntime.ExplosiveDamage);
+                }
+            if (!powerups.Piercing) return;
+            var behind = Physics.RaycastAll(hit.point, ray.direction, Weapon.range - hit.distance, hitMask);
+            Array.Sort(behind, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var next in behind)
+            {
+                var second = next.collider.GetComponentInParent<EnemyHealth>();
+                if (second == enemy) continue;
+                if (second != null) second.TakeHit(next.point, EffectiveDmgMult * powerups.DamageMult, ray.origin);
+                break; // un mur ou le 2e ennemi arrête la balle
+            }
         }
 
         /// Burst manuel (T) : BurstSize coups espacés de BurstDelay, s'arrête si les munitions manquent en cours de rafale.
@@ -193,18 +246,27 @@ namespace Game.Runtime
             float dmgMult = EffectiveDmgMult * CombatModifiers.DamageMult(adrenaline, precision) * (powerups != null ? powerups.DamageMult : 1f); // web: dmgx2
             bool longShotAwarded = false;
 
+            bool moving = motor != null && motor.IsMoving;
+            float moveSpread = CombatModifiers.SpreadRadius(CombatModifiers.MoveSpread(
+                AimHeld, moving, motor != null && motor.IsRunning, powerups != null && powerups.SteadyAim));
+
             int pellets = Mathf.Max(1, Weapon.pellets);
             for (int i = 0; i < pellets; i++)
             {
-                Vector2 spread = UnityEngine.Random.insideUnitCircle * EffectiveRecoil * 0.01f;
+                Vector2 spread = UnityEngine.Random.insideUnitCircle * (EffectiveRecoil * 0.01f + moveSpread);
                 Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f + spread.x, 0.5f + spread.y, 0f));
                 if (Physics.Raycast(ray, out RaycastHit hit, Weapon.range, hitMask))
                 {
                     TracerRequested?.Invoke(hit.point);
+                    var barrel = hit.collider.GetComponentInParent<ExplosiveBarrel>();
+                    if (barrel != null) { barrel.Explode(); continue; } // web #41
                     var enemy = hit.collider.GetComponentInParent<EnemyHealth>();
                     if (enemy != null)
                     {
-                        var result = enemy.TakeHit(hit.point, dmgMult, ray.origin);
+                        bool lucky = powerups != null && powerups.RollLucky();
+                        int before = enemy.Health;
+                        var result = enemy.TakeHit(hit.point, lucky ? dmgMult * PowerUpRuntime.LuckyMult : dmgMult, ray.origin);
+                        if (result.valid && !result.blocked) ApplyAmmoPowerUps(enemy, hit, ray, before, lucky);
                         if (result.blocked) CalloutEvents.Raise("BLOQUÉ!"); // bouclier frontal (web #119)
                         else if (result.valid)
                         {
@@ -216,6 +278,7 @@ namespace Game.Runtime
                             }
                         }
                     }
+                    else TryRicochet(hit, ray.direction, dmgMult);
                 }
                 else
                 {

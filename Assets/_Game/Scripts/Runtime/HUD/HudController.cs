@@ -33,8 +33,6 @@ namespace Game.Runtime
         bool reloading;
         int inMag, magSize;
 
-        static Font UiFont => Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-
         public void Init(PlayerHealth health, WeaponController weapon, WaveManager waves, PlayerMotor motor, Transform playerBody,
             Camera camera = null, PlayerViewController viewController = null, MetaProgress meta = null, ConsumableThrower thrower = null,
             KillstreakController killstreak = null, LoadoutController loadout = null, PowerUpRuntime powerups = null,
@@ -70,46 +68,51 @@ namespace Game.Runtime
 
             // Parité hud2.png (Phase 5 bis, point 12) — bas-gauche, de bas en haut :
             // rang (HudMeta) → SPRINT → VIE segmentée verte → Défis (HudChallenges).
-            healthFill = MakeBar(root, new Vector2(40f, 96f), new Vector2(330f, 16f), new Color(0.21f, 0.82f, 0.37f));
-            HudBuild.MakeSegments((RectTransform)healthFill.parent, 24, 16f);
+            healthFill = MakeBar(root, new Vector2(22f, 112f), new Vector2(322f, 22f), new Color(0.29f, 0.85f, 0.49f));
+            HudBuild.MakeSegments((RectTransform)healthFill.parent, 22, 22f);
 
-            var sprintLabel = MakeText(root, "SPRINT", 13, TextAnchor.LowerLeft);
+            var sprintLabel = MakeText(root, "SPRINT", 18, TextAnchor.LowerLeft);
             var sprintLabelRect = sprintLabel.rectTransform;
             sprintLabelRect.anchorMin = sprintLabelRect.anchorMax = sprintLabelRect.pivot = new Vector2(0f, 0f);
-            sprintLabelRect.anchoredPosition = new Vector2(40f, 74f);
-            sprintLabelRect.sizeDelta = new Vector2(200f, 16f);
-            sprintLabel.color = new Color(0.62f, 0.48f, 1f);
-            staminaFill = MakeBar(root, new Vector2(40f, 64f), new Vector2(330f, 8f), new Color(0.49f, 0.36f, 1f));
+            sprintLabelRect.anchoredPosition = new Vector2(22f, 79f);
+            sprintLabelRect.sizeDelta = new Vector2(200f, 22f);
+            sprintLabel.color = HudBuild.Violet;
+            staminaFill = MakeBar(root, new Vector2(22f, 68f), new Vector2(322f, 8f), HudBuild.Violet);
 
             // Bloc munitions bas-droite (hud2.png) : cartouche sombre « N / M » + SCORE,
             // surmonté du bandeau rouge « ✕ N ENNEMIS ».
-            var ammoBlock = HudBuild.MakeCartouche(root, "AmmoBlock", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-40f, 40f), new Vector2(240f, 104f));
-            ammoText = MakeText(ammoBlock.rectTransform, "", 40, TextAnchor.MiddleCenter);
+            var ammoBlock = HudBuild.MakeCartouche(root, "AmmoBlock", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-22f, 22f), new Vector2(182f, 98f));
+            ammoText = MakeText(ammoBlock.rectTransform, "", 48, TextAnchor.LowerRight);
             var ammoRect = ammoText.rectTransform;
             ammoRect.anchorMin = new Vector2(0f, 0.35f);
             ammoRect.anchorMax = new Vector2(1f, 1f);
-            ammoRect.sizeDelta = Vector2.zero;
-            scoreText = MakeText(ammoBlock.rectTransform, "SCORE 0", 14, TextAnchor.MiddleCenter);
+            ammoRect.offsetMin = new Vector2(10f, 0f);
+            ammoRect.offsetMax = new Vector2(-20f, -6f);
+            ammoText.supportRichText = true;
+            scoreText = MakeText(ammoBlock.rectTransform, "SCORE 0", 17, TextAnchor.MiddleRight);
             var scoreRect = scoreText.rectTransform;
             scoreRect.anchorMin = Vector2.zero;
             scoreRect.anchorMax = new Vector2(1f, 0.35f);
-            scoreRect.sizeDelta = Vector2.zero;
-            scoreText.color = new Color(0.8f, 0.82f, 0.88f);
+            scoreRect.offsetMin = new Vector2(10f, 6f);
+            scoreRect.offsetMax = new Vector2(-20f, 0f);
+            scoreText.color = HudBuild.Muted;
 
-            var enemiesBanner = HudBuild.MakeImage(root, new Color(0.82f, 0.20f, 0.24f, 0.95f), "EnemiesBanner");
+            var enemiesBanner = HudBuild.MakeImage(root, new Color(0.66f, 0.09f, 0.11f, 0.97f), "EnemiesBanner");
+            enemiesBanner.sprite = HudBuild.SlantSprite();
+            enemiesBanner.type = Image.Type.Sliced;
             enemiesBanner.rectTransform.anchorMin = enemiesBanner.rectTransform.anchorMax = new Vector2(1f, 0f);
             enemiesBanner.rectTransform.pivot = new Vector2(1f, 0f);
-            enemiesBanner.rectTransform.anchoredPosition = new Vector2(-40f, 148f);
-            enemiesBanner.rectTransform.sizeDelta = new Vector2(200f, 32f);
-            enemiesText = MakeText(enemiesBanner.rectTransform, "✕ 0 ENNEMIS", 16, TextAnchor.MiddleCenter);
+            enemiesBanner.rectTransform.anchoredPosition = new Vector2(-10f, 108f);
+            enemiesBanner.rectTransform.sizeDelta = new Vector2(140f, 38f);
+            enemiesText = MakeText(enemiesBanner.rectTransform, "× 0 ENNEMIS", 20, TextAnchor.MiddleCenter);
             enemiesText.rectTransform.anchorMin = Vector2.zero;
             enemiesText.rectTransform.anchorMax = Vector2.one;
             enemiesText.rectTransform.sizeDelta = Vector2.zero;
             enemiesText.fontStyle = FontStyle.Bold;
 
             // Bannière de vague haut-centre : cartouche sombre « VAGUE n · m ENNEMIS » (hud2.png).
-            var waveBanner = HudBuild.MakeCartouche(root, "WaveBanner", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(380f, 42f));
-            waveText = MakeText(waveBanner.rectTransform, "", 22, TextAnchor.MiddleCenter);
+            var waveBanner = HudBuild.MakeCartouche(root, "WaveBanner", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(250f, 42f));
+            waveText = MakeText(waveBanner.rectTransform, "", 24, TextAnchor.MiddleCenter);
             waveText.rectTransform.anchorMin = Vector2.zero;
             waveText.rectTransform.anchorMax = Vector2.one;
             waveText.rectTransform.sizeDelta = Vector2.zero;
@@ -117,26 +120,27 @@ namespace Game.Runtime
             waveText.fontStyle = FontStyle.Bold;
 
             // Barre violette au-dessus de la minimap (hud2.png) : progression de la vague en cours.
-            waveProgressFill = MakeBar(root, Vector2.zero, new Vector2(190f, 8f), new Color(0.55f, 0.38f, 1f));
+            waveProgressFill = MakeBar(root, Vector2.zero, new Vector2(200f, 8f), HudBuild.Violet);
             var waveProgressBack = (RectTransform)waveProgressFill.parent;
             waveProgressBack.anchorMin = waveProgressBack.anchorMax = new Vector2(1f, 1f);
             waveProgressBack.pivot = new Vector2(1f, 1f);
-            waveProgressBack.anchoredPosition = new Vector2(-30f, -26f);
+            waveProgressBack.anchoredPosition = new Vector2(-22f, -12f);
 
             // Compteur de killstreak (web #58) : 🔥 + nombre, affiché à partir de 2 kills
-            streakText = MakeText(root, "", 32, TextAnchor.UpperCenter);
+            streakText = MakeText(root, "", 22, TextAnchor.MiddleLeft);
             var streakRect = streakText.rectTransform;
-            streakRect.anchorMin = streakRect.anchorMax = new Vector2(0.5f, 1f);
-            streakRect.pivot = new Vector2(0.5f, 1f);
-            streakRect.anchoredPosition = new Vector2(0f, -74f);
-            streakRect.sizeDelta = new Vector2(400f, 46f);
-            streakText.color = new Color(1f, 0.5f, 0.1f);
+            streakRect.anchorMin = streakRect.anchorMax = streakRect.pivot = new Vector2(0f, 1f);
+            streakRect.anchoredPosition = new Vector2(132f, -14f); // à droite des crédits
+            streakRect.sizeDelta = new Vector2(200f, 40f);
+            streakText.color = new Color(1f, 0.62f, 0.15f);
             streakText.gameObject.SetActive(false);
 
             // Réticule (centre)
             var crosshair = MakeImage(root, new Color(1f, 1f, 1f, 0.8f));
             crosshair.rectTransform.anchorMin = crosshair.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
-            crosshair.rectTransform.sizeDelta = new Vector2(6f, 6f);
+            crosshair.rectTransform.sizeDelta = new Vector2(24f, 2f); // croix fine du web
+            var vertical = MakeImage(crosshair.rectTransform, new Color(1f, 1f, 1f, 0.8f));
+            vertical.rectTransform.sizeDelta = new Vector2(2f, 24f);
             crosshair.gameObject.name = "Crosshair";
 
             // Radar (haut droite)
@@ -208,7 +212,7 @@ namespace Game.Runtime
             int count = killstreak != null ? killstreak.StreakCount : 0;
             bool show = count >= 2;
             if (streakText.gameObject.activeSelf != show) streakText.gameObject.SetActive(show);
-            if (show) streakText.text = $"SÉRIE ×{count}"; // pas d'emoji : LegacyRuntime.ttf ne les rend pas (case vide)
+            if (show) streakText.text = $"{count} KILLS"; // pas d'emoji : LegacyRuntime.ttf ne les rend pas (case vide)
         }
 
         void OnHealthChanged(float current, float max)
@@ -219,14 +223,14 @@ namespace Game.Runtime
         void OnAmmoChanged(int mag, int size) { inMag = mag; magSize = size; RefreshAmmoText(); }
         void OnReloadingChanged(bool value) { reloading = value; RefreshAmmoText(); }
 
-        void RefreshAmmoText() => ammoText.text = reloading ? "RECHARGE…" : $"{inMag} / {magSize}";
+        void RefreshAmmoText() => ammoText.text = reloading ? "<size=30>RECHARGE…</size>" : $"{inMag}<size=24><color=#8a90a0> / {magSize}</color></size>";
 
         void RefreshWaveText()
         {
             // Parité hud2.png : « VAGUE n » violet + « · m ENNEMIS » blanc, bandeau rouge
             // « ✕ m ENNEMIS » au-dessus du bloc munitions, barre violette = progression de vague.
-            waveText.text = $"<color=#9d7bff>VAGUE {lastWave}</color> · {lastAlive} ENNEMIS";
-            if (enemiesText != null) enemiesText.text = $"✕ {lastAlive} ENNEMIS";
+            waveText.text = $"<color=#8b5cf6>VAGUE {lastWave}</color> <color=#b8bdcc>· {lastAlive} ENNEMIS</color>";
+            if (enemiesText != null) enemiesText.text = $"× {lastAlive} ENNEMIS";
             if (waveProgressFill != null)
                 waveProgressFill.anchorMax = new Vector2(1f - Mathf.Clamp01((float)lastAlive / waveMaxAlive), 1f);
         }
@@ -246,7 +250,7 @@ namespace Game.Runtime
 
         static RectTransform MakeBar(RectTransform parent, Vector2 position, Vector2 size, Color color)
         {
-            var back = MakeImage(parent, new Color(0f, 0f, 0f, 0.5f));
+            var back = MakeImage(parent, HudBuild.Track);
             back.rectTransform.anchorMin = back.rectTransform.anchorMax = new Vector2(0f, 0f);
             back.rectTransform.pivot = new Vector2(0f, 0f);
             back.rectTransform.anchoredPosition = position;
@@ -260,28 +264,9 @@ namespace Game.Runtime
             return fill.rectTransform;
         }
 
-        static Image MakeImage(RectTransform parent, Color color)
-        {
-            var go = new GameObject("Image");
-            go.transform.SetParent(parent, false);
-            var image = go.AddComponent<Image>();
-            image.color = color;
-            image.raycastTarget = false;
-            return image;
-        }
+        static Image MakeImage(RectTransform parent, Color color) => HudBuild.MakeImage(parent, color);
 
-        static Text MakeText(RectTransform parent, string content, int size, TextAnchor anchor)
-        {
-            var go = new GameObject("Text");
-            go.transform.SetParent(parent, false);
-            var text = go.AddComponent<Text>();
-            text.font = UiFont;
-            text.fontSize = size;
-            text.alignment = anchor;
-            text.text = content;
-            text.color = Color.white;
-            text.raycastTarget = false;
-            return text;
-        }
+        static Text MakeText(RectTransform parent, string content, int size, TextAnchor anchor) =>
+            HudBuild.MakeText(parent, content, size, anchor);
     }
 }

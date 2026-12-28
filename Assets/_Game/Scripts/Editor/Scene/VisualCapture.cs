@@ -93,6 +93,29 @@ namespace Game.Runtime.Editor
         /// Branche les modèles présents puis capture tout (un seul lancement de Unity).
         public static void AssignAndCapture() { AssignImportedArt.Assign(); Enemies(); Masks(); Weapons(); }
 
+        /// Un passage pour tout ce qui dépend des nouveaux imports : art, danses, scène Utopia.
+        public static void AssignAndBuildUtopia() { AssignImportedArt.Assign(); Dances(); UtopiaSceneBuilder.Build(); }
+
+        /// Chaque danse sur le héros : 6 instants, de face.
+        public static void Dances()
+        {
+            var cam = Stage(); var db = Db;
+            foreach (var d in db.dances)
+            {
+                if (d == null || d.animationClip == null) { Debug.LogWarning($"VisualCapture: danse sans clip {d?.id}"); continue; }
+                var go = Spawn(db.characters[0].ResolveModel(db.placeholders), 1f);
+                var sheet = new Texture2D(W * 6, H, TextureFormat.RGB24, false);
+                for (int i = 0; i < 6; i++)
+                {
+                    Pose(go, d.animationClip, (i + 0.5f) / 6f);
+                    Aim(cam, new Vector3(0f, 0.95f, 0f), 0f, 5.6f); Shoot(cam, sheet, i, 0, 1);
+                }
+                Debug.Log($"VisualCapture: {d.id} {d.animationClip.length:0.0}s");
+                Save(sheet, d.id.Replace(':', '_'));
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
         /// À ~5 m : face, profil, dos × arrêt, marche, course.
         public static void Enemies()
         {
@@ -228,6 +251,37 @@ namespace Game.Runtime.Editor
                 Save(sheet, $"objets-{start / PerSheet + 1}");
                 Debug.Log("VisualCapture ordre: " + string.Join(", ", Array.ConvertAll(models, m => m.name), start, n));
             }
+        }
+
+        /// Chaque costume 3D sur chaque héros : face, profil, dos, puis idle, course et tir.
+        public static void Suits()
+        {
+            var cam = Stage(); var db = Db; var lib = db.animationLibrary;
+            foreach (var suit in db.accessories)
+            {
+                if (suit == null || suit.accessoryType != AccessoryType.Costume || suit.modelPrefab == null || !Wanted(suit.id)) continue;
+                var sheet = new Texture2D(W * 6, H * db.characters.Length, TextureFormat.RGB24, false);
+                for (int c = 0; c < db.characters.Length; c++)
+                {
+                    var go = SuitedModel.Spawn(null, db.characters[c], suit, null);
+                    if (go == null) continue;
+                    for (int a = 0; a < 6; a++)
+                    {
+                        Pose(go, a < 4 ? lib.lobby : a == 4 ? lib.idle : lib.run, 0.25f);
+                        Aim(cam, new Vector3(0f, 0.95f, 0f), new[] { 0f, 90f, 180f, 35f, 30f, 60f }[a], a == 3 ? 3.4f : 4.6f);
+                        Shoot(cam, sheet, a, c, db.characters.Length);
+                    }
+                    UnityEngine.Object.DestroyImmediate(go);
+                }
+                Save(sheet, "costume-" + suit.id.Replace("cost:", ""));
+            }
+        }
+
+        /// Branche les nouveaux modèles puis photographie tout ce qui vient d'arriver, en un seul lancement d'Unity.
+        public static void AssignAndCaptureNew()
+        {
+            AssignImportedArt.Assign();
+            Suits(); Masks(); Enemies(); Weapons();
         }
 
         /// Chaque masque 3D sur chaque héros : face, profil, dos, trois-quarts (marche du lobby, idle, course).

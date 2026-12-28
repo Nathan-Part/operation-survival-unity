@@ -39,7 +39,10 @@ namespace Game.Runtime.Editor
         {
             ("helm:skull-ram", "Assets/_Game/Art/Accessories/crane-belier.glb"),
             ("helm:skull-soldier", "Assets/_Game/Art/Accessories/squelette-soldier.glb"),
-            // insect-viber.glb existe mais n'est pas relié : l'arrière de la tête dépasse encore (docs/RAPPORT-ENNEMIS.md).
+            ("helm:insect", "Assets/_Game/Art/Accessories/insect-viber.glb"),
+            // Costumes : corps entier riggé, remplace celui du héros (SuitedModel).
+            ("cost:insect", "Assets/_Game/Art/Suits/insect-viber-suit.glb"),
+            ("cost:bone", "Assets/_Game/Art/Suits/skeleton-ram-suit.glb"),
         };
 
         // Armes : seuls les modèles qui se tiennent en main sont reliés. Les autres images d'armes représentent
@@ -68,6 +71,8 @@ namespace Game.Runtime.Editor
         // problème que d'autres GLB du projet). Corrigé ici en attendant un ré-export à la bonne
         // échelle depuis Blender.
         const float DefaultWeaponModelScale = 0.45f;
+
+        const string DanceClipFolder = "Assets/_Game/Art/Animations/Dances";
 
         static readonly (string role, string path)[] AnimationClips =
         {
@@ -113,6 +118,13 @@ namespace Game.Runtime.Editor
                 }
             }
 
+            // 2 bis. Têtes seules (tools/hero_head.py), portées par-dessus un costume
+            int heads = 0;
+            foreach (var (id, path) in CharacterModels)
+                foreach (var character in db.characters)
+                    if (character != null && character.id == id)
+                        Fill(character, ref character.headModel, $"Assets/_Game/Art/Characters/Heads/{System.IO.Path.GetFileNameWithoutExtension(path)}-head.glb", ref heads);
+
             // 3. AnimationLibrary (créée si absente, clips assignés si champs vides)
             var animLib = AssetDatabase.LoadAssetAtPath<AnimationLibrary>(AnimationLibraryPath);
             if (animLib == null)
@@ -142,6 +154,18 @@ namespace Game.Runtime.Editor
             }
             if (clips > 0) EditorUtility.SetDirty(animLib);
             if (db.animationLibrary == null) { db.animationLibrary = animLib; EditorUtility.SetDirty(db); }
+
+            // 3 bis. Danses de la boutique : squelette + animation seuls (tools/strip_anim_glb.py)
+            foreach (var dance in db.dances)
+            {
+                if (dance == null || dance.animationClip != null || string.IsNullOrEmpty(dance.clipName)) continue;
+                AnimationClip raw = null;
+                foreach (var sub in AssetDatabase.LoadAllAssetsAtPath($"{DanceClipFolder}/dance-{dance.clipName}.glb"))
+                    if (sub is AnimationClip c && !c.name.StartsWith("__")) { raw = c; break; }
+                if (raw == null) { Debug.LogWarning($"AssignImportedArt: clip de danse manquant pour {dance.id} ({dance.clipName})"); continue; }
+                dance.animationClip = FilteredClipFor($"dance-{dance.clipName}", raw);
+                EditorUtility.SetDirty(dance);
+            }
 
             // 4. Modèle de l'arme de départ (Viper-AR / AR-15)
             var weaponModel = AssetDatabase.LoadAssetAtPath<GameObject>(DefaultWeaponModelPath);

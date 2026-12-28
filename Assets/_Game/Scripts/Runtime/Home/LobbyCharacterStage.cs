@@ -32,6 +32,9 @@ namespace Game.Runtime
         // Masque 3D porté par le perso central : celui de la save, ou celui en essai dans la boutique.
         string equippedHelmetId, previewHelmetId;
         GameObject helmetVisual;
+        // Idem pour le costume, qui remplace le corps du perso (SuitedModel).
+        string equippedCostumeId, previewCostumeId;
+        AccessoryData wornCostume;
 
         public void Init(GameDatabase database) => db = database;
 
@@ -49,27 +52,35 @@ namespace Game.Runtime
             var data = System.Array.Find(db.characters, c => c != null && c.id == characterId);
             if (data == null) return; // id de save inconnu au catalogue : on ignore proprement, jamais de crash UI
 
-            if (visual != null) Destroy(visual);
-            driver = null;
             currentCharacterId = characterId;
+            Respawn(data);
+        }
+
+        void Respawn(CharacterData data)
+        {
+            bool hidden = visual != null && !visual.activeSelf; // vitrine Armes : le perso reste masqué
+            if (visual != null) { visual.SetActive(false); Destroy(visual); }
+            driver = null;
 
             var model = data.ResolveModel(db.placeholders);
             if (model == null) return; // pas de placeholder configuré : rien à afficher, pas de plantage
 
-            visual = SpawnAnimatedVisual(data, Vector3.zero, out driver);
+            wornCostume = FindAccessory(previewCostumeId ?? equippedCostumeId);
+            visual = SpawnAnimatedVisual(data, Vector3.zero, out driver, wornCostume);
             if (visual != null) PlayLobbyLocomotion();
             RefreshHelmet();
+            if (hidden) SetVisible(false);
         }
 
         /// Instancie un perso animé (loco lobby) enfant du stage — partagé entre le perso central
         /// (ShowCharacter) et les voisins du trio de l'onglet Personnages (point 9).
-        GameObject SpawnAnimatedVisual(CharacterData data, Vector3 localPos, out AnimationDriver spawnedDriver)
+        GameObject SpawnAnimatedVisual(CharacterData data, Vector3 localPos, out AnimationDriver spawnedDriver, AccessoryData costume = null)
         {
             spawnedDriver = null;
             var model = data.ResolveModel(db.placeholders);
             if (model == null) return null; // pas de placeholder configuré : rien à afficher, pas de plantage
 
-            var go = Instantiate(model, transform);
+            var go = SuitedModel.Spawn(model, data, costume, transform);
             go.transform.localPosition = localPos; // pivot GLB aux pieds
             go.transform.localRotation = Quaternion.identity;
 
@@ -136,6 +147,28 @@ namespace Game.Runtime
             RefreshHelmet();
         }
 
+        /// Costume réellement équipé (save) : porté en permanence dans le lobby s'il a un modèle 3D.
+        public void SetEquippedCostume(string accessoryId)
+        {
+            if (equippedCostumeId == accessoryId) return;
+            equippedCostumeId = accessoryId;
+            RefreshCostume();
+        }
+
+        /// Reconstruit le perso seulement si le costume visible change.
+        void RefreshCostume()
+        {
+            if (visual == null || db == null) return;
+            var data = System.Array.Find(db.characters, c => c != null && c.id == currentCharacterId);
+            var costume = FindAccessory(previewCostumeId ?? equippedCostumeId);
+            if (data == null || SuitedModel.CanWear(data, costume) == SuitedModel.CanWear(data, wornCostume)
+                && (costume == wornCostume || !SuitedModel.CanWear(data, costume))) return;
+            Respawn(data);
+        }
+
+        AccessoryData FindAccessory(string id) =>
+            db == null || id == null ? null : System.Array.Find(db.accessories, a => a != null && a.id == id);
+
         void RefreshHelmet()
         {
             if (helmetVisual != null) { helmetVisual.SetActive(false); Destroy(helmetVisual); }
@@ -168,6 +201,12 @@ namespace Game.Runtime
                 RefreshHelmet();
                 if (helmetVisual != null) { renderer.enabled = false; return; }
             }
+            else if (data.accessoryType == AccessoryType.Costume)
+            {
+                previewCostumeId = accessoryId;
+                RefreshCostume();
+                if (wornCostume == data && data.modelPrefab != null) { renderer.enabled = false; return; }
+            }
             if (data.image == null) { renderer.enabled = false; return; } // ex. "Aucun" (helm:none/cost:none)
 
             renderer.sprite = data.image;
@@ -192,6 +231,7 @@ namespace Game.Runtime
         {
             foreach (var renderer in accessoryPreviewRenderers.Values)
                 if (renderer != null) renderer.enabled = false;
+            if (previewCostumeId != null) { previewCostumeId = null; RefreshCostume(); }
             if (previewHelmetId == null) return;
             previewHelmetId = null;
             RefreshHelmet();

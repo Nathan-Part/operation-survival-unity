@@ -25,6 +25,7 @@ namespace Game.Data
         public CharacterSkill[] skills = Array.Empty<CharacterSkill>();
 
         public GameObject modelPrefab;
+        public GameObject headModel; // tête seule, portée par-dessus un costume 3D (voir SuitedModel)
         public Sprite icon;
 
         public GameObject ResolveModel(PlaceholderLibrary placeholders) =>

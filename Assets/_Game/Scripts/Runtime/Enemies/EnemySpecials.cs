@@ -24,7 +24,6 @@ namespace Game.Runtime
         float grenadeNextThrow;
         bool frenzyUsed;
         float frenzyUntil = -1f;
-        float baseAgentSpeed;
         bool isCommander;
 
         public void Init(EnemyData data, EnemyHealth health, WaveManager waves, Transform player)
@@ -34,7 +33,6 @@ namespace Game.Runtime
             this.waves = waves;
             this.player = player;
             agent = GetComponent<NavMeshAgent>();
-            baseAgentSpeed = agent != null ? agent.speed : 0f;
             playerHealth = player != null ? player.GetComponentInParent<PlayerHealth>() : null;
             playerStatus = player != null ? player.GetComponentInParent<PlayerStatusEffects>() : null;
 
@@ -111,6 +109,9 @@ namespace Game.Runtime
             SpawnBlastVisual(transform.position, SpecialRules.BomberRadius);
         }
 
+        /// Éclair d'explosion partagé (bomber, barils).
+        public static void ExplosionFlash(Vector3 position, float radius) => SpawnBlastVisual(position, radius);
+
         static void SpawnBlastVisual(Vector3 position, float radius)
         {
             var blast = GameObject.CreatePrimitive(PrimitiveType.Sphere);
@@ -124,12 +125,18 @@ namespace Game.Runtime
             Destroy(blast, 0.2f);
         }
 
+        void SetSpeedMult(float mult)
+        {
+            var controller = GetComponent<EnemyController>();
+            if (controller != null) controller.specialSpeedMult = mult;
+        }
+
         void TryFrenzy(EnemyHealth h)
         {
             if (!SpecialRules.FrenzyShouldTrigger(h.Health, h.MaxHealth, frenzyUsed)) return;
             frenzyUsed = true;
             frenzyUntil = Time.time + SpecialRules.FrenzyDuration;
-            if (agent != null && agent.enabled) agent.speed = baseAgentSpeed * SpecialRules.FrenzySpeedMult;
+            SetSpeedMult(SpecialRules.FrenzySpeedMult);
             Tint(new Color(1f, 0.15f, 0.15f));
             CalloutEvents.Raise("FRENZY!"); // web #129
         }
@@ -159,7 +166,7 @@ namespace Game.Runtime
             if (frenzyUntil > 0f && now >= frenzyUntil) // fin du frenzy : vitesse/teinte restaurées (web #129)
             {
                 frenzyUntil = -1f;
-                if (agent != null && agent.enabled) agent.speed = baseAgentSpeed;
+                SetSpeedMult(1f);
                 Tint(Color.white);
             }
 

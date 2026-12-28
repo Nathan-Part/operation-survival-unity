@@ -13,6 +13,10 @@ namespace Game.Runtime
         /// bloqués à 0 faute de signal distinct des kills à distance).
         public event Action MeleeKill;
 
+        /// Le dernier kill visait un ennemi qui n'avait pas repéré le joueur (web #168, patrouille).
+        public bool LastKillStealth { get; private set; }
+        public PowerUpRuntime powerups;
+
         public void Init(Transform aim, WaveManager waves) { this.aim = aim; this.waves = waves; }
         /// Tente un coup de mêlée. Renvoie true si le coup part réellement (hors cooldown),
         /// false s'il est ignoré (cooldown actif ou aim absent) — permet à l'appelant de ne
@@ -32,7 +36,9 @@ namespace Game.Runtime
             }
             if (best != null)
             {
-                best.ApplyDamage(Mathf.RoundToInt(Damage));
+                var controller = best.GetComponent<EnemyController>();
+                LastKillStealth = controller != null && controller.State == EnemyState.Idle;
+                best.ApplyDamage(Mathf.RoundToInt(Damage * (powerups != null ? powerups.MeleeMult : 1f)));
                 CalloutEvents.Raise("MÊLÉE");
                 if (best.IsDead) MeleeKill?.Invoke();
             }

@@ -20,7 +20,7 @@ namespace Game.Runtime
             var rect = back.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -122f); // sous la barre de boss / vague
+            rect.anchoredPosition = new Vector2(0f, -148f); // sous la barre de boss / vague
             rect.sizeDelta = new Vector2(320f, 16f);
             var fillImage = HudBuild.MakeImage(rect, new Color(0.3f, 0.85f, 0.35f), "Fill"); // vert : vie du chien
             fillImage.rectTransform.anchorMin = Vector2.zero;

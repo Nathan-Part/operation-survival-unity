@@ -19,6 +19,7 @@ namespace Game.Runtime
 
         public int CurrentWave { get; private set; }
         public int Money { get; private set; }
+        [NonSerialized] public PowerUpRuntime powerups; // loot_master : chance de power-up ×2
         public float bonusMoneyMult = 1f; // web #58 : killstreak ×2 pendant 10 s
         public int AliveCount => alive.Count;
         public IReadOnlyList<EnemyHealth> Alive => alive;
@@ -106,7 +107,7 @@ namespace Game.Runtime
 
             // Power-ups (web #34+, Lot 5) : orbe lâché avec 12% de chance, tiré au hasard parmi les 24 fiches.
             var powerUps = context.database.powerUps;
-            if (enemy != null && powerUps.Length > 0 && UnityEngine.Random.value < PowerUpRuntime.DropChance)
+            if (enemy != null && powerUps.Length > 0 && UnityEngine.Random.value < PowerUpRuntime.DropChance * (powerups != null ? powerups.DropMult : 1f))
             {
                 var chosen = powerUps[UnityEngine.Random.Range(0, powerUps.Length)];
                 if (chosen != null) PowerUpPickup.Spawn(enemy.transform.position, chosen);

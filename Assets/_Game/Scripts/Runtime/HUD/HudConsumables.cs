@@ -22,27 +22,45 @@ namespace Game.Runtime
         MetaProgress meta;
         ConsumableThrower thrower; // conservé pour usage futur (ex: griser un slot sans stock)
         Text[] rows;
+        bool[] hasIcon;
 
         public void Init(RectTransform root, MetaProgress meta, ConsumableThrower thrower)
         {
             this.meta = meta;
             this.thrower = thrower;
 
-            // Parité hud2.png (point 12) : colonne de cartouches sombres sous le bloc crédits,
-            // un par consommable (nom + compteur).
-            const float rowHeight = 34f, gap = 6f, startY = -68f;
+            // Parité hud.png : colonne de petits cartouches « icône + quantité » (nom si pas d'icône).
+            const float rowHeight = 41f, gap = 5f, startY = -62f;
+            var db = GameContext.Instance != null ? GameContext.Instance.database : null;
             rows = new Text[Slots.Length];
+            hasIcon = new bool[Slots.Length];
             for (int i = 0; i < Slots.Length; i++)
             {
+                Sprite icon = null;
+                if (db != null)
+                    foreach (var c in db.consumables)
+                        if (c != null && c.key == Slots[i].key) icon = c.icon;
+                hasIcon[i] = icon != null;
+
                 var cartouche = HudBuild.MakeCartouche(root, $"Consumable_{Slots[i].key}",
                     new Vector2(0f, 1f), new Vector2(0f, 1f),
-                    new Vector2(24f, startY - i * (rowHeight + gap)), new Vector2(130f, rowHeight));
-                var text = HudBuild.MakeText(cartouche.rectTransform, "", 15, TextAnchor.MiddleLeft, "Label");
+                    new Vector2(22f, startY - i * (rowHeight + gap)), new Vector2(icon != null ? 78f : 104f, rowHeight));
+                if (icon != null)
+                {
+                    var img = HudBuild.MakeImage(cartouche.rectTransform, Color.white, "Icon");
+                    img.sprite = icon;
+                    img.preserveAspect = true;
+                    img.rectTransform.anchorMin = img.rectTransform.anchorMax = img.rectTransform.pivot = new Vector2(0f, 0.5f);
+                    img.rectTransform.anchoredPosition = new Vector2(8f, 0f);
+                    img.rectTransform.sizeDelta = new Vector2(30f, 30f);
+                }
+                var text = HudBuild.MakeText(cartouche.rectTransform, "", 20, TextAnchor.MiddleLeft, "Label");
                 var r = text.rectTransform;
                 r.anchorMin = Vector2.zero;
                 r.anchorMax = Vector2.one;
-                r.sizeDelta = new Vector2(-20f, 0f);
-                r.anchoredPosition = new Vector2(10f, 0f);
+                r.offsetMin = new Vector2(icon != null ? 44f : 14f, 0f);
+                r.offsetMax = Vector2.zero;
+                text.color = HudBuild.Muted;
                 rows[i] = text;
             }
         }
@@ -53,7 +71,7 @@ namespace Game.Runtime
             for (int i = 0; i < Slots.Length; i++)
             {
                 meta.Data.consumables.TryGetValue(Slots[i].key, out int n);
-                rows[i].text = $"{Slots[i].glyph} {n}";
+                rows[i].text = hasIcon[i] ? n.ToString() : $"{Slots[i].glyph.ToUpperInvariant()} {n}";
             }
         }
     }

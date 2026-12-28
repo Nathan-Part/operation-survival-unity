@@ -61,6 +61,8 @@ namespace Game.Data.Save
         public long headshots;
         public long moneyEarned;
         public double playtime;
+        public double distance;    // mètres parcourus (succès « Marathonien »)
+        public long perfectWaves;  // vagues sans perdre un PV (succès « Perfectionniste »)
     }
 
     public class LeaderboardEntry

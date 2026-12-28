@@ -34,8 +34,8 @@ namespace Game.Runtime
 
             // Parité hud2.png (point 12) : par jauge, ligne « NOM DU BONUS …… TOUCHE » au-dessus
             // d'une barre violette fine — empilées bas-droite au-dessus du bandeau rouge ennemis.
-            const float barWidth = 260f, barHeight = 6f, rowGap = 40f;
-            float startY = 208f;
+            const float barWidth = 268f, barHeight = 8f, rowGap = 48f;
+            float startY = 172f;
             for (int i = 0; i < selected.Count; i++)
             {
                 string key = selected[i];
@@ -47,32 +47,32 @@ namespace Game.Runtime
 
                 float y = startY + i * rowGap;
 
-                var back = HudBuild.MakeImage(root, new Color(0f, 0f, 0f, 0.5f), $"LoadoutBack_{key}");
+                var back = HudBuild.MakeImage(root, HudBuild.Track, $"LoadoutBack_{key}");
                 var br = back.rectTransform;
                 br.anchorMin = br.anchorMax = br.pivot = new Vector2(1f, 0f);
-                br.anchoredPosition = new Vector2(-40f, y);
+                br.anchoredPosition = new Vector2(-10f, y);
                 br.sizeDelta = new Vector2(barWidth, barHeight);
 
-                var f = HudBuild.MakeImage(back.rectTransform, new Color(0.55f, 0.38f, 1f), $"LoadoutFill_{key}");
+                var f = HudBuild.MakeImage(back.rectTransform, HudBuild.Violet, $"LoadoutFill_{key}");
                 f.rectTransform.anchorMin = Vector2.zero;
                 f.rectTransform.anchorMax = Vector2.one;
                 f.rectTransform.sizeDelta = Vector2.zero;
                 f.rectTransform.pivot = new Vector2(0f, 0.5f);
                 fills[i] = f.rectTransform;
 
-                var text = HudBuild.MakeText(root, displayLabels[i], 13, TextAnchor.LowerLeft, $"LoadoutLabel_{key}");
+                var text = HudBuild.MakeText(root, displayLabels[i], 17, TextAnchor.LowerLeft, $"LoadoutLabel_{key}");
                 var tr = text.rectTransform;
                 tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(1f, 0f);
-                tr.anchoredPosition = new Vector2(-40f, y + barHeight + 2f);
-                tr.sizeDelta = new Vector2(barWidth, 16f);
+                tr.anchoredPosition = new Vector2(-10f, y + barHeight + 2f);
+                tr.sizeDelta = new Vector2(barWidth, 22f);
                 labels[i] = text;
 
-                var keyText = HudBuild.MakeText(root, keyLabel, 12, TextAnchor.LowerRight, $"LoadoutKey_{key}");
+                var keyText = HudBuild.MakeText(root, keyLabel, 17, TextAnchor.LowerRight, $"LoadoutKey_{key}");
                 var kr = keyText.rectTransform;
                 kr.anchorMin = kr.anchorMax = kr.pivot = new Vector2(1f, 0f);
-                kr.anchoredPosition = new Vector2(-40f, y + barHeight + 2f);
-                kr.sizeDelta = new Vector2(barWidth, 16f);
-                keyText.color = new Color(0.75f, 0.77f, 0.85f);
+                kr.anchoredPosition = new Vector2(-10f, y + barHeight + 2f);
+                kr.sizeDelta = new Vector2(barWidth, 22f);
+                keyText.color = HudBuild.Muted;
             }
         }
 

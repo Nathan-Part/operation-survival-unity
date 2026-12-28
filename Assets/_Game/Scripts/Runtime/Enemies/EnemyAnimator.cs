@@ -34,6 +34,8 @@ namespace Game.Runtime
                 started = true;
             }
 
+            if (current != AnimRole.Dead) driver.SetRate(controller.TimeScale); // slow-mo
+
             if (current == AnimRole.Dead)
             {
                 float length = driver.ClipLength(AnimRole.Dead);

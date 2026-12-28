@@ -30,7 +30,13 @@ namespace Game.Runtime
         float repathTimer;
         const float RepathInterval = 0.2f; // recalcul du chemin throttlé (au lieu de chaque frame)
         bool hasPatrolTarget;
-        EnemyState lastMoveState = EnemyState.Dead; // force le réglage de vitesse au premier Tick
+        PowerUpRuntime powerups;
+
+        /// Slow-mo (web enemyTimeScale) : 0,4 quand le power-up est actif, sinon 1.
+        public float TimeScale => powerups != null ? powerups.EnemyTimeScale : 1f;
+
+        /// Multiplicateur posé par EnemySpecials (frénésie du berserker).
+        [NonSerialized] public float specialSpeedMult = 1f;
 
         public EnemyState State => brain != null ? brain.State : EnemyState.Idle;
 
@@ -54,6 +60,7 @@ namespace Game.Runtime
             this.player = player;
             playerHealth = player != null ? player.GetComponentInParent<PlayerHealth>() : null;
             playerStatus = player != null ? player.GetComponentInParent<PlayerStatusEffects>() : null;
+            powerups = player != null ? player.GetComponentInParent<PowerUpRuntime>() : null;
             health = GetComponent<EnemyHealth>();
             agent = GetComponent<NavMeshAgent>();
 
@@ -95,18 +102,13 @@ namespace Game.Runtime
             if (player == null || brain == null) return;
             if (brain.State == EnemyState.Dead) return;
             if (IsSuppressed) { agent.isStopped = true; return; }
-            float dt = Time.deltaTime;
+            float dt = Time.deltaTime * TimeScale;
             float dist = Vector3.Distance(transform.position, player.position);
             var state = brain.Tick(dt, dist, HasLineOfSight());
             attackTimer -= dt;
 
-            // Vitesse selon l'état (web : marche en patrouille, course en chasse) — posée
-            // uniquement au changement d'état pour ne pas écraser les modifs d'EnemySpecials.
-            if (state != lastMoveState)
-            {
-                agent.speed = (state == EnemyState.Idle ? stats.walkSpeed : stats.runSpeed) * data.speedMult;
-                lastMoveState = state;
-            }
+            // Vitesse selon l'état (web : marche en patrouille, course en chasse), la frénésie et le slow-mo.
+            agent.speed = (state == EnemyState.Idle ? stats.walkSpeed : stats.runSpeed) * data.speedMult * specialSpeedMult * TimeScale;
 
             switch (state)
             {

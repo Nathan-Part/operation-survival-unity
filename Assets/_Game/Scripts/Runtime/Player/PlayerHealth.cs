@@ -32,6 +32,7 @@ namespace Game.Runtime
         public event Action<float, float> HealthChanged;
         public event Action Died;
         public event Action<float, Vector3> DamagedFrom; // dégâts subis + position monde de l'attaquant (indicateurs directionnels)
+        public event Action<float> HealthLost;            // PV réellement perdus (hors bouclier et dernier souffle, web dmgThisWave)
         public event Action SecondWind;                   // « dernier souffle » : flash de soin HUD
 
         public void Init(CharacterData character, MovementConfig movement, int healthUpgradeLevel = 0, int regenUpgradeLevel = 0)
@@ -44,6 +45,11 @@ namespace Game.Runtime
             fallDamage = movement.fallDamage;
             HealthChanged?.Invoke(Health, MaxHealth);
         }
+
+        /// Power-up « Second souffle ravivé » (web #181) : réarme le dernier souffle.
+        public void RefillSecondWind(int uses = 1) => secondWindRemaining = Mathf.Max(secondWindRemaining, uses);
+
+        [NonSerialized] public float regenMult = 1f; // power-up regen_boost ×2 (web #147)
 
         /// Hardcore (Lot 7, T24) : pas de dernier souffle — appelé après Init une fois le mode connu.
         public void DisableSecondWind() => secondWindRemaining = 0;
@@ -64,6 +70,7 @@ namespace Game.Runtime
             if (shield != null) { shield.NoteDamage(now); amount = shield.Absorb(amount); }
             if (amount <= 0f) { HealthChanged?.Invoke(Health, MaxHealth); return; } // tout absorbé
             Health -= amount;
+            if (Health > 0f || secondWindRemaining <= 0) HealthLost?.Invoke(amount);
             if (Health <= 0f)
             {
                 if (secondWindRemaining > 0)
@@ -110,7 +117,7 @@ namespace Game.Runtime
         {
             if (hardcore || Health <= 0f || Health >= MaxHealth) return; // hardcore: pas de régén PV
             if (timeSource() - lastDamageTime < regenDelaySeconds) return;
-            Health = Mathf.Min(MaxHealth, Health + regenRate * deltaSeconds);
+            Health = Mathf.Min(MaxHealth, Health + regenRate * regenMult * deltaSeconds);
             HealthChanged?.Invoke(Health, MaxHealth);
         }
     }

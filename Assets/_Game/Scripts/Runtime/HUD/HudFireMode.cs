@@ -12,13 +12,13 @@ namespace Game.Runtime
         public void Init(RectTransform root, WeaponController weapon)
         {
             this.weapon = weapon;
-            label = HudBuild.MakeText(root, "", 22, TextAnchor.LowerRight, "FireMode");
+            label = HudBuild.MakeText(root, "", 17, TextAnchor.LowerRight, "FireMode");
             var rect = label.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
             rect.pivot = new Vector2(1f, 0f);
-            rect.anchoredPosition = new Vector2(-40f, 100f); // juste au-dessus des munitions
+            rect.anchoredPosition = new Vector2(-212f, 24f); // à gauche du bloc munitions
             rect.sizeDelta = new Vector2(500f, 30f);
-            label.color = new Color(0.8f, 0.8f, 0.8f);
+            label.color = HudBuild.Muted;
 
             weapon.ModeChanged += OnModeChanged;
             OnModeChanged(weapon.Mode);

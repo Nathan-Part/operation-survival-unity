@@ -30,6 +30,8 @@ namespace Game.Runtime
             this.tracers = tracers;
 
             transform.SetParent(camera.transform, false);
+            // Plan proche par défaut (0,3 m) : il coupait l'arrière de l'arme, on voyait à travers.
+            camera.nearClipPlane = Mathf.Min(camera.nearClipPlane, NearClip);
 
             // Mesure du canon faite avant la pose, viewmodel aligné sur la caméra.
             if (data != null && data.modelPrefab != null)
@@ -41,9 +43,12 @@ namespace Game.Runtime
                 foreach (var r in held.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
+                // Arme longue : avancée pour que sa crosse ne colle pas à la caméra.
+                held.transform.localPosition = new Vector3(0f, 0f, ForwardShift(Extent(held.transform, -1f)));
+
                 // bout du canon = z max des bounds locaux (web: weaponBarrelZ, fallback 0.45)
                 float barrelZ = 0.45f;
-                if (held.GetComponentInChildren<MeshFilter>() != null) barrelZ = Mathf.Max(0.1f, BarrelLength(held.transform));
+                if (held.GetComponentInChildren<MeshFilter>() != null) barrelZ = Mathf.Max(0.1f, Extent(held.transform, 1f));
                 muzzleTip = new GameObject("MuzzleTip").transform;
                 muzzleTip.SetParent(transform, false);
                 muzzleTip.localPosition = new Vector3(0f, 0f, barrelZ);
@@ -102,8 +107,14 @@ namespace Game.Runtime
         public static Quaternion ToUnityRotation(Vector3 webRadians) =>
             Quaternion.Euler(-webRadians.x * Mathf.Rad2Deg, -(webRadians.y - Mathf.PI) * Mathf.Rad2Deg, 0f);
 
-        /// Distance de l'origine du viewmodel au bout du canon, dans son propre repère.
-        float BarrelLength(Transform model)
+        const float NearClip = 0.05f;
+        const float MinRearDistance = 0.16f; // mètres entre la caméra et l'arrière de l'arme, à la hanche
+
+        /// Avance nécessaire pour qu'une arme dépassant de `rear` mètres derrière la poignée reste devant la caméra.
+        public static float ForwardShift(float rear) => Mathf.Max(0f, MinRearDistance + rear + RecoilModel.VmHip.z);
+
+        /// Distance de l'origine du viewmodel au bout du canon (`sign` = 1) ou à la crosse (-1), dans son propre repère.
+        float Extent(Transform model, float sign)
         {
             float max = 0f;
             foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
@@ -112,7 +123,7 @@ namespace Game.Runtime
                 for (int i = 0; i < 8; i++)
                 {
                     var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
-                    max = Mathf.Max(max, transform.InverseTransformPoint(filter.transform.TransformPoint(corner)).z);
+                    max = Mathf.Max(max, sign * transform.InverseTransformPoint(filter.transform.TransformPoint(corner)).z);
                 }
             }
             return max;

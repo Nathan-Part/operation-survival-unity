@@ -2,13 +2,13 @@ using System;
 
 namespace Game.Runtime
 {
-    /// Chargeur + rechargement. Réserve infinie. // TODO(spec-web): vérifier si le web a une réserve finie.
+    /// Chargeur + rechargement. Réserve infinie, comme le web.
     public class AmmoModel
     {
         readonly float reloadTime;
         float reloadRemaining;
 
-        public int MagSize { get; }
+        public int MagSize { get; private set; }
         public int InMag { get; private set; }
         public bool IsReloading { get; private set; }
 
@@ -42,6 +42,16 @@ namespace Game.Runtime
                 IsReloading = false;
                 InMag = MagSize;
             }
+        }
+
+        /// Change la taille du chargeur (power-up « Chargeur ×2 ») : agrandir le remplit, réduire l'écrête.
+        public void Resize(int magSize)
+        {
+            magSize = Math.Max(1, magSize);
+            if (magSize == MagSize) return;
+            bool grows = magSize > MagSize;
+            MagSize = magSize;
+            if (grows) Refill(); else InMag = Math.Min(InMag, MagSize);
         }
 
         /// Munitions infinies (entraînement, T24) : remet le chargeur au max, annule un rechargement en cours.

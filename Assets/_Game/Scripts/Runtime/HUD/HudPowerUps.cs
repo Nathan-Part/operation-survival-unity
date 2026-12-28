@@ -19,16 +19,26 @@ namespace Game.Runtime
             lines = new Text[MaxLines];
             for (int i = 0; i < MaxLines; i++)
             {
-                var text = HudBuild.MakeText(root, "", 22, TextAnchor.UpperLeft, $"PowerUpLine_{i}");
+                var text = HudBuild.MakeText(root, "", 22, TextAnchor.MiddleCenter, $"PowerUpLine_{i}");
                 var rect = text.rectTransform;
-                rect.anchorMin = rect.anchorMax = new Vector2(0f, 1f);
-                rect.pivot = new Vector2(0f, 1f);
-                rect.anchoredPosition = new Vector2(40f, -40f - i * 26f);
+                rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+                rect.pivot = new Vector2(0.5f, 0f);
+                rect.anchoredPosition = new Vector2(0f, 134f + i * 26f); // au-dessus du bouclier
                 rect.sizeDelta = new Vector2(360f, 24f);
                 text.color = new Color(1f, 1f, 1f, 0.9f);
                 text.gameObject.SetActive(false);
                 lines[i] = text;
             }
+        }
+
+        /// Nom affiché de la fiche (« Slow-mo »), l'identifiant en secours.
+        static string NameOf(string id)
+        {
+            var db = GameContext.Instance != null ? GameContext.Instance.database : null;
+            if (db != null)
+                foreach (var p in db.powerUps)
+                    if (p != null && p.id == id) return p.displayName.ToUpperInvariant();
+            return id;
         }
 
         void Update()
@@ -46,7 +56,7 @@ namespace Game.Runtime
             {
                 bool show = i < buffer.Count;
                 if (lines[i].gameObject.activeSelf != show) lines[i].gameObject.SetActive(show);
-                if (show) lines[i].text = $"{buffer[i].Key} — {buffer[i].Value:0.0}s";
+                if (show) lines[i].text = $"{NameOf(buffer[i].Key)} <color=#8b5cf6>{buffer[i].Value:0.0} s</color>";
             }
         }
     }

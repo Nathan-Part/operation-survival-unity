@@ -40,8 +40,8 @@ namespace Game.Data.Rules
                 case "owned_weapons": return save.ownedWeapons.Count >= a.target;
                 case "lifetime_kills": return save.lifetime.kills >= a.target;
                 case "lifetime_headshots": return save.lifetime.headshots >= a.target;
-                case "lifetime_distance": return save.lifetime.playtime >= a.target; // distance ≈ à brancher (suivi)
-                case "lifetime_perfect_waves": return run.perfectWaveStreak >= a.target; // suivi
+                case "lifetime_distance": return save.lifetime.distance >= a.target;
+                case "lifetime_perfect_waves": return save.lifetime.perfectWaves >= a.target;
                 case "run_speed_clears": return run.speedClears >= a.target;
                 case "perfect_wave_streak": return run.perfectWaveStreak >= a.target;
                 case "no_reload_clears": return run.noReloadClears >= a.target;

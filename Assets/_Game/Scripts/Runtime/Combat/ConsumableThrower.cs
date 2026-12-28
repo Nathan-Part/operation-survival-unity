@@ -84,6 +84,19 @@ namespace Game.Runtime
             }
         }
 
+        GroundZoneEffect fireVisual;
+        Coroutine fireTicks;
+
+        /// Munitions incendiaires : même feu qu'un molotov, un seul à la fois (il suit le dernier impact, comme le web).
+        public void Ignite(Vector3 point)
+        {
+            if (!byKey.TryGetValue("molotov", out var d)) return;
+            if (fireTicks != null) StopCoroutine(fireTicks);
+            if (fireVisual != null) Destroy(fireVisual.gameObject);
+            fireVisual = GroundZoneEffect.Create(point, new Color(1f, 0.5f, 0.1f, 0.35f), d.radius, d.effectSeconds, null);
+            fireTicks = StartCoroutine(TickFlatDamage(point, d.radius, 6, 0.5f, d.effectSeconds));
+        }
+
         /// Dégâts répétés dans un rayon, montant FLAT par tick — pas de falloff par distance
         /// (contrairement à AreaDamage/ExplosionDamage, réservé aux explosions instantanées).
         /// Mirroring EnemySpecials (zone toxique) : dégâts identiques partout dans le rayon.

@@ -74,9 +74,31 @@ namespace Game.Runtime
                 var (desired, lookAt) = ThirdPersonCameraModel.Desired(transform.position, yawRad, pitchRad, camDist, aiming);
                 var cam = playerCamera.transform;
                 cam.position = Vector3.Lerp(cam.position, desired, Mathf.Min(1f, Time.deltaTime * ThirdPersonCameraModel.PosLerpRate));
+                cam.position = PullOutOfWalls(lookAt, cam.position);
                 cam.LookAt(lookAt);
             }
             ApplyVisibility(); // le scope peut basculer d'une frame à l'autre
+        }
+
+        const float CameraRadius = 0.25f;
+        static readonly RaycastHit[] wallHits = new RaycastHit[16];
+
+        /// Rapproche la caméra du joueur si un mur les sépare (le web n'en avait pas besoin : cartes ouvertes).
+        Vector3 PullOutOfWalls(Vector3 from, Vector3 to)
+        {
+            var dir = to - from;
+            float dist = dir.magnitude;
+            if (dist < 0.01f) return to;
+            int count = Physics.SphereCastNonAlloc(from, CameraRadius, dir / dist, wallHits, dist, ~0, QueryTriggerInteraction.Ignore);
+            float nearest = dist;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = wallHits[i];
+                if (hit.distance <= 0f || hit.distance >= nearest) continue; // 0 = déjà au contact au départ
+                if (hit.transform.IsChildOf(transform) || hit.collider.GetComponentInParent<EnemyHealth>() != null) continue;
+                nearest = hit.distance;
+            }
+            return from + dir / dist * nearest;
         }
 
         void OnDied()

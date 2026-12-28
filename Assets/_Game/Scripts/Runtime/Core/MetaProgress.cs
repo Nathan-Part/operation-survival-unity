@@ -13,7 +13,10 @@ namespace Game.Runtime
         public SaveData Data { get; private set; }
         public int Level => ProgressionRules.LevelFor(Data.xp);
 
-        string PathOnDisk => Path.Combine(Application.persistentDataPath, "cod-save-v1.json");
+        /// Les tests automatiques écrivent ailleurs : ils ne doivent jamais toucher la partie du joueur.
+        public static string PathOverride;
+        string pathOnDisk; // figé au chargement : on réécrit toujours le fichier qu'on a lu
+        string PathOnDisk => pathOnDisk ??= PathOverride ?? Path.Combine(Application.persistentDataPath, "cod-save-v1.json");
 
         public void LoadOrCreate()
         {
@@ -30,6 +33,9 @@ namespace Game.Runtime
             catch (IOException e) { Debug.LogWarning($"MetaProgress: ecriture save impossible ({e.Message})."); }
         }
 
+        [System.NonSerialized] public PowerUpRuntime powerups; // xp_boost ×2 (web #122)
+        int XpGain(int amount) => powerups != null ? Mathf.RoundToInt(amount * powerups.XpMult) : amount;
+
         public void OnKill(bool headshot, bool vip, int moneyGained)
         {
             if (Data == null) return;
@@ -37,10 +43,10 @@ namespace Game.Runtime
             Data.lifetime.moneyEarned += moneyGained;
             Data.lifetime.kills++;
             if (headshot) Data.lifetime.headshots++;
-            Data.xp += ProgressionRules.KillXp(headshot, vip);
+            Data.xp += XpGain(ProgressionRules.KillXp(headshot, vip));
         }
 
-        public void OnWaveCleared() { if (Data != null) Data.xp += ProgressionRules.XpWave; }
+        public void OnWaveCleared() { if (Data != null) Data.xp += XpGain(ProgressionRules.XpWave); }
 
         // Écran de fin de partie riche (Phase 5.1) : kills/headshots/accuracy en plus (LeaderboardEntry
         // étendu) — paramètres ajoutés avec des défauts pour ne pas casser un futur appelant minimal.

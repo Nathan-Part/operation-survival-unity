@@ -28,6 +28,10 @@ namespace Game.Runtime
         WeaponController weapon;
         PlayerMelee melee;
         RunStats run;
+        readonly RunFeats feats = new RunFeats();
+        PlayerHealth health;
+        Vector3 lastPosition;
+        float distance;
         int lastLevel;
         float waveStartTime;
 
@@ -35,13 +39,15 @@ namespace Game.Runtime
         /// (Phase 5.1, 2026-07-09). `run` reste un champ privé, ceci n'expose qu'une copie (struct).
         public RunStats CurrentStats => run;
 
-        public void Init(MetaProgress meta, GameDatabase db, WaveManager waves, WeaponController weapon, PlayerMelee melee = null)
+        public void Init(MetaProgress meta, GameDatabase db, WaveManager waves, WeaponController weapon, PlayerMelee melee = null, PlayerHealth health = null)
         {
             this.meta = meta;
             this.db = db;
             this.waves = waves;
             this.weapon = weapon;
             this.melee = melee;
+            this.health = health;
+            lastPosition = transform.position;
             lastLevel = meta.Level;
             waveStartTime = Time.time;
 
@@ -53,8 +59,11 @@ namespace Game.Runtime
             waves.WaveCleared += OnWaveCleared;
             waves.WaveStarted += OnWaveStarted;
             if (melee != null) melee.MeleeKill += OnMeleeKill;
+            if (health != null) health.HealthLost += feats.Hurt;
+            ExplosiveBarrel.Chained += OnBarrelChained;
             if (weapon != null)
             {
+                weapon.ReloadingChanged += OnReloading;
                 weapon.Fired += OnFired;
                 weapon.HitConfirmed += OnHitConfirmed;
             }
@@ -63,8 +72,11 @@ namespace Game.Runtime
         void OnDestroy()
         {
             if (melee != null) melee.MeleeKill -= OnMeleeKill;
+            if (health != null) health.HealthLost -= feats.Hurt;
+            ExplosiveBarrel.Chained -= OnBarrelChained;
             if (weapon != null)
             {
+                weapon.ReloadingChanged -= OnReloading;
                 weapon.Fired -= OnFired;
                 weapon.HitConfirmed -= OnHitConfirmed;
             }
@@ -82,6 +94,7 @@ namespace Game.Runtime
             AdvanceContract("kills", 1);
             if (head) AdvanceContract("headshots", 1);
             run.combo = Mathf.Max(run.combo, waves.BestComboThisRun);
+            feats.Killed(ref run, waves.AliveCount == 0, health != null && health.MaxHealth > 0f ? health.Health / health.MaxHealth : 1f);
             run.score = waves.Money; // simplification déjà en place (voir doc RunStats.score)
             CheckAchievements();
             CheckLevelUp();
@@ -90,13 +103,36 @@ namespace Game.Runtime
         /// Coup de mêlée fatal (web #45) : distinct de OnKill (déjà déclenché en cascade
         /// via WaveManager.EnemyKilled pour "kills"/"headshots") pour alimenter le contrat
         /// "melee" (melee15/melee5, unity-spec/contracts.json), sinon jamais complétable.
-        void OnMeleeKill() => AdvanceContract("melee", 1);
+        void OnMeleeKill()
+        {
+            AdvanceContract("melee", 1);
+            if (melee == null || !melee.LastKillStealth) return;
+            run.stealthKills++; // web #168
+            CheckAchievements();
+        }
+
+        void OnReloading(bool started) { if (started) feats.Reloaded(); }
+        void OnBarrelChained() { run.barrelChains++; CheckAchievements(); }
+
+        /// Distance parcourue au sol (web #163/#185), sauts de position (réapparition) exclus.
+        void Update()
+        {
+            if (meta == null || meta.Data == null) return;
+            Vector3 delta = transform.position - lastPosition;
+            lastPosition = transform.position;
+            delta.y = 0f;
+            float step = delta.magnitude;
+            if (step <= 0f || step > 3f) return;
+            distance += step;
+            run.runDistance = Mathf.FloorToInt(distance);
+            meta.Data.lifetime.distance += step;
+        }
 
         // Écran de fin de partie riche (Phase 5.1) : précision (shotsFired/shotsHit) et meilleur
         // coup (distance du tir confirmé le plus loin) — aucune de ces 2 valeurs n'était trackée
         // avant cette session (RunTracker.Init prenait déjà `weapon` en paramètre mais ne l'utilisait
         // jamais, champ mort).
-        void OnFired() => run.shotsFired++;
+        void OnFired() { run.shotsFired++; feats.Shot(); }
 
         void OnHitConfirmed(HitZone zone, bool killed, EnemyHealth target)
         {
@@ -106,7 +142,7 @@ namespace Game.Runtime
             if (distance > run.bestHitDistance) run.bestHitDistance = distance;
         }
 
-        void OnWaveStarted(int wave) => waveStartTime = Time.time;
+        void OnWaveStarted(int wave) { waveStartTime = Time.time; feats.WaveStarted(); }
 
         void OnWaveCleared(int wave)
         {
@@ -114,6 +150,7 @@ namespace Game.Runtime
             float duration = Time.time - waveStartTime;
             if (duration > 0f && (run.fastestWaveSeconds <= 0f || duration < run.fastestWaveSeconds))
                 run.fastestWaveSeconds = duration;
+            if (feats.WaveCleared(ref run, duration, health != null ? health.Health : 0f)) meta.Data.lifetime.perfectWaves++;
             AdvanceContract("wave", 1); // +1 par vague nettoyée : jamais plus d'un seuil franchi par appel (voir doc de classe)
             CheckAchievements();
             CheckLevelUp();
@@ -129,8 +166,18 @@ namespace Game.Runtime
             Toast?.Invoke($"CONTRAT TERMINÉ +{done.reward}$");
         }
 
+        /// Équipement légendaire (web #195/#199) : arme choisie, et casque + costume portés ensemble.
+        void RefreshLegendaryFlags()
+        {
+            run.legendaryWeapon = Array.Exists(db.weapons, w => w != null && w.id == meta.Data.selectedWeapon && w.rarity == Rarity.Legendary);
+            run.legendaryCosmetics = Worn("helmet") && Worn("costume");
+            bool Worn(string slot) => meta.Data.equipped.TryGetValue(slot, out string id)
+                && Array.Exists(db.accessories, a => a != null && a.id == id && a.rarity == Rarity.Legendary);
+        }
+
         void CheckAchievements()
         {
+            RefreshLegendaryFlags();
             foreach (var a in db.achievements)
             {
                 if (a == null || meta.Data.unlockedAchievements.Contains(a.id)) continue;

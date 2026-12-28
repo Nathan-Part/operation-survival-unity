@@ -12,12 +12,10 @@ namespace Game.Runtime
     public class HudRadar : MonoBehaviour
     {
         const float RangeMeters = 28f;
-        const float RadiusPixels = 95f; // ~190px de diamètre (hud2.png)
-        // TODO(spec-web) : le web double RangeMeters quand le power-up "radar_boost" est actif
-        // (main.js:4225). Aucune trace de "radar_boost" dans le projet Unity (grep negatif,
-        // 2026-07-09) — la portee reste fixe a 28m tant que ce power-up n'existe pas cote Unity.
+        const float RadiusPixels = 100f; // ~200px de diamètre (hud2.png)
         static readonly Color PlayerMarkerColor = new Color(0.49f, 1f, 0.62f); // #7dff9e
 
+        PowerUpRuntime powerups; // radar_boost : portée ×2 (web #179)
         WaveManager waves;
         Transform player;
         readonly List<Image> blips = new List<Image>();
@@ -26,13 +24,14 @@ namespace Game.Runtime
         {
             this.waves = waves;
             this.player = player;
+            powerups = player != null ? player.GetComponentInParent<PowerUpRuntime>() : null;
 
             // Minimap RONDE (Phase 5 bis point 12, parité hud2.png) : disque sombre, sous la
             // barre violette de progression de vague (HudController, y=-26..-34).
             var rect = gameObject.AddComponent<RectTransform>();
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
-            rect.anchoredPosition = new Vector2(-30f, -44f);
+            rect.anchoredPosition = new Vector2(-10f, -26f);
             rect.sizeDelta = new Vector2(RadiusPixels * 2f, RadiusPixels * 2f);
             var background = gameObject.AddComponent<Image>();
             background.sprite = HudBuild.CircleSprite();
@@ -106,7 +105,7 @@ namespace Game.Runtime
 
                 Vector3 relative = alive[i].transform.position - player.position;
                 Vector3 local = Quaternion.Euler(0f, -player.eulerAngles.y, 0f) * relative;
-                Vector2 planar = new Vector2(local.x, local.z) / RangeMeters;
+                Vector2 planar = new Vector2(local.x, local.z) / (RangeMeters * (powerups != null ? powerups.RadarRangeMult : 1f));
                 if (planar.magnitude > 1f) planar = planar.normalized;
                 ((RectTransform)blips[i].transform).anchoredPosition = planar * RadiusPixels;
                 blips[i].color = EnemySpawner.RadarColor(alive[i].Data);

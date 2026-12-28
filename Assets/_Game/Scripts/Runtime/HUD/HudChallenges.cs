@@ -24,15 +24,15 @@ namespace Game.Runtime
 
             // Parité hud2.png (point 12) : label « DÉFIS » + cartouches sombres empilés au-dessus
             // de la barre de vie (bas-gauche), fine progression violette en pied de cartouche.
-            const float barWidth = 280f, barHeight = 30f, gap = 6f;
-            float startY = 132f; // au-dessus de la vie (y=96..112)
+            const float barWidth = 268f, barHeight = 40f, gap = 4f;
+            float startY = 150f; // au-dessus de la vie (y=112..134)
 
-            var title = HudBuild.MakeText(root, "DÉFIS", 13, TextAnchor.LowerLeft, "ChallengesTitle");
+            var title = HudBuild.MakeText(root, "DÉFIS", 17, TextAnchor.LowerLeft, "ChallengesTitle");
             var titleRect = title.rectTransform;
             titleRect.anchorMin = titleRect.anchorMax = titleRect.pivot = new Vector2(0f, 0f);
-            titleRect.anchoredPosition = new Vector2(40f, startY + MaxRows * (barHeight + gap) + 2f);
-            titleRect.sizeDelta = new Vector2(200f, 16f);
-            title.color = new Color(0.85f, 0.86f, 0.92f);
+            titleRect.anchoredPosition = new Vector2(22f, startY + MaxRows * (barHeight + gap) + 2f);
+            titleRect.sizeDelta = new Vector2(200f, 22f);
+            title.color = HudBuild.Muted;
 
             fills = new RectTransform[MaxRows];
             labels = new Text[MaxRows];
@@ -40,22 +40,29 @@ namespace Game.Runtime
             {
                 var back = HudBuild.MakeCartouche(root, $"ChallengeBack_{i}",
                     new Vector2(0f, 0f), new Vector2(0f, 0f),
-                    new Vector2(40f, startY + i * (barHeight + gap)), new Vector2(barWidth, barHeight));
+                    new Vector2(22f, startY + i * (barHeight + gap)), new Vector2(barWidth, barHeight));
+                back.sprite = null; // web : bandeau translucide à filet violet, sans biseau
+                back.color = new Color(0.10f, 0.11f, 0.13f, 0.80f);
                 var br = back.rectTransform;
+                var side = HudBuild.MakeImage(br, HudBuild.Violet, $"ChallengeSide_{i}");
+                side.rectTransform.anchorMin = Vector2.zero;
+                side.rectTransform.anchorMax = new Vector2(0f, 1f);
+                side.rectTransform.pivot = new Vector2(0f, 0.5f);
+                side.rectTransform.sizeDelta = new Vector2(3f, 0f);
 
-                var fill = HudBuild.MakeImage(br, new Color(0.55f, 0.38f, 1f), $"ChallengeFill_{i}");
+                var fill = HudBuild.MakeImage(br, HudBuild.Violet, $"ChallengeFill_{i}");
                 fill.rectTransform.anchorMin = Vector2.zero;
-                fill.rectTransform.anchorMax = new Vector2(0f, 0.12f); // fine barre en pied, x piloté par Update
+                fill.rectTransform.anchorMax = new Vector2(0f, 0.07f); // fine barre en pied, x piloté par Update
                 fill.rectTransform.sizeDelta = Vector2.zero;
                 fill.rectTransform.pivot = new Vector2(0f, 0f);
                 fills[i] = fill.rectTransform;
 
-                var text = HudBuild.MakeText(br, "", 13, TextAnchor.MiddleLeft, $"ChallengeLabel_{i}");
+                var text = HudBuild.MakeText(br, "", 17, TextAnchor.MiddleLeft, $"ChallengeLabel_{i}");
                 var tr = text.rectTransform;
                 tr.anchorMin = Vector2.zero;
                 tr.anchorMax = Vector2.one;
-                tr.sizeDelta = new Vector2(-16f, 0f);
-                tr.anchoredPosition = new Vector2(8f, 0f);
+                tr.sizeDelta = new Vector2(-24f, 0f);
+                tr.anchoredPosition = new Vector2(4f, 0f);
                 labels[i] = text;
 
                 back.gameObject.SetActive(false);
@@ -80,8 +87,8 @@ namespace Game.Runtime
                 string desc = def != null ? def.desc : sc.id;
 
                 float frac = target > 0 ? Mathf.Clamp01((float)sc.progress / target) : (sc.done ? 1f : 0f);
-                fills[i].anchorMax = new Vector2(frac, 0.12f); // fine barre en pied de cartouche (hud2.png)
-                labels[i].text = sc.done ? $"✓ {desc}" : $"{desc} ({sc.progress}/{target})";
+                fills[i].anchorMax = new Vector2(frac, 0.07f); // fine barre en pied de cartouche (hud2.png)
+                labels[i].text = sc.done ? $"<color=#4ade80>{desc.ToUpperInvariant()}</color>" : $"{desc.ToUpperInvariant()}  <color=#8a90a0>{sc.progress}/{target}</color>";
             }
         }
 

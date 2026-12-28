@@ -87,9 +87,11 @@ namespace Game.Runtime
 
             // Avatar 3ᵉ personne (modèle du perso + anims + arme en main)
             var avatar = motor.gameObject.AddComponent<PlayerAvatar>();
-            avatar.Init(context.ResolveCharacterModel(character), db.animationLibrary, motor,
-                weaponData.ResolveModel(db.placeholders), weaponData.modelScale, weaponData.modelEuler);
             save.equipped.TryGetValue("helmet", out string helmetId);
+            save.equipped.TryGetValue("costume", out string costumeId);
+            avatar.Init(context.ResolveCharacterModel(character), db.animationLibrary, motor,
+                weaponData.ResolveModel(db.placeholders), weaponData.modelScale, weaponData.modelEuler,
+                character, System.Array.Find(db.accessories, a => a != null && a.id == costumeId));
             avatar.AttachHelmet(System.Array.Find(db.accessories, a => a != null && a.id == helmetId));
 
             // Feedback de tir : tracers partagés + viewmodel 1ʳᵉ personne
@@ -122,6 +124,7 @@ namespace Game.Runtime
             // Lancer/usage de consommables (frag/collante/molotov/emp/flashbang/fumigène/medkit)
             var thrower = motor.gameObject.AddComponent<ConsumableThrower>();
             thrower.Init(db, meta, weapon.aimCamera, waveManager, health);
+            weapon.IgniteRequested += thrower.Ignite;
             thrower.Hardcore = hardcore; // web: medkit désactivé en hardcore
             if (view.inputBridge != null) view.inputBridge.thrower = thrower;
 
@@ -141,6 +144,12 @@ namespace Game.Runtime
             powerups.waves = waveManager;
             weapon.powerups = powerups;
             motor.powerups = powerups;
+            melee.powerups = powerups;
+            waveManager.powerups = powerups;
+            meta.powerups = powerups;
+
+            // Barils explosifs (web #41) : reposés à chaque vague autour du départ.
+            motor.gameObject.AddComponent<ExplosiveBarrel.Field>().Init(waveManager, motor.transform.position);
 
             // Killstreaks (web #58) : rechargement instantané / bouclier / argent ×2
             var killstreak = motor.gameObject.AddComponent<KillstreakController>();
@@ -172,7 +181,7 @@ namespace Game.Runtime
 
             // Suivi de partie (Lot 6, T23) : succès/contrats quotidiens/level-up, toasts HUD.
             var tracker = motor.gameObject.AddComponent<RunTracker>();
-            tracker.Init(meta, db, waveManager, weapon, melee);
+            tracker.Init(meta, db, waveManager, weapon, melee, health);
 
             // Deplace apres la creation de tracker (Phase 5.1) : le leaderboard/game-over riche a
             // besoin de kills/headshots/precision de la run, qui ne sont connus que via RunTracker.

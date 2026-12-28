@@ -18,21 +18,26 @@ namespace Game.Runtime
         {
             this.waves = waves;
             var container = HudBuild.MakeCentered(root, "ComboHud");
-            container.anchorMin = container.anchorMax = new Vector2(1f, 0.5f);
-            container.anchoredPosition = new Vector2(-110f, 60f);
+            container.anchorMin = container.anchorMax = new Vector2(0.5f, 1f);
+            container.anchoredPosition = new Vector2(0f, -100f); // sous la bannière de vague
+            var frame = HudBuild.MakeImage(container, Color.white, "Frame");
+            HudBuild.Bevel(frame, new Color(0.07f, 0.078f, 0.105f, 0.92f), HudBuild.Violet);
+            frame.rectTransform.sizeDelta = new Vector2(102f, 82f);
 
-            multText = HudBuild.MakeText(container, "", 40, TextAnchor.MiddleCenter, "Mult");
-            multText.rectTransform.sizeDelta = new Vector2(160f, 46f);
-            multText.color = new Color(1f, 0.65f, 0.1f);
+            multText = HudBuild.MakeText(container, "", 38, TextAnchor.MiddleCenter, "Mult");
+            multText.rectTransform.anchoredPosition = new Vector2(0f, 14f);
+            multText.rectTransform.sizeDelta = new Vector2(100f, 44f);
+            multText.color = HudBuild.Violet;
 
-            countText = HudBuild.MakeText(container, "", 20, TextAnchor.MiddleCenter, "Count");
-            countText.rectTransform.anchoredPosition = new Vector2(0f, -32f);
-            countText.rectTransform.sizeDelta = new Vector2(160f, 24f);
+            countText = HudBuild.MakeText(container, "", 17, TextAnchor.MiddleCenter, "Count");
+            countText.color = HudBuild.Muted;
+            countText.rectTransform.anchoredPosition = new Vector2(0f, -14f);
+            countText.rectTransform.sizeDelta = new Vector2(100f, 22f);
 
-            var barBack = HudBuild.MakeImage(container, new Color(0f, 0f, 0f, 0.5f), "BarBack");
-            barBack.rectTransform.anchoredPosition = new Vector2(0f, -50f);
-            barBack.rectTransform.sizeDelta = new Vector2(120f, 6f);
-            var fillImage = HudBuild.MakeImage(barBack.rectTransform, new Color(1f, 0.65f, 0.1f), "BarFill");
+            var barBack = HudBuild.MakeImage(container, HudBuild.Track, "BarBack");
+            barBack.rectTransform.anchoredPosition = new Vector2(0f, -30f);
+            barBack.rectTransform.sizeDelta = new Vector2(56f, 4f);
+            var fillImage = HudBuild.MakeImage(barBack.rectTransform, HudBuild.Violet, "BarFill");
             fillImage.rectTransform.anchorMin = Vector2.zero;
             fillImage.rectTransform.anchorMax = Vector2.one;
             fillImage.rectTransform.sizeDelta = Vector2.zero;
