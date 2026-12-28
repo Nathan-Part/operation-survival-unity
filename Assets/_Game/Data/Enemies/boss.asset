@@ -30,4 +30,4 @@ MonoBehaviour:
   shootRangeOverride: 0
   behavior: "Toutes les 5 vagues, accompagn\xE9 de 2 sbires. Bonus de 300 \xE0 la
     mort."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: f762b90e31ddd214c9a1fd6246e939a6, type: 3}

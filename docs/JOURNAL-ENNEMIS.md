@@ -24,3 +24,5 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Objets à 3 vues : quelques-uns ont demandé plus de 3 constructions, à cause d'erreurs du script et non de retouches.
 - Mine, tourelle, packs de ramassage : aucune fiche ne correspond -> créés, non reliés. `health-pack` ressemble au medkit, mais l'image ne porte pas ce nom -> non relié.
 - Détourage : modèle BiRefNet exécuté en local (`tools/matte.py`), aucune image envoyée sur Internet.
+- 13 ennemis livrés en 2 passes (bomber, cryo, berserker, commander, juggernaut, boss, medic, rusher, shielder, shooter, sniper, stunner, toxic) : réglages du squelette déduits des silhouettes (`tools/enemy_auto.py`).
+- Tank : 3 passes, échec. Ses épaulières géantes sont rigides sur l'image mais se déforment dès que le bras bouge -> modèle retiré d'Assets, le tank garde le modèle générique (`echec-tank-passe3.jpg`).

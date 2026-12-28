@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: Soigne les ennemis proches.
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: c04c0ca6499e9cf45a0fc717bbb07bd0, type: 3}

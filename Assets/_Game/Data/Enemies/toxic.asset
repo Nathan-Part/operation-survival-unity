@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: "Laisse un nuage de poison \xE0 la mort."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: 48039d7d24c135c4d9dd8ce1e8f93279, type: 3}

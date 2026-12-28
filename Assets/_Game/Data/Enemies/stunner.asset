@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: "\xC9blouit/ralentit le joueur \xE0 l'impact."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: 826d0499ffafcbe478cd250fae3a004c, type: 3}

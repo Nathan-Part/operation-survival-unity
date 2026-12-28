@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: "Aura : buffe les d\xE9g\xE2ts des ennemis proches."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: b9919d6af15fa7d408b7ede05955081b, type: 3}

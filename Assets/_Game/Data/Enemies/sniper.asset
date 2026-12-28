@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 4
   shootRangeOverride: 28
   behavior: "Engage de tr\xE8s loin (28 m au lieu de 9), tir lent et puissant."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: e03903ace921fd34f90518ad38f014e2, type: 3}

@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: "Rage : m\xEAl\xE9e rapide tr\xE8s agressive."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: 793f4119bdf1119428c02143672e7c57, type: 3}

@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: "Kamikaze : explose au contact ou \xE0 la mort."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: 267ad372f2c3bd541919d3d3dbdbd12a, type: 3}

@@ -30,4 +30,4 @@ MonoBehaviour:
   shootRangeOverride: 0
   behavior: "Bouclier frontal : bloque les tirs venant de face (selon son orientation
     r\xE9elle)."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: 6f044b5e2be97df4aae57e2bb9e6f8e6, type: 3}
