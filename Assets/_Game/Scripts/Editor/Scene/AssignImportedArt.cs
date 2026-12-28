@@ -52,6 +52,9 @@ namespace Game.Runtime.Editor
             ("cyclone", "cyclone-mk3"), ("sniper", "eclipse-sr"), ("shotgun", "devastator-870"),
             ("breacher", "breacher-mk2"), ("jackal", "jackal-45"),
             ("combat_knife", "bowie-sanglante"), ("phantom_blade", "lame-fantome"),
+            // Modélisées dans Blender (tools/blender_weapon.py)
+            ("raptor", "raptor-x5"), ("smg", "hornet-pdw"), ("storm", "storm-9"), ("phantom_sr", "phantom-l115"),
+            ("pistol", "specter-p"), ("lmg", "thunderer-lmg"), ("knife", "lame-franche"),
         };
 
         static readonly (string id, string file)[] BoostModels =

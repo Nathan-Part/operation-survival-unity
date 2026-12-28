@@ -1,7 +1,8 @@
 """Copie les modèles validés de tools/work/obj vers Assets et écrit les icônes détourées (face avant, 256 px) des boosts et consommables."""
 import json, os, shutil, numpy as np
 from PIL import Image
-A='Assets/_Game/Art/'; O='tools/work/obj/'; w=json.load(open('tools/weapons.json')); m={**json.load(open('tools/masks.json')),**json.load(open('tools/masks3.json'))}; o=json.load(open('tools/objects.json'))
+A='Assets/_Game/Art/'; O='tools/work/obj/'; w=list(json.load(open('tools/weapons.json')))+['raptor-x5', 'hornet-pdw', 'storm-9', 'phantom-l115', 'specter-p', 'thunderer-lmg', 'lame-franche'];   # les 7 derniers : model_weapons.sh
+m={**json.load(open('tools/masks.json')),**json.load(open('tools/masks3.json'))}; o=json.load(open('tools/objects.json'))
 os.makedirs(A+'UI/Objects',exist_ok=True); n=0
 for k,d in [(k,'Weapons/') for k in w]+[(k,'Accessories/') for k in list(m)+list(o)]:
     s=f'{O}{k}/{k}.glb'

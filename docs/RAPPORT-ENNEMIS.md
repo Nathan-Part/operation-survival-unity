@@ -25,7 +25,7 @@ Défaut visible : la jupe du boss et le manteau du commander s'étirent un peu q
 
 ## Modèles créés mais pas utilisés dans le jeu
 
-- **7 armes dont l'image ne montre pas une arme** (trophée à cristal, manette, socle) : Raptor X5, Phantom L115, Specter-P, Storm-9, Thunderer LMG, Lame franche, Hornet PDW. **Images à refaire.**
+- **7 armes modélisées directement dans Blender** (ChatGPT a refusé de les dessiner) : Raptor X5, Hornet PDW, Storm-9, Phantom L115, Specter-P, Thunderer LMG, Lame franche. 1 100 à 4 500 triangles, moins de 0,5 Mo, branchées et contrôlées en main (`armes-blender.jpg`, `arme-<id>.jpg`). Toutes les armes du jeu ont maintenant un modèle. Refaire ou modifier : `tools/blender_weapon.py`, puis `bash tools/model_weapons.sh <nom>`.
 - Même problème et pas de fiche : Astra-Pulse, Helix-9, Nova-Arc.
 - Deux vraies armes sans nom ni fiche : `canon-violet` et `aeterna-c1`.
 - **Costume Skeleton-Soldier :** modèle réussi et animé (`costume-skeleton-soldier.jpg`), mais aucune fiche ne lui correspond dans le jeu.
@@ -59,6 +59,6 @@ Toutes dans `docs/JOURNAL-ENNEMIS.md`. Les principales :
 3. **Partie** : jouer jusqu'à la vague 5, regarder les ennemis marcher, attaquer et mourir.
 4. **Touche V** : vérifier l'arme en 1re et 3e personne. Lancer une grenade, ramasser un power-up, invoquer le chien et la tourelle.
 5. **Téléphone** : vérifier la fluidité avec beaucoup d'ennemis.
-6. **Images à demander à ChatGPT** : les 7 armes ci-dessus (les autres images demandées sont arrivées et traitées).
+6. Plus aucune image à demander à ChatGPT.
 7. **Supprimer `C:\tools\`** : 8 petites images de contrôle que j'y ai écrites par erreur.
 8. `Assets/_Game/Art/mask/` (ton masque d'origine) n'est pas dans Git : garde-le ou supprime-le, le jeu utilise la version allégée.

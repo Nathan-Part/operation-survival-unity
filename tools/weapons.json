@@ -87,21 +87,6 @@
 "slope": 0.9,
 "rot": 4
 },
-"hornet-pdw": {
-"size": 0.5,
-"depth": 0.22,
-"grip": [
-0.5,
-0.9
-],
-"cut": 15,
-"edge": 0.7
-},
-"lame-franche": {
-"size": 0.55,
-"depth": 0.2,
-"edge": 0.6
-},
 "canon-violet": {
 "src": "Gemini_Generated_Image_m6rw40m6rw40m6rw",
 "size": 0.95,
@@ -152,56 +137,6 @@
 ]
 },
 "nova-arc": {
-"size": 0.3,
-"depth": 0.45,
-"edge": 0.35,
-"slope": 1.3,
-"grip": [
-0.5,
-0.9
-]
-},
-"phantom-l115": {
-"size": 0.3,
-"depth": 0.45,
-"edge": 0.35,
-"slope": 1.3,
-"grip": [
-0.5,
-0.9
-]
-},
-"raptor-x5": {
-"size": 0.3,
-"depth": 0.45,
-"edge": 0.35,
-"slope": 1.3,
-"grip": [
-0.5,
-0.9
-]
-},
-"specter-p": {
-"size": 0.3,
-"depth": 0.45,
-"edge": 0.35,
-"slope": 1.3,
-"grip": [
-0.5,
-0.9
-]
-},
-"storm-9": {
-"size": 0.3,
-"depth": 0.45,
-"edge": 0.35,
-"slope": 1.3,
-"grip": [
-0.5,
-0.9
-]
-},
-"thunderer-lmg": {
 "size": 0.3,
 "depth": 0.45,
 "edge": 0.35,

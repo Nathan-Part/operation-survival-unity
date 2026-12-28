@@ -43,3 +43,4 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Arme en 1re personne : plan proche de la caméra ramené de 0,3 à 0,05 m (il coupait l'arme) et armes longues avancées.
 - Urban : aucun `.blend` trouvé sur le PC -> pas faite.
 - Android : le module n'est pas installé et demande d'accepter les licences Google -> laissé à Nathan. Script de build prêt (`TestBuild`).
+- 7 armes : ChatGPT refuse de dessiner des armes -> modélisées en Python dans Blender (`tools/blender_weapon.py`), texture cuite 1024 (ombrage, usure) et lueur 512. Remplacent les modèles tirés des images de trophées, qui n'étaient pas branchés.
