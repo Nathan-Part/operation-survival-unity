@@ -23,10 +23,13 @@ Branche `feat/masque-et-ennemis-3d`, rien n'est poussé. Captures dans `docs/cap
 
 Défaut visible : la jupe du boss et le manteau du commander s'étirent un peu quand les jambes s'écartent.
 
-## Modèles créés mais pas utilisés dans le jeu
+## Armes modélisées sans image
 
 - **7 armes modélisées directement dans Blender** (ChatGPT a refusé de les dessiner) : Raptor X5, Hornet PDW, Storm-9, Phantom L115, Specter-P, Thunderer LMG, Lame franche. 1 100 à 4 500 triangles, moins de 0,5 Mo, branchées et contrôlées en main (`armes-blender.jpg`, `arme-<id>.jpg`). Toutes les armes du jeu ont maintenant un modèle. Refaire ou modifier : `tools/blender_weapon.py`, puis `bash tools/model_weapons.sh <nom>`.
-- Même problème et pas de fiche : Astra-Pulse, Helix-9, Nova-Arc.
+
+## Modèles créés mais pas utilisés dans le jeu
+
+- Images de trophées et pas de fiche : Astra-Pulse, Helix-9, Nova-Arc.
 - Deux vraies armes sans nom ni fiche : `canon-violet` et `aeterna-c1`.
 - **Costume Skeleton-Soldier :** modèle réussi et animé (`costume-skeleton-soldier.jpg`), mais aucune fiche ne lui correspond dans le jeu.
 - Rien ne les utilise dans le jeu : ammo-pack, barrel, health-pack, money-orb.
