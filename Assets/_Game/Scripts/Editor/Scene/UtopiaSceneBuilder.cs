@@ -40,7 +40,9 @@ namespace Game.Runtime.Editor
             int colliders = 0;
             foreach (var filter in map.GetComponentsInChildren<MeshFilter>())
             {
+                filter.gameObject.isStatic = !filter.GetComponentInParent<Animation>(true) || filter.name.StartsWith("SOLID_") || filter.name.StartsWith("VEG_");
                 if (filter.sharedMesh == null || filter.GetComponent<Collider>() != null) continue;
+                if (filter.name.StartsWith("VEG_")) continue; // plantes traversables (tools/utopia_export.py)
                 var collider = filter.gameObject.AddComponent<MeshCollider>();
                 collider.sharedMesh = filter.sharedMesh;
                 colliders++;
@@ -49,6 +51,7 @@ namespace Game.Runtime.Editor
             var navGo = new GameObject("NavMesh");
             var surface = navGo.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders; // les plantes (sans collider) ne coupent plus les passages
             surface.BuildNavMesh();
 
             // --- Départ joueur + spawns sur la composante NavMesh principale (Phase 5 bis, point 2) ---
@@ -123,11 +126,30 @@ namespace Game.Runtime.Editor
             }
 
             GameSceneKit.BuildGameplay(playerPos, spawns.ToArray());
+            Debug.Log($"UtopiaSceneBuilder: {Coverage(main[0])}");
 
             System.IO.Directory.CreateDirectory("Assets/_Game/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
             GameSceneKit.RegisterInBuildSettings(ScenePath);
             Debug.Log($"UtopiaSceneBuilder: scene sauvegardee -> {ScenePath} ({colliders} colliders, {spawns.Count} spawns, joueur a {playerPos}, NavMesh bakee)");
+        }
+
+        /// Part du sol joignable à pied depuis le départ (grille de 4 m autour de la ville).
+        static string Coverage(Vector3 start)
+        {
+            int onMesh = 0, reachable = 0;
+            var lost = new System.Text.StringBuilder();
+            var path = new NavMeshPath();
+            for (float x = -44f; x <= 44f; x += 4f)
+                for (float z = -60f; z <= 60f; z += 4f)
+                {
+                    if (!Physics.Raycast(new Vector3(x, 3f, z), Vector3.down, out var h, 20f)) continue;
+                    if (!NavMesh.SamplePosition(h.point, out var hit, 0.5f, NavMesh.AllAreas)) continue;
+                    onMesh++;
+                    if (NavMesh.CalculatePath(start, hit.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) reachable++;
+                    else if (lost.Length < 400) lost.Append($" ({x:0},{hit.position.y:0.0},{z:0})");
+                }
+            return $"sol joignable {reachable}/{onMesh} points ; hors d'atteinte :{lost}";
         }
 
         /// Ajoute une sonde si un NavMesh existe à la surface visée : rejette les toits
