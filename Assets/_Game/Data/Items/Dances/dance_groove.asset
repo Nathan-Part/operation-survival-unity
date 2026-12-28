@@ -17,4 +17,4 @@ MonoBehaviour:
   clipName: You_Groove
   price: 0
   rarity: 1
-  animationClip: {fileID: 0}
+  animationClip: {fileID: 7400000, guid: 745435fbea0292b4dba94f03470e5a4c, type: 2}

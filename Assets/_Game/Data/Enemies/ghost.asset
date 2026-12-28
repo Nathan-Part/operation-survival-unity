@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: "Semi-transparent, difficile \xE0 voir."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: 7d3dee9d0d017b64b9baa2d9f4fe2428, type: 3}

@@ -17,4 +17,4 @@ MonoBehaviour:
   clipName: Boom_Dance
   price: 0
   rarity: 0
-  animationClip: {fileID: 0}
+  animationClip: {fileID: 7400000, guid: 74f5d6f641cd62f4da1aaa5df4127b80, type: 2}

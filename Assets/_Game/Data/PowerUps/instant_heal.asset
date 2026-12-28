@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 1
   effectDesc: "+40 PV imm\xE9diats"
   pvpPolicy: 0
+  modelPrefab: {fileID: 572093815471900662, guid: add9a2794beb3a04a9329307cafb3074, type: 3}

@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Chance de drop \xD7 2"
   pvpPolicy: 2
+  modelPrefab: {fileID: 6202299763524755060, guid: 9992e574b174ddb40a155b8f157d1282, type: 3}

@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: Lourd et lent, armure de torse.
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: 99bd88799e27dc844bbdc0e8fc21a30c, type: 3}

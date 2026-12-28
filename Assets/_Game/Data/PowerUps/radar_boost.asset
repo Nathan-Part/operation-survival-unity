@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Port\xE9e radar augment\xE9e"
   pvpPolicy: 1
+  modelPrefab: {fileID: -7079399399460958420, guid: c15b15c28fe87504f97f3cce457da711, type: 3}

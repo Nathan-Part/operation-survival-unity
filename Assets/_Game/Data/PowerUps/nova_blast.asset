@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 1
   effectDesc: "80 d\xE9g\xE2ts dans un rayon de 8 m"
   pvpPolicy: 1
+  modelPrefab: {fileID: -5465368070344127477, guid: c9102daa8fa86d448ac29a8dc347c21a, type: 3}

@@ -17,4 +17,4 @@ MonoBehaviour:
   clipName: Skill_01
   price: 500
   rarity: 1
-  animationClip: {fileID: 0}
+  animationClip: {fileID: 7400000, guid: c8f352d8f83bb88489bcca2e38ad0d09, type: 2}

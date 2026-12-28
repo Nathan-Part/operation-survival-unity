@@ -26,6 +26,9 @@ def segment(im, c={}, n=3):
         lb = lb2; big = [1, 2, 3]
     else: k, lb, st, _ = cv2.connectedComponentsWithStats(fc); big = sorted(np.argsort(-st[1:, 4])[:n]+1, key=lambda i: st[i, 0])
     out = []
+    if c.get('matte'):                       # détourage BiRefNet (tools/matte.py), pour le blanc sur gris clair
+        q = cv2.imdecode(np.fromfile(f"{ROOT}/work/matte/{c['matte']}.png", 'u1'), cv2.IMREAD_UNCHANGED)[..., 3] > 128; k, lb, st, _ = cv2.connectedComponentsWithStats(q.astype('u1'))
+        return [(lb == i, tuple(int(t) for t in st[i][:4])) for i in sorted(np.argsort(-st[1:, 4])[:n]+1, key=lambda i: st[i, 0])]
     for i in big:
         m = nd.binary_fill_holes((lb == i) & (fc > 0)) if True else lb == i
         holes = m & (e < 9); hl, hn = nd.label(nd.binary_opening(holes, iterations=2))   # vrais trous (anses, anneaux)

@@ -4,8 +4,10 @@ import sys, os, glob, numpy as np, cv2, onnxruntime as ort
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PERSO = 'C:/wamp64/www/projet/games/perso'
 
+SUITS = {'costume-insect': 'insect-viber', 'costume-bone': 'skeleton-ram'}
 def load(kind):
     suit = f'{PERSO}/../artefact/accessory/suit/{kind}/{kind}.png'   # costumes : même chaîne que les ennemis
+    if kind in SUITS: suit = f'{PERSO}/../artefact/accessory/suit/{SUITS[kind]}/{SUITS[kind]}-3vues.png'
     f = suit if os.path.exists(suit) else sorted(glob.glob(f'{PERSO}/enemie-{kind}/enemie-{kind}*'))[0]
     im = cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_COLOR)  # format détecté par le contenu
     return cv2.resize(im, None, fx=1024/im.shape[0], fy=1024/im.shape[0], interpolation=cv2.INTER_AREA) if im.shape[0] != 1024 else im

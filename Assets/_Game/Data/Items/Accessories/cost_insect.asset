@@ -29,4 +29,6 @@ MonoBehaviour:
     name: "R\xE9flexes"
     desc: "Esquive avant m\xEAme de penser."
   image: {fileID: 21300000, guid: ecb50c86c060d3946b13c8b6f5ca5baa, type: 3}
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: ed82a15b10db8a948a9e129db9bcd396, type: 3}
+  fitScale: 1
+  fitOffset: {x: 0, y: 0, z: 0}

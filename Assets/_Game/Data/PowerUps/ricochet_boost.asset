@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: Les balles ricochent
   pvpPolicy: 1
+  modelPrefab: {fileID: -5118021708282844928, guid: 53b0f8cb3080ffd42986cf60654570e5, type: 3}

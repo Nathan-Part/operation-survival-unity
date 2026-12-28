@@ -17,4 +17,4 @@ MonoBehaviour:
   clipName: All_Night_Dance
   price: 0
   rarity: 0
-  animationClip: {fileID: 0}
+  animationClip: {fileID: 7400000, guid: e5986f83b4c0aa045bd8470c4880c7d4, type: 2}

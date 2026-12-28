@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 1
   effectDesc: "R\xE9arme le dernier souffle"
   pvpPolicy: 2
+  modelPrefab: {fileID: -7656391886252290624, guid: 65223746524c15f49a4ab28487ee78cd, type: 3}

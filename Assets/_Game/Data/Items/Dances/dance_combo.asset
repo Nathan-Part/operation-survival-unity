@@ -17,4 +17,4 @@ MonoBehaviour:
   clipName: Triple_Combo_Attack
   price: 1200
   rarity: 3
-  animationClip: {fileID: 0}
+  animationClip: {fileID: 7400000, guid: 4488f99dd5b967f448a022df3925a66f, type: 2}

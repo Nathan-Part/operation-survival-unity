@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: Attire les orbes d'argent
   pvpPolicy: 0
+  modelPrefab: {fileID: -5379412858217183671, guid: 6f769863d9a2a5e4ca04d04348714014, type: 3}

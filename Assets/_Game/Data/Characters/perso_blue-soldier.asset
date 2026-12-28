@@ -31,4 +31,5 @@ MonoBehaviour:
     name: Polyvalence
     desc: "\xC0 l'aise dans toutes les situations."
   modelPrefab: {fileID: 8771091787928289351, guid: f2e48d4d61522a94393e740759f5a4b0, type: 3}
+  headModel: {fileID: -7926712668835955520, guid: 60071295c87c14d48b004c4a2eb827f6, type: 3}
   icon: {fileID: 0}

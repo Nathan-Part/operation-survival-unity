@@ -236,5 +236,67 @@
 "depth": 0.95,
 "shape": "round",
 "edge": 0.12
+},
+"berserk": {
+"src": "artefact/powerup/berserk/berserk.png",
+"size": 0.45,
+"depth": 0.8,
+"shape": "dome"
+},
+"instant-heal": {
+"src": "artefact/powerup/instant-heal/instant-heal.png",
+"size": 0.45,
+"depth": 0.9,
+"shape": "dome"
+},
+"kevlar": {
+"src": "artefact/powerup/kevlar/kevlar.png",
+"size": 0.45,
+"depth": 0.3,
+"shape": "slab"
+},
+"loot-master": {
+"src": "artefact/powerup/loot-master/loot-master.png",
+"size": 0.45,
+"depth": 0.8,
+"shape": "slab"
+},
+"money-magnet": {
+"src": "artefact/powerup/money-magnet/money-magnet.png",
+"size": 0.45,
+"depth": 0.35,
+"shape": "slab"
+},
+"nova-blast": {
+"src": "artefact/powerup/nova-blast/nova-blast.png",
+"size": 0.45,
+"depth": 0.95,
+"shape": "round"
+},
+"radar-boost": {
+"src": "artefact/powerup/radar-boost/radar-boost.png",
+"size": 0.45,
+"depth": 0.75,
+"shape": "slab"
+},
+"ricochet-boost": {
+"src": "artefact/powerup/ricochet-boost/ricochet-boost.png",
+"size": 0.45,
+"depth": 0.95,
+"shape": "round"
+},
+"second-wind-refill": {
+"src": "artefact/powerup/second-wind-refill/second-wind-refill.png",
+"size": 0.45,
+"depth": 0.45,
+"shape": "slab"
+},
+"medkit": {
+"src": "artefact/grenade/medkit/medkit.png",
+"size": 0.3,
+"depth": 0.45,
+"shape": "slab",
+"edge": 0.15,
+"matte": "medkit"
 }
 }

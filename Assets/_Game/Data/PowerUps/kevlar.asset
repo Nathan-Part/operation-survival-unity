@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "D\xE9g\xE2ts re\xE7us r\xE9duits"
   pvpPolicy: 1
+  modelPrefab: {fileID: -3739406591285652989, guid: 67dfede077625ff4293aea88922eaee5, type: 3}

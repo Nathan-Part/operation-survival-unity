@@ -31,4 +31,5 @@ MonoBehaviour:
     name: Sentinelle
     desc: "Tient sa position co\xFBte que co\xFBte."
   modelPrefab: {fileID: 8771091787928289351, guid: f3bb041f743b74642a736fb01c938c75, type: 3}
+  headModel: {fileID: -7926712668835955520, guid: c8eab81e502ddce4e926bf425e4da394, type: 3}
   icon: {fileID: 0}
