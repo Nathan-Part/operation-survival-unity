@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: Enflamme les cibles
   pvpPolicy: 1
+  modelPrefab: {fileID: -7327978383850687248, guid: b8c180ef25a53ed4ab4ecac593391003, type: 3}

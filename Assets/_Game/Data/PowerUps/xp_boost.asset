@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "XP \xD7 2"
   pvpPolicy: 0
+  modelPrefab: {fileID: 3627693146859790000, guid: 755a02b6f5840534781a4c09e33f170b, type: 3}

@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Recul fortement r\xE9duit"
   pvpPolicy: 0
+  modelPrefab: {fileID: -3097061782267931334, guid: 75a515eb2744bb34e836dea0f790b69f, type: 3}

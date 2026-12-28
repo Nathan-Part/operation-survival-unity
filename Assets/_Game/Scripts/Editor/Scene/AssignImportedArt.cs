@@ -38,7 +38,27 @@ namespace Game.Runtime.Editor
         static readonly (string id, string path)[] AccessoryModels =
         {
             ("helm:skull-ram", "Assets/_Game/Art/Accessories/crane-belier.glb"),
+            ("helm:skull-soldier", "Assets/_Game/Art/Accessories/squelette-soldier.glb"),
+            // insect-viber.glb existe mais n'est pas relié : l'arrière de la tête dépasse encore (docs/RAPPORT-ENNEMIS.md).
         };
+
+        // Armes : seuls les modèles qui se tiennent en main sont reliés. Les autres images d'armes représentent
+        // un objet d'exposition sur socle : modèles créés dans Art/Weapons, volontairement non reliés.
+        static readonly (string id, string file)[] WeaponModels =
+        {
+            ("cyclone", "cyclone-mk3"), ("sniper", "eclipse-sr"), ("shotgun", "devastator-870"),
+            ("breacher", "breacher-mk2"), ("jackal", "jackal-45"),
+            ("combat_knife", "bowie-sanglante"), ("phantom_blade", "lame-fantome"),
+        };
+
+        static readonly (string id, string file)[] BoostModels =
+        {
+            ("boost:boots1", "boots"), ("boost:boots2", "boots-wings"), ("boost:medal1", "medal"),
+            ("boost:medal2", "medal-gold"), ("boost:vest1", "vest-light"), ("boost:vest2", "vest-heavy"),
+        };
+
+        // ar-15.glb : canon modélisé sur l'axe X, ramené vers +Z.
+        static readonly Vector3 DefaultWeaponModelEuler = new Vector3(0f, -90f, 0f);
 
         /// Un modèle dédié par type d'ennemi : déposer `enemie-<id>.glb` dans ce dossier suffit.
         public static string EnemyModelPath(string enemyId) => $"Assets/_Game/Art/Enemies/enemie-{enemyId}.glb";
@@ -132,6 +152,7 @@ namespace Game.Runtime.Editor
                 if (weapon.modelPrefab == null) { weapon.modelPrefab = weaponModel; EditorUtility.SetDirty(weapon); }
                 // Correctif d'échelle connu pour ce GLB précis ; ne touche pas si Nathan a déjà réglé la valeur à la main.
                 if (Mathf.Approximately(weapon.modelScale, 1f)) { weapon.modelScale = DefaultWeaponModelScale; EditorUtility.SetDirty(weapon); }
+                if (weapon.modelPrefab == weaponModel && weapon.modelEuler == Vector3.zero) { weapon.modelEuler = DefaultWeaponModelEuler; EditorUtility.SetDirty(weapon); }
             }
 
             // 5. Images des accessoires (Task 13 : essai en direct boutique) — idempotent, ne touche
@@ -164,10 +185,56 @@ namespace Game.Runtime.Editor
                     accessoryModels++;
                 }
             }
+            int objects = AssignObjects(db);
             int enemyModels = AssignEnemyModels(db.enemies, AssetDatabase.LoadAssetAtPath<GameObject>);
 
             AssetDatabase.SaveAssets();
-            Debug.Log($"AssignImportedArt: OK - placeholders branches, {assigned} modele(s) de perso, {clips} clip(s) d'animation assigne(s), {accessoryImages} image(s) et {accessoryModels} modele(s) d'accessoire, {enemyModels} modele(s) d'ennemi assigne(s).");
+            Debug.Log($"AssignImportedArt: OK - placeholders branches, {assigned} modele(s) de perso, {clips} clip(s) d'animation assigne(s), {accessoryImages} image(s) et {accessoryModels} modele(s) d'accessoire, {objects} modele(s)/icone(s) d'objet, {enemyModels} modele(s) d'ennemi assigne(s).");
+        }
+
+        const string ObjectFolder = "Assets/_Game/Art/Accessories/";
+
+        /// Armes, boosts, consommables et power-ups. Ne remplit que les champs vides.
+        static int AssignObjects(GameDatabase db)
+        {
+            int count = 0;
+            foreach (var (id, file) in WeaponModels)
+                foreach (var w in db.weapons)
+                    if (w != null && w.id == id) Fill(w, ref w.modelPrefab, $"Assets/_Game/Art/Weapons/{file}.glb", ref count);
+            foreach (var (id, file) in BoostModels)
+                foreach (var b in db.boosts)
+                    if (b != null && b.id == id)
+                    {
+                        Fill(b, ref b.modelPrefab, $"{ObjectFolder}{file}.glb", ref count);
+                        Fill(b, ref b.icon, IconPath(file), ref count);
+                    }
+            foreach (var c in db.consumables)
+                if (c != null && !string.IsNullOrEmpty(c.key))
+                {
+                    Fill(c, ref c.modelPrefab, $"{ObjectFolder}{c.key}.glb", ref count);
+                    Fill(c, ref c.icon, IconPath(c.key), ref count);
+                }
+            foreach (var p in db.powerUps)
+                if (p != null && !string.IsNullOrEmpty(p.id)) Fill(p, ref p.modelPrefab, $"{ObjectFolder}{p.id.Replace('_', '-')}.glb", ref count);
+            return count;
+        }
+
+        static string IconPath(string file) => $"Assets/_Game/Art/UI/Objects/{file}.png";
+
+        static void Fill<T>(Object owner, ref T field, string path, ref int count) where T : Object
+        {
+            if (field != null || !System.IO.File.Exists(path)) return;
+            if (typeof(T) == typeof(Sprite) && AssetImporter.GetAtPath(path) is TextureImporter importer && importer.textureType != TextureImporterType.Sprite)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+            field = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (field == null) return;
+            EditorUtility.SetDirty(owner);
+            count++;
         }
 
         /// Relie chaque type d'ennemi à son GLB quand il existe. Sans GLB, la fiche reste vide et le

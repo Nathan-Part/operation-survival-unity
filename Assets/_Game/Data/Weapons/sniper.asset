@@ -27,5 +27,7 @@ MonoBehaviour:
   recoil: 2.2
   range: 160
   pellets: 0
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 301242418480626191, guid: c37fb5945bc7e164c986cda408145cdf, type: 3}
   icon: {fileID: 0}
+  modelScale: 1
+  modelEuler: {x: 0, y: 0, z: 0}

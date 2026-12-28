@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: Toutes les armes en automatique
   pvpPolicy: 1
+  modelPrefab: {fileID: -462843044936529996, guid: a112a765c63a9b74588b1b6086849286, type: 3}

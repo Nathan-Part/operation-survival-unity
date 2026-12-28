@@ -80,6 +80,16 @@ def build(kind, cfg):
     def keep_main(a):
         l, n = nd.label(a); return a if n < 2 else l == 1+np.argmax(nd.sum(a, l, range(1, n+1)))
     armR, armL = keep_main(armR), keep_main(armL); body = MF & ~armR & ~armL
+    l, n = nd.label(body); main = 1+np.argmax(nd.sum(body, l, range(1, n+1)))      # bouts de doigts sous la ligne : rendus au bras
+    for i in range(1, n+1):
+        if i == main: continue
+        q = l == i; body &= ~q; cx_, cy_ = xs[np.nonzero(q)[1]].mean(), ys[np.nonzero(q)[0]]
+        if not (nd.binary_dilation(q, iterations=2) & (armR | armL)).any(): continue
+        sd_ = 'Right' if cx_ < 0 else 'Left'
+        if sd_ == 'Right': armR |= q
+        else: armL |= q
+        Y0, X0 = seps[sd_]
+        if cy_.min() < Y0[0]: seps[sd_] = (np.concatenate([[cy_.min()-.006], Y0]), np.concatenate([[X0[0]], X0]))
     # --- relief
     amp = cfg.get('relief', .22)
     def relief(n, mask, sig):
@@ -201,7 +211,7 @@ def weights(v, f, P, seps, names, cfg):
         Y0, X0 = seps[s]; d = sg*(x-np.interp(y, Y0, X0)); S, E, W, T = [P[s+a][:2] for a in ('Arm', 'ForeArm', 'Hand', '_tip')]
         ab = cfg.get('armblend', .045); a = smooth(-ab, ab, d)*(y > Y0[0]-.01)
         a *= 1-smooth(Y0[-1]-.03, Y0[-1]+.03, y)*(abs(x) < abs(S[0]))
-        low = y < S[1]-.17; a = np.where(low, (d > 0)*1., a)     # sous l'aisselle : séparation franche
+        low = y < S[1]-.17; a = np.where(low, (d > 0)*(y > Y0[0]-.01)*1., a)     # sous l'aisselle : séparation franche
         p = v[:, :2]; te = ((p-S) @ unit(E-S)); u1 = unit(unit(E-S)+unit(W-E)); u2 = unit(unit(W-E)+unit(T-W))
         fe = smooth(-.05, .05, (p-E) @ u1); hd = smooth(-.03, .03, (p-W) @ u2); sh = 1-smooth(-.06, .05, te)
         w *= (1-a)[:, None]

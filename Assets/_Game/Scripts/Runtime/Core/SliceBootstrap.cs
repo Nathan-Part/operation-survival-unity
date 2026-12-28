@@ -88,7 +88,7 @@ namespace Game.Runtime
             // Avatar 3ᵉ personne (modèle du perso + anims + arme en main)
             var avatar = motor.gameObject.AddComponent<PlayerAvatar>();
             avatar.Init(context.ResolveCharacterModel(character), db.animationLibrary, motor,
-                weaponData.ResolveModel(db.placeholders), weaponData.modelScale);
+                weaponData.ResolveModel(db.placeholders), weaponData.modelScale, weaponData.modelEuler);
             save.equipped.TryGetValue("helmet", out string helmetId);
             avatar.AttachHelmet(System.Array.Find(db.accessories, a => a != null && a.id == helmetId));
 

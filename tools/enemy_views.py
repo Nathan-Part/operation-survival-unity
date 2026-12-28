@@ -48,6 +48,14 @@ def segment(im):
     big = sorted(np.argsort(-st[1:, 4])[:3]+1, key=lambda i: st[i, 0])
     return [(lb == i, st[i][:4]) for i in big]
 
+def segment_matte(kind, im):
+    """Détourage BiRefNet (tools/matte.py) quand il existe : plus fiable que GrabCut, surtout clair sur clair."""
+    f = f'{ROOT}/work/matte/enemie-{kind}.png'
+    if not os.path.exists(f): return segment(im)
+    a = cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_UNCHANGED)[..., 3]; a = cv2.resize(a, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_AREA)
+    m = (a > 128).astype(np.uint8); n, lb, st, _ = cv2.connectedComponentsWithStats(m); big = sorted(np.argsort(-st[1:, 4])[:3]+1, key=lambda i: st[i, 0])
+    return [(lb == i, st[i][:4]) for i in big]
+
 _s = None
 def depth(rgb):
     global _s
@@ -61,7 +69,7 @@ def depth(rgb):
 if __name__ == '__main__':
     for kind in sys.argv[1:]:
         im = load(kind); out = {}; prev = []
-        for name, (m, (x, y, w, h)) in zip(('front', 'side', 'back'), segment(im)):
+        for name, (m, (x, y, w, h)) in zip(('front', 'side', 'back'), segment_matte(kind, im)):
             p = 24; x0, y0 = max(0, x-p), max(0, y-p); x1, y1 = min(im.shape[1], x+w+p), min(im.shape[0], y+h+p)
             rgb = im[y0:y1, x0:x1, ::-1].copy(); mm = m[y0:y1, x0:x1]
             flat = rgb.copy(); flat[~mm] = 190

@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "D\xE9g\xE2ts de zone sur impact"
   pvpPolicy: 1
+  modelPrefab: {fileID: -80431962553899629, guid: f895bc01f1f906241af2f6798370c83d, type: 3}

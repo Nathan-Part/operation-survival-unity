@@ -18,5 +18,6 @@ namespace Game.Data
         public int maxStock;
 
         public Sprite icon;
+        public GameObject modelPrefab; // facultatif : sans modèle, l'affichage de secours reste en place
     }
 }

@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: Les balles traversent le 1er ennemi
   pvpPolicy: 1
+  modelPrefab: {fileID: 8904280275738939523, guid: 89d66c496c9998344b6b94f1575a9f13, type: 3}

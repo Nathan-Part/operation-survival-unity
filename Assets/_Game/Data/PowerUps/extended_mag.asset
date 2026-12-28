@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Taille de chargeur \xD7 2"
   pvpPolicy: 0
+  modelPrefab: {fileID: 8351389064681780405, guid: 7fbfafb0630a9464cb682dffd64624c6, type: 3}

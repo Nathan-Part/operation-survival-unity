@@ -351,8 +351,17 @@ namespace Game.Runtime
 
             var instance = Object.Instantiate(w.modelPrefab, weaponPivot);
             instance.transform.localScale = Vector3.one * w.modelScale;
+            // Vitrine : vue de profil, centrée sur le volume du modèle (son origine est la poignée).
+            instance.transform.localRotation = Quaternion.Euler(0f, -90f, 0f) * Quaternion.Euler(w.modelEuler);
             instance.transform.localPosition = Vector3.zero;
-            instance.transform.localRotation = Quaternion.identity;
+            var filters = instance.GetComponentsInChildren<MeshFilter>();
+            if (filters.Length > 0)
+            {
+                Vector3 Center(MeshFilter f) => weaponPivot.InverseTransformPoint(f.transform.TransformPoint(f.sharedMesh.bounds.center));
+                var mean = Vector3.zero;
+                foreach (var f in filters) mean += Center(f) / filters.Length;
+                instance.transform.localPosition = -mean;
+            }
             heroVisual = instance;
         }
 

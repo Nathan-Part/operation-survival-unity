@@ -8,18 +8,21 @@ namespace Game.Runtime
     /// (composant posé sur le joueur, cf. SliceBootstrap) puis se détruit. Thin : aucune logique de jeu ici.
     public class PowerUpPickup : MonoBehaviour
     {
+        const float SpinDegreesPerSecond = 60f; // visuel seulement
+
         PowerUpData data;
         PowerUpRuntime powerups;
 
         public static PowerUpPickup Spawn(Vector3 pos, PowerUpData data)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            bool hasModel = data.modelPrefab != null;
+            var go = hasModel ? Instantiate(data.modelPrefab) : GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = $"PowerUp_{data.id}";
             go.transform.position = pos + Vector3.up * 0.5f;
-            go.transform.localScale = Vector3.one * 0.4f;
+            if (!hasModel) go.transform.localScale = Vector3.one * 0.4f;
             foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false; // ramassage par distance, pas par trigger
 
-            var renderer = go.GetComponent<Renderer>();
+            var renderer = hasModel ? null : go.GetComponent<Renderer>(); // la couleur ne sert qu'à l'orbe de secours
             if (renderer != null && ColorUtility.TryParseHtmlString(data.colorHex, out Color color))
             {
                 if (renderer.material.HasProperty("_BaseColor")) renderer.material.SetColor("_BaseColor", color);
@@ -34,6 +37,7 @@ namespace Game.Runtime
         void Update()
         {
             if (data == null) return;
+            transform.Rotate(0f, SpinDegreesPerSecond * Time.deltaTime, 0f, Space.World);
             if (powerups == null) powerups = FindAnyObjectByType<PowerUpRuntime>();
             if (powerups == null) return;
             if (Vector3.Distance(transform.position, powerups.transform.position) > PowerUpRuntime.PickupR) return;

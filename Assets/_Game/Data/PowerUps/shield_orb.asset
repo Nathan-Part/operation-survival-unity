@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 1
   effectDesc: "Bouclier recharg\xE9 au max"
   pvpPolicy: 0
+  modelPrefab: {fileID: -5716503024219507340, guid: 299523567cfbee64b9676a2cfcae39ff, type: 3}

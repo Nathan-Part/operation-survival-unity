@@ -17,3 +17,10 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Accroche du masque : calculée depuis les os Head / head_end / headfront en pose de repos ; pas de valeur par héros. Deux champs de réglage facultatifs ajoutés à `AccessoryData` (`fitScale`, `fitOffset`).
 - Boutique : un masque sans modèle 3D ne montre rien sur le perso (décision du playtest du 10/07 conservée) ; seul un masque avec modèle s'essaie en direct.
 - Grenadier : réussi dès la première passe, branché.
+- Vue 1re personne : l'arme était placée derrière la caméra (coordonnées Three.js reprises telles quelles), donc invisible. Corrigé dans `ViewmodelController` ; l'AR-15 pointait aussi vers l'arrière en 3e personne (`WeaponData.modelEuler` ajouté).
+- Armes : Raptor-X5, Phantom-L115, Specter-P, Storm-9, Thunderer-LMG, Lame-Franche, Hornet-PDW, Astra-Pulse, Helix-9, Nova-Arc = objets d'exposition ou formes non tenables en main -> modèles créés, non reliés. Les 2 images « Gemini_Generated… » n'ont pas de nom d'arme -> `canon-violet` et `aeterna-c1`, non reliés.
+- AR-15 : une nouvelle image existe, mais l'arme de départ a déjà le modèle de Nathan -> conservé.
+- Masque insecte : limite de 3 passes dépassée, la tête du robot dépasse encore à l'arrière -> modèle gardé, non relié. Casque squelette : relié après 4 constructions (la 3e corrigeait un bug de grille qui tronquait le nez).
+- Objets à 3 vues : quelques-uns ont demandé plus de 3 constructions, à cause d'erreurs du script et non de retouches.
+- Mine, tourelle, packs de ramassage : aucune fiche ne correspond -> créés, non reliés. `health-pack` ressemble au medkit, mais l'image ne porte pas ce nom -> non relié.
+- Détourage : modèle BiRefNet exécuté en local (`tools/matte.py`), aucune image envoyée sur Internet.

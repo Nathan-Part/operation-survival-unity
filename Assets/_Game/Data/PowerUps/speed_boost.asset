@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Vitesse de d\xE9placement \xD7 2"
   pvpPolicy: 1
+  modelPrefab: {fileID: 3254387219529956965, guid: a9bdacf1317664843ba54f4b80e0441a, type: 3}

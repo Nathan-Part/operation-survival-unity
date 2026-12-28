@@ -30,6 +30,9 @@ namespace Game.Data
         // native du prefab (par défaut, tant qu'aucun défaut n'est constaté).
         public float modelScale = 1f;
 
+        // Correctif d'orientation du modèle (art) : ramène le canon vers +Z, crosse vers -Z.
+        public Vector3 modelEuler;
+
         public GameObject ResolveModel(PlaceholderLibrary placeholders) =>
             modelPrefab != null ? modelPrefab : placeholders.GetWeaponPlaceholder(category);
 

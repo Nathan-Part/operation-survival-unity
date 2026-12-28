@@ -12,5 +12,7 @@ namespace Game.Data
         public bool isInstant;
         public string effectDesc;
         public PvpPolicy pvpPolicy;
+
+        public GameObject modelPrefab; // facultatif : sans modèle, orbe colorée
     }
 }

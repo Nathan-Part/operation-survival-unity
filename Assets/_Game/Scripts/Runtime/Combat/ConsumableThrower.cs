@@ -35,7 +35,7 @@ namespace Game.Runtime
             var origin = cam.transform.position + cam.transform.forward * 0.5f;
             float grav = key == "frag" ? 14f : 9.81f; // web: GRENADE_GRAV=14, autres ~9.81
             ThrownProjectile.Spawn(origin, cam.transform.forward, data.throwSpeed, grav, Mathf.Max(0.01f, data.fuseSeconds),
-                point => Detonate(key, data, point), data.icon != null ? null : null);
+                point => Detonate(key, data, point), data.modelPrefab);
         }
 
         /// Medkit (web #178) : consommable non lancé — soin instantané, désactivé en hardcore.

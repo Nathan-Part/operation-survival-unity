@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Ennemis ralentis \xE0 40%"
   pvpPolicy: 2
+  modelPrefab: {fileID: -5985425379662874837, guid: e1cbd46ea6ce75f4393c38bd7dc5082a, type: 3}

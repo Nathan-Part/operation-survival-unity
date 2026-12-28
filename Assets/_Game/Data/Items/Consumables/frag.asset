@@ -22,4 +22,5 @@ MonoBehaviour:
   effectSeconds: 0
   throwSpeed: 9
   maxStock: 3
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: dd622ac7f368afe4faf5428f11df0579, type: 3}
+  modelPrefab: {fileID: -2862064565421869185, guid: 1e83f5f288a8aed43a7beb6eea882cd7, type: 3}

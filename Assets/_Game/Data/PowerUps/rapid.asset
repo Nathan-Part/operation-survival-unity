@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Cadence \xD7 1.8"
   pvpPolicy: 1
+  modelPrefab: {fileID: 5925507530152539941, guid: 34361c697bf4c3846a7b2c7289b1f87f, type: 3}

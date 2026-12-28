@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: Chance de critique bonus
   pvpPolicy: 1
+  modelPrefab: {fileID: 8605317919869803381, guid: 772000214f1dc5542a69b02b10d6841e, type: 3}

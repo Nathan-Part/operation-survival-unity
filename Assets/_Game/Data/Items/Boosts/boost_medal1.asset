@@ -19,4 +19,5 @@ MonoBehaviour:
   bonus: 5
   price: 400
   rarity: 1
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 37f4dea2ebf0a844c9dfa0d614c84874, type: 3}
+  modelPrefab: {fileID: 6197896776809283799, guid: 80e0d0f5195d3e74a9f8d4b64593cd75, type: 3}

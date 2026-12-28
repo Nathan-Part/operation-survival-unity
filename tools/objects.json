@@ -1,0 +1,240 @@
+{
+"dmgx2": {
+"src": "artefact/powerup/dmgx2/dmgx2.png",
+"size": 0.45,
+"depth": 0.75,
+"shape": "dome"
+},
+"explosive-ammo": {
+"src": "artefact/powerup/explosive-ammo/explosive-ammo.png",
+"size": 0.45,
+"depth": 0.8,
+"shape": "round"
+},
+"extended-mag": {
+"src": "artefact/powerup/extended-mag/extended-mag.png",
+"size": 0.45,
+"depth": 0.55,
+"shape": "slab"
+},
+"full-auto": {
+"src": "artefact/powerup/full-auto/full-auto.png",
+"size": 0.45,
+"depth": 0.3,
+"shape": "slab"
+},
+"incendiary-ammo": {
+"src": "artefact/powerup/incendiary-ammo/incendiary-ammo.png",
+"size": 0.45,
+"depth": 0.95,
+"shape": "round"
+},
+"lucky-shot": {
+"src": "artefact/powerup/lucky-shot/lucky-shot.png",
+"size": 0.45,
+"depth": 0.9,
+"shape": "round"
+},
+"piercing-rounds": {
+"src": "artefact/powerup/piercing-rounds/piercing-rounds.png",
+"size": 0.45,
+"depth": 0.8,
+"shape": "round"
+},
+"rapid": {
+"src": "artefact/powerup/rapid/rapid.png",
+"size": 0.45,
+"depth": 0.6,
+"shape": "dome"
+},
+"regen-boost": {
+"src": "artefact/powerup/regen-boost/regen-boost.png",
+"size": 0.45,
+"depth": 0.95,
+"shape": "round"
+},
+"shield-orb": {
+"src": "artefact/powerup/shield-orb/shield-orb.png",
+"size": 0.45,
+"depth": 0.95,
+"shape": "round"
+},
+"slowmo": {
+"src": "artefact/powerup/slowmo/slowmo.png",
+"size": 0.45,
+"depth": 0.22,
+"shape": "slab"
+},
+"speed-boost": {
+"src": "artefact/powerup/speed-boost/speed-boost.png",
+"size": 0.45,
+"depth": 0.4,
+"shape": "dome"
+},
+"steady-aim": {
+"src": "artefact/powerup/steady-aim/steady-aim.png",
+"size": 0.45,
+"depth": 0.35,
+"shape": "slab"
+},
+"vampire": {
+"src": "artefact/powerup/vampire/vampire.png",
+"size": 0.45,
+"depth": 0.95,
+"shape": "round"
+},
+"xp-boost": {
+"src": "artefact/powerup/xp-boost/xp-boost.png",
+"size": 0.45,
+"depth": 0.9,
+"shape": "round"
+},
+"frag": {
+"src": "artefact/grenade/frag/frag.png",
+"size": 0.13,
+"depth": 0.95,
+"shape": "round"
+},
+"flashbang": {
+"src": "artefact/grenade/flashbang/flashbang.png",
+"size": 0.15,
+"depth": 0.9,
+"shape": "round"
+},
+"smoke": {
+"src": "artefact/grenade/smoke/smoke.png",
+"size": 0.16,
+"depth": 0.95,
+"shape": "round"
+},
+"sticky": {
+"src": "artefact/grenade/sticky/sticky.png",
+"size": 0.13,
+"depth": 0.35,
+"shape": "slab"
+},
+"molotov": {
+"src": "artefact/grenade/molotov/molotov.png",
+"size": 0.24,
+"depth": 0.95,
+"shape": "round"
+},
+"emp": {
+"src": "artefact/grenade/emp/emp.png",
+"size": 0.14,
+"depth": 0.55,
+"shape": "slab"
+},
+"boots": {
+"src": "artefact/boost/boots/boots.png",
+"size": 0.32,
+"depth": 0.62,
+"shape": "slab",
+"gap": 0.05
+},
+"boots-wings": {
+"src": "artefact/boost/boots-wings/boots-wings.png",
+"size": 0.4,
+"depth": 0.45,
+"shape": "slab",
+"split": [
+0.36,
+0.66
+],
+"gap": 0,
+"holes": 0
+},
+"medal": {
+"src": "artefact/boost/medal/medal.png",
+"size": 0.12,
+"depth": 0.12,
+"shape": "slab"
+},
+"medal-gold": {
+"src": "artefact/boost/medal-gold/medal-gold.png",
+"size": 0.12,
+"depth": 0.12,
+"shape": "slab"
+},
+"vest-light": {
+"src": "artefact/boost/vest-light/vest-light.png",
+"size": 0.6,
+"depth": 0.5,
+"shape": "dome"
+},
+"vest-heavy": {
+"src": "artefact/boost/vest-heavy/vest-heavy.png",
+"size": 0.62,
+"depth": 0.55,
+"shape": "dome"
+},
+"mine": {
+"src": "artefact/deployable/mine/mine.png",
+"size": 0.35,
+"depth": 0.95,
+"shape": "round",
+"rows": [
+0,
+0.43
+],
+"split": [
+0.333,
+0.667
+],
+"minpart": 20000,
+"sliver": 0.12,
+"soft": 7,
+"gap": 0.1
+},
+"turret": {
+"src": "artefact/deployable/turret/turret.png",
+"size": 0.9,
+"depth": 0.9,
+"shape": "round",
+"gap": 0
+},
+"ammo-pack": {
+"src": "artefact/pickup/ammo-pack/ammo-pack.png",
+"size": 0.45,
+"depth": 0.5,
+"shape": "slab",
+"edge": 0.12
+},
+"barrel": {
+"src": "artefact/pickup/barrel/barrel.png",
+"size": 1.0,
+"depth": 0.95,
+"shape": "round",
+"edge": 0.12
+},
+"care-package": {
+"src": "artefact/pickup/care-package/care-package.png",
+"size": 0.9,
+"depth": 0.85,
+"shape": "slab",
+"edge": 0.12
+},
+"health-pack": {
+"src": "artefact/pickup/health-pack/health-pack.png",
+"size": 0.45,
+"depth": 0.4,
+"shape": "slab",
+"edge": 0.12,
+"holes": 0.25,
+"split": [
+0.335,
+0.665
+],
+"minpart": 300,
+"close": 9,
+"rowfill": 0.25,
+"gap": 0.14
+},
+"money-orb": {
+"src": "artefact/pickup/money-orb/money-orb.png",
+"size": 0.35,
+"depth": 0.95,
+"shape": "round",
+"edge": 0.12
+}
+}

@@ -91,7 +91,7 @@ namespace Game.Runtime.Editor
         }
 
         /// Branche les modèles présents puis capture tout (un seul lancement de Unity).
-        public static void AssignAndCapture() { AssignImportedArt.Assign(); Enemies(); Masks(); }
+        public static void AssignAndCapture() { AssignImportedArt.Assign(); Enemies(); Masks(); Weapons(); }
 
         /// À ~5 m : face, profil, dos × arrêt, marche, course.
         public static void Enemies()
@@ -110,6 +110,36 @@ namespace Game.Runtime.Editor
                 }
                 Save(sheet, $"ennemi-{e.id}");
                 UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        /// Chaque arme avec modèle : vitrine, 3ᵉ personne (face, profil, dos en course) et 1ʳᵉ personne (hanche, visée).
+        public static void Weapons()
+        {
+            var cam = Stage(); var db = Db; var lib = db.animationLibrary;
+            foreach (var w in db.weapons)
+            {
+                if (w == null || w.modelPrefab == null || !Wanted(w.id)) continue;
+                var sheet = new Texture2D(W * 6, H, TextureFormat.RGB24, false);
+                var holder = new GameObject("Avatar");
+                var avatar = holder.AddComponent<PlayerAvatar>();
+                avatar.Init(db.characters[1].ResolveModel(db.placeholders), null, null, w.modelPrefab, w.modelScale, w.modelEuler);
+                for (int a = 0; a < 4; a++)
+                {
+                    var model = holder.transform.GetChild(0).gameObject;
+                    Pose(model, a == 3 ? lib.run : lib.attack, a == 3 ? 0.2f : 0.35f);
+                    Aim(cam, new Vector3(0f, 0.95f, 0f), new[] { 0f, 90f, -60f, 40f }[a], 4.2f);
+                    Shoot(cam, sheet, a, 0, 1);
+                }
+                UnityEngine.Object.DestroyImmediate(holder);
+
+                float fov = cam.fieldOfView; cam.fieldOfView = 60f; cam.nearClipPlane = 0.02f;
+                cam.transform.SetPositionAndRotation(Vector3.up * 1.6f, Quaternion.identity);
+                var vm = new GameObject("Viewmodel").AddComponent<ViewmodelController>();
+                vm.Init(w, cam, null, null, null);
+                for (int a = 0; a < 2; a++) { vm.ApplyPose(a); Shoot(cam, sheet, 4 + a, 0, 1); }
+                UnityEngine.Object.DestroyImmediate(vm.gameObject); cam.fieldOfView = fov;
+                Save(sheet, $"arme-{w.id}");
             }
         }
 

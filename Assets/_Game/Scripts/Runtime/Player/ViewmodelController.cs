@@ -30,31 +30,27 @@ namespace Game.Runtime
             this.tracers = tracers;
 
             transform.SetParent(camera.transform, false);
-            transform.localPosition = RecoilModel.VmHip;
 
+            // Mesure du canon faite avant la pose, viewmodel aligné sur la caméra.
             if (data != null && data.modelPrefab != null)
             {
                 held = Instantiate(data.modelPrefab, transform);
                 held.transform.localPosition = Vector3.zero;
-                held.transform.localRotation = Quaternion.identity;
+                held.transform.localRotation = Quaternion.Euler(data.modelEuler);
                 held.transform.localScale = Vector3.Scale(held.transform.localScale, Vector3.one * data.modelScale);
                 foreach (var r in held.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
                 // bout du canon = z max des bounds locaux (web: weaponBarrelZ, fallback 0.45)
                 float barrelZ = 0.45f;
-                var renderers = held.GetComponentsInChildren<Renderer>();
-                if (renderers.Length > 0)
-                {
-                    var bounds = renderers[0].bounds;
-                    foreach (var r in renderers) bounds.Encapsulate(r.bounds);
-                    barrelZ = Mathf.Max(0.1f, bounds.max.z - transform.position.z);
-                }
+                if (held.GetComponentInChildren<MeshFilter>() != null) barrelZ = Mathf.Max(0.1f, BarrelLength(held.transform));
                 muzzleTip = new GameObject("MuzzleTip").transform;
                 muzzleTip.SetParent(transform, false);
                 muzzleTip.localPosition = new Vector3(0f, 0f, barrelZ);
                 muzzleFlash = MuzzleFlash.Create(muzzleTip, Vector3.zero);
             }
+
+            ApplyPose(0f);
 
             if (weapon != null)
             {
@@ -88,9 +84,38 @@ namespace Game.Runtime
         void LateUpdate()
         {
             Recoil.Tick(Time.deltaTime);
-            float adsT = view != null ? view.Ads.AdsT : 0f;
-            transform.localPosition = Recoil.ViewmodelOffset(adsT);
-            transform.localEulerAngles = Recoil.ViewmodelEuler(adsT) * Mathf.Rad2Deg;
+            ApplyPose(view != null ? view.Ads.AdsT : 0f);
+        }
+
+        /// Place l'arme devant la caméra (0 = hanche, 1 = visée).
+        public void ApplyPose(float adsT)
+        {
+            transform.localPosition = ToUnityPosition(Recoil.ViewmodelOffset(adsT));
+            transform.localRotation = ToUnityRotation(Recoil.ViewmodelEuler(adsT));
+        }
+
+        // Les poses de RecoilModel sont celles du web (Three.js : la caméra regarde vers -Z). Dans Unity
+        // elle regarde vers +Z : sans conversion, l'arme se retrouve derrière la caméra, donc invisible.
+        public static Vector3 ToUnityPosition(Vector3 web) => new Vector3(web.x, web.y, -web.z);
+
+        /// Le demi-tour du web (PI) amenait le canon +Z vers -Z : inutile ici, seul l'écart compte.
+        public static Quaternion ToUnityRotation(Vector3 webRadians) =>
+            Quaternion.Euler(-webRadians.x * Mathf.Rad2Deg, -(webRadians.y - Mathf.PI) * Mathf.Rad2Deg, 0f);
+
+        /// Distance de l'origine du viewmodel au bout du canon, dans son propre repère.
+        float BarrelLength(Transform model)
+        {
+            float max = 0f;
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+            {
+                var b = filter.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+                    max = Mathf.Max(max, transform.InverseTransformPoint(filter.transform.TransformPoint(corner)).z);
+                }
+            }
+            return max;
         }
 
         void OnDestroy()

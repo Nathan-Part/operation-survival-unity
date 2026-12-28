@@ -19,3 +19,4 @@ MonoBehaviour:
   isInstant: 0
   effectDesc: "Vol de vie sur d\xE9g\xE2ts inflig\xE9s"
   pvpPolicy: 1
+  modelPrefab: {fileID: 8706392500972841930, guid: 686da86d1dc8913468bfd8a559710e93, type: 3}
