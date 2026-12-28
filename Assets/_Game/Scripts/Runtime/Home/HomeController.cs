@@ -294,6 +294,7 @@ namespace Game.Runtime
             equipHelmet.text = FindAccessoryName(save.equipped.TryGetValue("helmet", out var helmet) ? helmet : null).ToUpperInvariant();
             equipCostume.text = FindAccessoryName(save.equipped.TryGetValue("costume", out var costume) ? costume : null).ToUpperInvariant();
 
+            stage?.SetEquippedHelmet(helmet);
             RenderCharacterSelector(save);
         }
 

@@ -27,6 +27,11 @@ namespace Game.Data
         public Sprite image;
         public GameObject modelPrefab;
 
+        // Réglages d'art facultatifs du modèle 3D (pas d'équilibrage), relatifs à l'ajustement automatique
+        // sur la tête du porteur — voir HeadAccessory.
+        public float fitScale = 1f;
+        public Vector3 fitOffset;
+
         // Miroir de WeaponData.ResolveIcon/CharacterData.ResolveIcon (Task 13) : repli sur l'icône
         // générique si aucune image n'est assignée — la logique n'exige jamais un asset.
         public Sprite ResolveIcon(PlaceholderLibrary placeholders) =>

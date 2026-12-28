@@ -89,6 +89,8 @@ namespace Game.Runtime
             var avatar = motor.gameObject.AddComponent<PlayerAvatar>();
             avatar.Init(context.ResolveCharacterModel(character), db.animationLibrary, motor,
                 weaponData.ResolveModel(db.placeholders), weaponData.modelScale);
+            save.equipped.TryGetValue("helmet", out string helmetId);
+            avatar.AttachHelmet(System.Array.Find(db.accessories, a => a != null && a.id == helmetId));
 
             // Feedback de tir : tracers partagés + viewmodel 1ʳᵉ personne
             var tracers = new GameObject("Tracers").AddComponent<TracerPool>();

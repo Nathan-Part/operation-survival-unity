@@ -204,12 +204,17 @@ namespace Game.Runtime
 
                 var capturedId = candidate.id;
                 var capturedType = type;
+                bool capturedHasModel = candidate.modelPrefab != null || candidate.id == "helm:none";
                 tile.clicked += () =>
                 {
                     preview[capturedType] = capturedId;
-                    // Playtest 2026-07-10 soir : plus de stage.PreviewAccessory(...) — surimprimer
-                    // le PNG plat sur le perso était mensonger tant qu'il n'y a pas de modèle 3D
-                    // d'accessoire. La sélection n'alimente plus que la barre d'achat.
+                    // Playtest 2026-07-10 soir : pas de surimpression du PNG plat sur le perso (mensonger).
+                    // L'essai en direct ne vaut que pour les masques qui ont un vrai modèle 3D.
+                    if (capturedType == AccessoryType.Helmet)
+                    {
+                        if (capturedHasModel) stage?.PreviewAccessory(capturedId);
+                        else stage?.ClearAccessoryPreview();
+                    }
                     Render();
                 };
 

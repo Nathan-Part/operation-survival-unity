@@ -29,6 +29,10 @@ namespace Game.Runtime
 
         const float FadeSeconds = 0.2f; // web: crossfade loco générique du projet
 
+        // Masque 3D porté par le perso central : celui de la save, ou celui en essai dans la boutique.
+        string equippedHelmetId, previewHelmetId;
+        GameObject helmetVisual;
+
         public void Init(GameDatabase database) => db = database;
 
         /// Masque/ré-affiche le perso courant sans le détruire (vitrine Armes de la boutique,
@@ -54,6 +58,7 @@ namespace Game.Runtime
 
             visual = SpawnAnimatedVisual(data, Vector3.zero, out driver);
             if (visual != null) PlayLobbyLocomotion();
+            RefreshHelmet();
         }
 
         /// Instancie un perso animé (loco lobby) enfant du stage — partagé entre le perso central
@@ -123,11 +128,29 @@ namespace Game.Runtime
             return go;
         }
 
-        /// Task 13 : surimpression de l'image PNG d'un accessoire sur le perso 3D (essai en direct —
-        /// écart assumé spec §4.5 : le web attache un vrai mesh à un os (`attachToBoneWorld`,
-        /// main.js:189-198+226-227), ici un plan 2D (SpriteRenderer) positionné approximativement près
-        /// de la tête (Masque) ou du torse (Costume), sans accroche squelette réelle — l'accroche 3D
-        /// viendra avec les modèles. Utilise `AccessoryData.image` directement (PAS `ResolveIcon`) :
+        /// Masque réellement équipé (save) : porté en permanence dans le lobby s'il a un modèle 3D.
+        public void SetEquippedHelmet(string accessoryId)
+        {
+            if (equippedHelmetId == accessoryId) return;
+            equippedHelmetId = accessoryId;
+            RefreshHelmet();
+        }
+
+        void RefreshHelmet()
+        {
+            if (helmetVisual != null) { helmetVisual.SetActive(false); Destroy(helmetVisual); }
+            helmetVisual = null;
+            if (visual == null || db == null) return;
+            string id = previewHelmetId ?? equippedHelmetId;
+            var data = System.Array.Find(db.accessories, a => a != null && a.id == id);
+            if (data != null && data.modelPrefab != null)
+                helmetVisual = HeadAccessory.Attach(visual.transform, data.modelPrefab, data.fitScale, data.fitOffset);
+        }
+
+        /// Essai d'un accessoire sur le perso 3D (parité web `attachToBoneWorld`, main.js:189-198+226-227) :
+        /// un masque qui a un modèle 3D est accroché à la tête. Sinon (costume, masque sans modèle),
+        /// repli Task 13 : surimpression de l'image PNG sur un plan 2D près de la tête (Masque) ou du
+        /// torse (Costume), sans accroche squelette. Utilise `AccessoryData.image` directement (PAS `ResolveIcon`) :
         /// un repli sur l'icône générique donnerait un aperçu mensonger (silhouette générique flottant
         /// près du perso comme si c'était l'article réel) — id inconnu/pas d'image assignée → aucune
         /// surimpression, jamais de plantage (règle : la logique n'exige jamais un asset).
@@ -139,6 +162,12 @@ namespace Game.Runtime
             if (data == null) return; // id inconnu au catalogue : ignoré proprement
 
             var renderer = EnsureAccessoryPreviewRenderer(data.accessoryType);
+            if (data.accessoryType == AccessoryType.Helmet)
+            {
+                previewHelmetId = accessoryId; // remplace le masque équipé pendant l'essai (« Aucun » compris)
+                RefreshHelmet();
+                if (helmetVisual != null) { renderer.enabled = false; return; }
+            }
             if (data.image == null) { renderer.enabled = false; return; } // ex. "Aucun" (helm:none/cost:none)
 
             renderer.sprite = data.image;
@@ -157,15 +186,15 @@ namespace Game.Runtime
 
         /// Annule tout essai en cours sur les deux slots (masque + costume) — appelé à chaque
         /// changement d'onglet ET à la fermeture de la boutique (parité web : `clearAccessoryPreview`
-        /// appelée par `setShopTab`, main.js:1423, et `closeShop`, main.js:1408). Le web restaure
-        /// l'accessoire réellement équipé sur le perso (`applyAccessories`) ; ce projet n'a pas encore
-        /// de rendu persistant des accessoires équipés dans le lobby (hors scope Task 13), donc
-        /// "restaurer" se limite à masquer l'aperçu — état par défaut identique à "rien équipé de
-        /// visible", jamais un plantage ni un aperçu qui traîne après la fermeture.
+        /// appelée par `setShopTab`, main.js:1423, et `closeShop`, main.js:1408), puis remet le
+        /// masque réellement équipé (web : `applyAccessories`).
         public void ClearAccessoryPreview()
         {
             foreach (var renderer in accessoryPreviewRenderers.Values)
                 if (renderer != null) renderer.enabled = false;
+            if (previewHelmetId == null) return;
+            previewHelmetId = null;
+            RefreshHelmet();
         }
 
         SpriteRenderer EnsureAccessoryPreviewRenderer(AccessoryType type)

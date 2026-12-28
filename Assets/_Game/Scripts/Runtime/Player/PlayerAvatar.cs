@@ -75,6 +75,15 @@ namespace Game.Runtime
             held.transform.localScale = Vector3.Scale(templateScale, handCompensation) * weaponModelScale;
         }
 
+        /// Masque équipé (save.equipped["helmet"]) : suit la tête, et la visibilité du visuel (1ʳᵉ personne).
+        public GameObject AttachHelmet(AccessoryData helmet)
+        {
+            if (visual == null || helmet == null || helmet.modelPrefab == null) return null;
+            var go = HeadAccessory.Attach(visual.transform, helmet.modelPrefab, helmet.fitScale, helmet.fitOffset);
+            if (go == null) Debug.LogWarning($"PlayerAvatar: tête introuvable — '{helmet.id}' non attaché.");
+            return go;
+        }
+
         /// Mesure de combien (en Y local, espace du GameObject `visual`) les pieds du rig
         /// dépassent au-dessus (ou en dessous) de l'origine du modèle en pose de bind — voir le
         /// commentaire d'appel dans Init(). Renvoie 0 si aucun bone de pied n'est trouvé (aucune
