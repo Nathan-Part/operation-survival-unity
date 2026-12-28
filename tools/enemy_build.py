@@ -22,7 +22,7 @@ class Views:
         for n in ('front', 'side', 'back'):
             m = d[n+'_mask']; ys = np.nonzero(m.any(1))[0]
             s.v[n] = dict(rgb=d[n+'_rgb'], mask=m, depth=d[n+'_depth'], org=d[n+'_org'].astype(float), top=ys[0], bot=ys[-1]+1)
-        f = s.v['front']; s.k = {n: HEIGHT/(v['bot']-v['top']) for n, v in s.v.items()}
+        f = s.v['front']; s.k = {n: cfg.get('height', HEIGHT)/(v['bot']-v['top']) for n, v in s.v.items()}
         s.cx = cfg.get('cx') or s.center('front'); s.dir = -1 if cfg.get('profile', 'left') == 'left' else 1
         # axe du dos : recalé sur la face en maximisant le recouvrement des silhouettes
         s.cb = s.center('back')
@@ -135,7 +135,9 @@ def build(kind, cfg):
     for sg, side, arm in ((-1, 'Right', armR), (1, 'Left', armL)):
         sh = cfg['shoulder']; sh = sh.get(side, sh['Right']) if isinstance(sh, dict) else sh
         S = fpx(sh); S = np.array([sg*abs(S[0]), S[1]]); yy, xx = np.nonzero(arm); low = yy < np.percentile(yy, 2)
-        T = np.array([xs[xx[low]].mean(), ys[yy[low]].mean()]); D = T-S; L = np.linalg.norm(D); u = D/L; q = np.array([-u[1], u[0]])
+        T = np.array([xs[xx[low]].mean(), ys[yy[low]].mean()])
+        if cfg.get('tpose'): far = sg*xs[xx] > np.percentile(sg*xs[xx], 98); T = np.array([xs[xx[far]].mean(), ys[yy[far]].mean()])   # bras horizontaux
+        D = T-S; L = np.linalg.norm(D); u = D/L; q = np.array([-u[1], u[0]])
         t = ((X-S[0])*u[0]+(Y-S[1])*u[1])/L; w = (X-S[0])*q[0]+(Y-S[1])*q[1]
         tb = np.linspace(-.3, 1.05, 60); lo, hi = np.full(60, np.nan), np.full(60, np.nan)
         for i, tt in enumerate(tb):
@@ -159,7 +161,7 @@ def build(kind, cfg):
     if signed(v, f) < 0: f = f[:, ::-1]
     print(f'  pièces détachées retirées : {(~big).sum()} sommets ; brut {len(f)} tris')
     np.savez(f'{W}/raw.npz', v=v, f=f)
-    r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python', f'{ROOT}/blender_remesh.py', '--', f'{W}/raw.npz', f'{W}/low.npz', str(TRIS)], capture_output=True, text=True, errors='replace')
+    r = subprocess.run([BLENDER, '-b', '--factory-startup', '--python', f'{ROOT}/blender_remesh.py', '--', f'{W}/raw.npz', f'{W}/low.npz', str(cfg.get('tris', TRIS))], capture_output=True, text=True, errors='replace')
     if 'REMESH' not in r.stdout: raise RuntimeError(r.stdout[-800:]+r.stderr[-800:])
     q = np.load(f'{W}/low.npz'); v, n, f, uv = q['v'], q['n'], q['f'], q['uv']
     if signed(v, f) < 0: f = f[:, ::-1]; uv = uv[:, ::-1]

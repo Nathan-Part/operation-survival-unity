@@ -9,7 +9,7 @@ namespace Game.Runtime.Editor
 {
     /// Captures de contrôle visuel en ligne de commande (aucune fenêtre, aucune scène du projet modifiée) :
     /// Unity -batchmode -quit -executeMethod Game.Runtime.Editor.VisualCapture.Enemies -captureOut dossier -captureIds grenadier,bomber
-    /// Méthodes : AssignAndCapture, Enemies, Masks. Rendu URP réel, modèles et clips du projet.
+    /// Méthodes : AssignAndCapture, Enemies, Masks, Weapons, Objects. Rendu URP réel, modèles et clips du projet.
     public static class VisualCapture
     {
         const int W = 360, H = 460;
@@ -140,6 +140,38 @@ namespace Game.Runtime.Editor
                 for (int a = 0; a < 2; a++) { vm.ApplyPose(a); Shoot(cam, sheet, 4 + a, 0, 1); }
                 UnityEngine.Object.DestroyImmediate(vm.gameObject); cam.fieldOfView = fov;
                 Save(sheet, $"arme-{w.id}");
+            }
+        }
+
+        /// Tous les modèles du dossier Accessories (reliés ou non), une ligne chacun : face, trois-quarts, profil, dos.
+        public static void Objects()
+        {
+            var cam = Stage();
+            var guids = AssetDatabase.FindAssets("t:GameObject", new[] { "Assets/_Game/Art/Accessories" });
+            var models = Array.ConvertAll(guids, g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g)));
+            models = Array.FindAll(models, m => m != null && Wanted(m.name));
+            const int PerSheet = 12;
+            for (int start = 0; start < models.Length; start += PerSheet)
+            {
+                int n = Mathf.Min(PerSheet, models.Length - start), rows = (n + 1) / 2;
+                var sheet = new Texture2D(W * 8, H * rows, TextureFormat.RGB24, false);
+                for (int i = 0; i < n; i++)
+                {
+                    var go = Spawn(models[start + i], 1f);
+                    Pose(go, null, 0f);
+                    var renderers = go.GetComponentsInChildren<MeshRenderer>();
+                    if (renderers.Length == 0) { UnityEngine.Object.DestroyImmediate(go); continue; }
+                    var bounds = renderers[0].bounds;
+                    foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+                    for (int a = 0; a < 4; a++)
+                    {
+                        Aim(cam, bounds.center, new[] { 0f, 40f, 90f, 180f }[a], bounds.size.magnitude * 2.3f, 12f);
+                        Shoot(cam, sheet, i % 2 * 4 + a, i / 2, rows);
+                    }
+                    UnityEngine.Object.DestroyImmediate(go);
+                }
+                Save(sheet, $"objets-{start / PerSheet + 1}");
+                Debug.Log("VisualCapture ordre: " + string.Join(", ", Array.ConvertAll(models, m => m.name), start, n));
             }
         }
 

@@ -26,3 +26,7 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Détourage : modèle BiRefNet exécuté en local (`tools/matte.py`), aucune image envoyée sur Internet.
 - 13 ennemis livrés en 2 passes (bomber, cryo, berserker, commander, juggernaut, boss, medic, rusher, shielder, shooter, sniper, stunner, toxic) : réglages du squelette déduits des silhouettes (`tools/enemy_auto.py`).
 - Tank : 3 passes, échec. Ses épaulières géantes sont rigides sur l'image mais se déforment dès que le bras bouge -> modèle retiré d'Assets, le tank garde le modèle générique (`echec-tank-passe3.jpg`).
+- Costume Skeleton-Soldier (3 vues) : modèle animé réussi dès la première passe, mais aucune fiche de costume ne lui correspond, et l'habiller sur un héros demande de cacher son corps en gardant sa tête (non codé) -> créé, non relié.
+- Costumes Insect-Viber et Skeleton-Ram : une seule vue de face. Le dos, le plus visible en 3e personne, serait inventé -> non tentés, affichage actuel conservé.
+- Chien `chien2` : un modèle animé existe déjà à côté de l'image (`chien-rigged.glb`) -> rien fabriqué, il reste à l'importer (TODO 6 de la roadmap).
+- Gadgets (energy-cell, repair-drone, scanner, teleport-beacon) : images arrivées à 02:11, vues seulement au contrôle final. Trophées à cristal, aucune fiche dans le jeu, volume mauvais de trois-quarts -> 1 essai, non livrés (`echec-gadgets.jpg`).

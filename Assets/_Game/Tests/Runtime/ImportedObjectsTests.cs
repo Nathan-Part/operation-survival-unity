@@ -63,7 +63,9 @@ namespace Game.Runtime.Tests
             foreach (var path in paths)
             {
                 Assert.Less(new FileInfo(path).Length, 2 * 1024 * 1024, path);
-                var mesh = AssetDatabase.LoadAssetAtPath<GameObject>(path.Replace('\\', '/')).GetComponentInChildren<MeshFilter>().sharedMesh;
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(path.Replace('\\', '/'));
+                var skin = model.GetComponentInChildren<SkinnedMeshRenderer>(); // costumes : modèle animé
+                var mesh = skin != null ? skin.sharedMesh : model.GetComponentInChildren<MeshFilter>().sharedMesh;
                 Assert.LessOrEqual(mesh.triangles.Length / 3, 8000, path);
             }
         }

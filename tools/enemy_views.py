@@ -5,7 +5,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 PERSO = 'C:/wamp64/www/projet/games/perso'
 
 def load(kind):
-    f = sorted(glob.glob(f'{PERSO}/enemie-{kind}/enemie-{kind}*'))[0]
+    suit = f'{PERSO}/../artefact/accessory/suit/{kind}/{kind}.png'   # costumes : même chaîne que les ennemis
+    f = suit if os.path.exists(suit) else sorted(glob.glob(f'{PERSO}/enemie-{kind}/enemie-{kind}*'))[0]
     im = cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_COLOR)  # format détecté par le contenu
     return cv2.resize(im, None, fx=1024/im.shape[0], fy=1024/im.shape[0], interpolation=cv2.INTER_AREA) if im.shape[0] != 1024 else im
 
@@ -51,6 +52,7 @@ def segment(im):
 def segment_matte(kind, im):
     """Détourage BiRefNet (tools/matte.py) quand il existe : plus fiable que GrabCut, surtout clair sur clair."""
     f = f'{ROOT}/work/matte/enemie-{kind}.png'
+    if not os.path.exists(f): f = f'{ROOT}/work/matte/{kind}.png'
     if not os.path.exists(f): return segment(im)
     a = cv2.imdecode(np.fromfile(f, np.uint8), cv2.IMREAD_UNCHANGED)[..., 3]; a = cv2.resize(a, (im.shape[1], im.shape[0]), interpolation=cv2.INTER_AREA)
     m = (a > 128).astype(np.uint8); n, lb, st, _ = cv2.connectedComponentsWithStats(m); big = sorted(np.argsort(-st[1:, 4])[:3]+1, key=lambda i: st[i, 0])
