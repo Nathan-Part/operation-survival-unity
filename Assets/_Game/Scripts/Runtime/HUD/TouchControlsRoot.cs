@@ -59,6 +59,7 @@ namespace Game.Runtime
             AddButton(rootRect, "Saut", new Vector2(-140f, 340f), "<Gamepad>/buttonSouth");
             AddButton(rootRect, "Dash", new Vector2(-320f, 220f), "<Gamepad>/buttonEast");
             AddButton(rootRect, "Recharge", new Vector2(-140f, 220f), "<Gamepad>/buttonWest");
+            AddButton(rootRect, "Danse", new Vector2(-320f, 340f), "<Gamepad>/dpad/up");
 
             return root;
         }

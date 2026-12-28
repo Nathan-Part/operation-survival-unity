@@ -43,6 +43,31 @@ namespace Game.Runtime
         public void SetVisible(bool visible)
         {
             if (visual != null) visual.SetActive(visible);
+            if (shadow != null) shadow.SetActive(visible);
+        }
+
+        /// Ombre douce au sol : sans elle, le perso a l'air de flotter devant l'image.
+        GameObject shadow;
+
+        void EnsureShadow()
+        {
+            if (shadow != null) return;
+            const int size = 64;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float r = new Vector2(x - size * 0.5f + 0.5f, y - size * 0.5f + 0.5f).magnitude / (size * 0.5f);
+                    texture.SetPixel(x, y, new Color(0.05f, 0.06f, 0.16f, 0.6f * Mathf.Pow(Mathf.Clamp01(1f - r), 1.4f)));
+                }
+            texture.Apply();
+            shadow = new GameObject("ContactShadow");
+            shadow.transform.SetParent(transform, false);
+            shadow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            shadow.transform.localScale = new Vector3(1.15f, 0.9f, 1f);
+            var renderer = shadow.AddComponent<SpriteRenderer>();
+            renderer.sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), size);
+            renderer.sortingOrder = -1;
         }
 
         public void ShowCharacter(string characterId)
@@ -65,10 +90,11 @@ namespace Game.Runtime
             var model = data.ResolveModel(db.placeholders);
             if (model == null) return; // pas de placeholder configuré : rien à afficher, pas de plantage
 
-            wornCostume = FindAccessory(previewCostumeId ?? equippedCostumeId);
+            wornCostume = FindAccessory(VisibleCostumeId);
             visual = SpawnAnimatedVisual(data, Vector3.zero, out driver, wornCostume);
             if (visual != null) PlayLobbyLocomotion();
             RefreshHelmet();
+            EnsureShadow();
             if (hidden) SetVisible(false);
         }
 
@@ -99,25 +125,55 @@ namespace Game.Runtime
         public void ShowNeighbors(CharacterData left, CharacterData right)
         {
             ClearNeighbors();
-            leftNeighbor = SpawnNeighbor(left, new Vector3(-1.4f, 0f, -0.3f));
-            rightNeighbor = SpawnNeighbor(right, new Vector3(1.4f, 0f, -0.3f));
+            // Le stage fait face à la caméra : sa droite (+X) est la gauche de l'écran.
+            leftNeighbor = SpawnNeighbor(left, new Vector3(1.25f, 0f, -0.9f));
+            rightNeighbor = SpawnNeighbor(right, new Vector3(-1.25f, 0f, -0.9f));
         }
 
-        /// Zoom vitrine (point 2 feedback n°3) : l'ancienne translation +2,2 m en Z faisait
-        /// passer les persos DEVANT la stèle (peinte sur le quad de fond à z=−3) et, la caméra
-        /// plongeant (y=1.95 → lookAt y=1.46), les projetait plus bas — effet « enfoncés sous
-        /// le socle ». Un scale sur place garde les pieds (pivot GLB, y=0) posés sur la stèle.
-        /// 1.45 ≈ le grossissement apparent de l'ancien rapprochement (6,8 m → 4,6 m).
-        const float ShowcaseScale = 1.45f;
+        /// Cadrage : le perso se tient au centre du socle peint sur le fond, à une hauteur d'écran voulue.
+        /// Le socle suit l'image (« cover ») : le perso reste posé dessus quel que soit le format d'écran.
+        static readonly Vector2 PedestalUv = new Vector2(0.48f, 0.272f); // centre du plateau dans background.png
+        const float CharacterHeight = 1.8f;
+        const float LobbyFraction = 0.47f;      // part de la hauteur d'écran occupée par le perso
+        const float CharactersFraction = 0.40f; // onglet Personnage : place pour le panneau de stats dessous
+        const float FittingFraction = 0.52f;    // essayage (accessoires)
 
-        Vector3 restPosition;
-        bool restCaptured;
+        public enum Framing { Lobby, Characters, Fitting }
+        Framing framing;
+        LobbyBackgroundFitter background;
+        float currentDistance;
 
-        public void SetShowcaseZoom(bool on)
+        /// Distance caméra → perso pour qu'il occupe `fraction` de la hauteur de vue (logique pure).
+        public static float DistanceForFraction(float height, float fraction, float verticalFovDegrees) =>
+            height / (Mathf.Max(0.01f, fraction) * 2f * Mathf.Tan(verticalFovDegrees * 0.5f * Mathf.Deg2Rad));
+
+        public void SetFraming(Framing value)
         {
-            if (!restCaptured) { restPosition = transform.position; restCaptured = true; }
-            transform.position = restPosition;
-            transform.localScale = on ? Vector3.one * ShowcaseScale : Vector3.one;
+            if (framing == value) return;
+            framing = value;
+            // Choix du perso : on montre son vrai corps, sinon le costume rend tous les persos identiques.
+            RefreshCostume();
+        }
+
+        void LateUpdate() => PlaceOnPedestal();
+
+        void PlaceOnPedestal()
+        {
+            var cam = Camera.main;
+            if (cam == null) return;
+            if (background == null) background = FindAnyObjectByType<LobbyBackgroundFitter>();
+            if (background == null) return;
+
+            float fraction = framing == Framing.Characters ? CharactersFraction : framing == Framing.Fitting ? FittingFraction : LobbyFraction;
+            float target = DistanceForFraction(CharacterHeight, fraction, cam.fieldOfView);
+            currentDistance = currentDistance <= 0f ? target : Mathf.Lerp(currentDistance, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
+
+            Vector3 eye = cam.transform.position;
+            Vector3 toPedestal = background.transform.TransformPoint(PedestalUv.x - 0.5f, PedestalUv.y - 0.5f, 0f) - eye;
+            transform.position = eye + toPedestal * (currentDistance / Vector3.Dot(toPedestal, cam.transform.forward));
+            Vector3 toCamera = eye - transform.position;
+            toCamera.y = 0f;
+            if (toCamera.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toCamera);
         }
 
         public void ClearNeighbors()
@@ -131,6 +187,7 @@ namespace Game.Runtime
         {
             if (data == null || data.id == currentCharacterId) return null; // jamais de doublon du perso central
             var go = SpawnAnimatedVisual(data, localPos, out var neighborDriver);
+            if (go != null) AttachMask(go, equippedHelmetId);
             if (go != null && neighborDriver != null)
             {
                 if (neighborDriver.HasClip(AnimRole.Lobby)) neighborDriver.Play(AnimRole.Lobby, FadeSeconds);
@@ -160,7 +217,7 @@ namespace Game.Runtime
         {
             if (visual == null || db == null) return;
             var data = System.Array.Find(db.characters, c => c != null && c.id == currentCharacterId);
-            var costume = FindAccessory(previewCostumeId ?? equippedCostumeId);
+            var costume = FindAccessory(VisibleCostumeId);
             if (data == null || SuitedModel.CanWear(data, costume) == SuitedModel.CanWear(data, wornCostume)
                 && (costume == wornCostume || !SuitedModel.CanWear(data, costume))) return;
             Respawn(data);
@@ -174,11 +231,17 @@ namespace Game.Runtime
             if (helmetVisual != null) { helmetVisual.SetActive(false); Destroy(helmetVisual); }
             helmetVisual = null;
             if (visual == null || db == null) return;
-            string id = previewHelmetId ?? equippedHelmetId;
-            var data = System.Array.Find(db.accessories, a => a != null && a.id == id);
-            if (data != null && data.modelPrefab != null)
-                helmetVisual = HeadAccessory.Attach(visual.transform, data.modelPrefab, data.fitScale, data.fitOffset);
+            helmetVisual = AttachMask(visual, previewHelmetId ?? equippedHelmetId);
         }
+
+        GameObject AttachMask(GameObject wearer, string accessoryId)
+        {
+            var data = FindAccessory(accessoryId);
+            return data != null && data.modelPrefab != null
+                ? HeadAccessory.Attach(wearer.transform, data.modelPrefab, data.fitScale, data.fitOffset) : null;
+        }
+
+        string VisibleCostumeId => previewCostumeId ?? (framing == Framing.Characters ? null : equippedCostumeId);
 
         /// Essai d'un accessoire sur le perso 3D (parité web `attachToBoneWorld`, main.js:189-198+226-227) :
         /// un masque qui a un modèle 3D est accroché à la tête. Sinon (costume, masque sans modèle),

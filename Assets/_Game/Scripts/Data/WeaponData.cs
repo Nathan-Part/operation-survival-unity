@@ -33,6 +33,13 @@ namespace Game.Data
         // Correctif d'orientation du modèle (art) : ramène le canon vers +Z, crosse vers -Z.
         public Vector3 modelEuler;
 
+        /// Version allégée portée par les personnages (ennemis, joueur vu de l'extérieur) quand le modèle principal
+        /// est trop lourd pour être affiché plusieurs fois. Facultatif : sinon le modèle principal sert partout.
+        public GameObject worldModelPrefab;
+
+        public GameObject ResolveWorldModel(PlaceholderLibrary placeholders) =>
+            worldModelPrefab != null ? worldModelPrefab : ResolveModel(placeholders);
+
         public GameObject ResolveModel(PlaceholderLibrary placeholders) =>
             modelPrefab != null ? modelPrefab : placeholders.GetWeaponPlaceholder(category);
 

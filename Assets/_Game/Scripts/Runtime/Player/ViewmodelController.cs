@@ -44,15 +44,17 @@ namespace Game.Runtime
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
                 // Arme longue : avancée pour que sa crosse ne colle pas à la caméra.
-                held.transform.localPosition = new Vector3(0f, 0f, ForwardShift(Extent(held.transform, -1f)));
+                held.transform.localPosition = new Vector3(0f, 0f, ForwardShift(Extent(held.transform, Vector3.back)));
+
+                sightHeight = Mathf.Clamp(Extent(held.transform, Vector3.up), 0f, 0.25f);
 
                 // bout du canon = z max des bounds locaux (web: weaponBarrelZ, fallback 0.45)
                 float barrelZ = 0.45f;
-                if (held.GetComponentInChildren<MeshFilter>() != null) barrelZ = Mathf.Max(0.1f, Extent(held.transform, 1f));
+                if (held.GetComponentInChildren<MeshFilter>() != null) barrelZ = Mathf.Max(0.1f, Extent(held.transform, Vector3.forward));
                 muzzleTip = new GameObject("MuzzleTip").transform;
                 muzzleTip.SetParent(transform, false);
-                muzzleTip.localPosition = new Vector3(0f, 0f, barrelZ);
-                muzzleFlash = MuzzleFlash.Create(muzzleTip, Vector3.zero);
+                muzzleTip.localPosition = new Vector3(0f, BarrelHeight(held.transform, barrelZ), barrelZ);
+                muzzleFlash = MuzzleFlash.Create(muzzleTip, Vector3.zero, 0.17f);
             }
 
             ApplyPose(0f);
@@ -92,11 +94,19 @@ namespace Game.Runtime
             ApplyPose(view != null ? view.Ads.AdsT : 0f);
         }
 
+        // La pose du web était réglée pour des armes bien plus petites : les nôtres masquaient le centre de l'écran.
+        static readonly Vector3 HipShift = new Vector3(0.08f, -0.1f, 0.04f);
+        const float SightGap = 0.012f;
+        const float AdsPitchDeg = 0.28f * Mathf.Rad2Deg; // annule l'inclinaison web en visée
+        float sightHeight;
+
         /// Place l'arme devant la caméra (0 = hanche, 1 = visée).
         public void ApplyPose(float adsT)
         {
-            transform.localPosition = ToUnityPosition(Recoil.ViewmodelOffset(adsT));
-            transform.localRotation = ToUnityRotation(Recoil.ViewmodelEuler(adsT));
+            // Visée : arme centrée, à plat, le haut du viseur juste sous le réticule.
+            var aimed = new Vector3(-RecoilModel.VmAds.x, -sightHeight - SightGap - RecoilModel.VmAds.y, 0f);
+            transform.localPosition = ToUnityPosition(Recoil.ViewmodelOffset(adsT)) + Vector3.Lerp(HipShift, aimed, adsT);
+            transform.localRotation = Quaternion.Euler(AdsPitchDeg * adsT, 0f, 0f) * ToUnityRotation(Recoil.ViewmodelEuler(adsT));
         }
 
         // Les poses de RecoilModel sont celles du web (Three.js : la caméra regarde vers -Z). Dans Unity
@@ -113,8 +123,24 @@ namespace Game.Runtime
         /// Avance nécessaire pour qu'une arme dépassant de `rear` mètres derrière la poignée reste devant la caméra.
         public static float ForwardShift(float rear) => Mathf.Max(0f, MinRearDistance + rear + RecoilModel.VmHip.z);
 
-        /// Distance de l'origine du viewmodel au bout du canon (`sign` = 1) ou à la crosse (-1), dans son propre repère.
-        float Extent(Transform model, float sign)
+        /// Hauteur du canon : moyenne des sommets proches du bout (le flash sortait sous l'arme).
+        float BarrelHeight(Transform model, float barrelZ)
+        {
+            float sum = 0f; int count = 0;
+            foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
+            {
+                if (!filter.sharedMesh.isReadable) continue;
+                foreach (var v in filter.sharedMesh.vertices)
+                {
+                    var p = transform.InverseTransformPoint(filter.transform.TransformPoint(v));
+                    if (p.z > barrelZ - 0.03f) { sum += p.y; count++; }
+                }
+            }
+            return count > 0 ? sum / count : 0.04f;
+        }
+
+        /// Étendue du modèle depuis l'origine du viewmodel dans une direction (canon, crosse, viseur), dans son propre repère.
+        float Extent(Transform model, Vector3 axis)
         {
             float max = 0f;
             foreach (var filter in model.GetComponentsInChildren<MeshFilter>())
@@ -123,7 +149,7 @@ namespace Game.Runtime
                 for (int i = 0; i < 8; i++)
                 {
                     var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
-                    max = Mathf.Max(max, sign * transform.InverseTransformPoint(filter.transform.TransformPoint(corner)).z);
+                    max = Mathf.Max(max, Vector3.Dot(axis, transform.InverseTransformPoint(filter.transform.TransformPoint(corner))));
                 }
             }
             return max;

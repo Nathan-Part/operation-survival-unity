@@ -90,7 +90,7 @@ namespace Game.Runtime
             save.equipped.TryGetValue("helmet", out string helmetId);
             save.equipped.TryGetValue("costume", out string costumeId);
             avatar.Init(context.ResolveCharacterModel(character), db.animationLibrary, motor,
-                weaponData.ResolveModel(db.placeholders), weaponData.modelScale, weaponData.modelEuler,
+                weaponData.ResolveWorldModel(db.placeholders), weaponData,
                 character, System.Array.Find(db.accessories, a => a != null && a.id == costumeId));
             avatar.AttachHelmet(System.Array.Find(db.accessories, a => a != null && a.id == helmetId));
 
@@ -121,6 +121,15 @@ namespace Game.Runtime
             }
             if (viewmodel != null) viewmodel.BindView(view);
 
+            // Danses choisies en boutique (web: touches 1/2/3)
+            var dance = motor.gameObject.AddComponent<PlayerDance>();
+            dance.Init(view, avatar, motor, weapon, health, System.Array.ConvertAll(save.selectedDances.ToArray(), id =>
+            {
+                var data = System.Array.Find(db.dances, d => d != null && d.id == id);
+                return data != null ? data.animationClip : null;
+            }));
+            if (view.inputBridge != null) view.inputBridge.dance = dance;
+
             // Lancer/usage de consommables (frag/collante/molotov/emp/flashbang/fumigène/medkit)
             var thrower = motor.gameObject.AddComponent<ConsumableThrower>();
             thrower.Init(db, meta, weapon.aimCamera, waveManager, health);
@@ -136,6 +145,7 @@ namespace Game.Runtime
             // Ramassage d'arme sur cadavre (web #tranche23, G, 2.5 m) : loot run-based, n'altère pas la save.
             var pickup = motor.gameObject.AddComponent<WeaponPickup>();
             pickup.Init(motor.transform, weapon, db);
+            pickup.PickedUp += picked => avatar.HoldWeapon(picked.ResolveWorldModel(db.placeholders), picked);
             if (view.inputBridge != null) view.inputBridge.pickup = pickup;
 
             // Power-ups (web #34+, Lot 5) : cadre + drops (12%) + effets prioritaires, composant unique sur le joueur.

@@ -21,6 +21,7 @@ namespace Game.Runtime.Editor
         const string GenericEnemyPath = "Assets/_Game/Art/Enemies/enemie-generic.glb";
         const string AnimationLibraryPath = "Assets/_Game/Data/Config/AnimationLibrary.asset";
         const string DefaultWeaponModelPath = "Assets/_Game/Art/Weapons/ar-15.glb";
+        const string DefaultWeaponLightModelPath = "Assets/_Game/Art/Weapons/ar-15-light.glb";
 
         // Task 13 (boutique Accessoires) : PNG copiés en Task 1 (Assets/_Game/Art/UI/Accessories/),
         // jamais branchés sur les ScriptableObjects AccessoryData jusqu'ici — mapping vérifié contre
@@ -180,6 +181,9 @@ namespace Game.Runtime.Editor
                 // Correctif d'échelle connu pour ce GLB précis ; ne touche pas si Nathan a déjà réglé la valeur à la main.
                 if (Mathf.Approximately(weapon.modelScale, 1f)) { weapon.modelScale = DefaultWeaponModelScale; EditorUtility.SetDirty(weapon); }
                 if (weapon.modelPrefab == weaponModel && weapon.modelEuler == Vector3.zero) { weapon.modelEuler = DefaultWeaponModelEuler; EditorUtility.SetDirty(weapon); }
+                // Portée par les ennemis et le joueur vu de l'extérieur : 7 000 triangles au lieu de 196 000.
+                var light = AssetDatabase.LoadAssetAtPath<GameObject>(DefaultWeaponLightModelPath);
+                if (light != null && weapon.modelPrefab == weaponModel && weapon.worldModelPrefab == null) { weapon.worldModelPrefab = light; EditorUtility.SetDirty(weapon); }
             }
 
             // 5. Images des accessoires (Task 13 : essai en direct boutique) — idempotent, ne touche

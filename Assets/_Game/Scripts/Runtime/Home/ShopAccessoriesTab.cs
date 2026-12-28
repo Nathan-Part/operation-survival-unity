@@ -35,7 +35,7 @@ namespace Game.Runtime
         Label danceCounter;
 
         Button accBuyButton, accEquipButton;
-        Label accEquippedBadge;
+        Label accEquippedBadge, accItemName;
 
         string activeSlot = "helmet"; // "helmet" | "costume" | "dance" — parité web shopAccSlot
         // web: shopAccPreview = {helmet:null, costume:null} (main.js:220) — aperçus indépendants par slot.
@@ -68,23 +68,29 @@ namespace Game.Runtime
             accBuyButton = content.Q<Button>("shop-acc-buy");
             accEquipButton = content.Q<Button>("shop-acc-equip");
             accEquippedBadge = content.Q<Label>("shop-acc-equipped-badge");
+            accItemName = content.Q<Label>("shop-acc-name");
 
             // Grille en flex-wrap façon grille (le ScrollView reste vertical, un seul réglage — pas de
             // classe USS dédiée par grille, comportement identique masque/costume/danses).
-            SetupGridWrap(accGrid);
-            SetupGridWrap(danceGrid);
+            ShopTiles.SetupWrap(accGrid);
+            ShopTiles.SetupWrap(danceGrid);
 
             accBuyButton.clicked += () =>
             {
                 var a = FindAccessory(focusAccessoryId);
                 if (a == null || meta?.Data == null) return;
-                if (ShopRules.BuyAccessory(meta.Data, a.id, a.price)) { meta.Persist(); Render(); }
+                if (ShopRules.BuyAccessory(meta.Data, a.id, a.price)) { meta.Persist(); Changed?.Invoke(); }
             };
             accEquipButton.clicked += () =>
             {
                 var a = FindAccessory(focusAccessoryId);
                 if (a == null || meta?.Data == null) return;
-                if (ShopRules.EquipAccessory(meta.Data, a.id, a.accessoryType)) { meta.Persist(); Render(); }
+                if (!ShopRules.EquipAccessory(meta.Data, a.id, a.accessoryType)) return;
+                meta.Persist();
+                // Le perso garde l'article sur lui, dans la boutique comme à l'accueil.
+                if (a.accessoryType == AccessoryType.Helmet) stage?.SetEquippedHelmet(a.id);
+                else stage?.SetEquippedCostume(a.id);
+                Changed?.Invoke();
             };
 
             Render();
@@ -96,13 +102,6 @@ namespace Game.Runtime
             if (button == null) return;
             subTabButtons[key] = button;
             button.clicked += () => SelectSlot(key);
-        }
-
-        static void SetupGridWrap(ScrollView scroll)
-        {
-            if (scroll == null) return;
-            scroll.contentContainer.style.flexDirection = FlexDirection.Row;
-            scroll.contentContainer.style.flexWrap = Wrap.Wrap;
         }
 
         AccessoryData FindAccessory(string id) => string.IsNullOrEmpty(id) ? null
@@ -125,6 +124,8 @@ namespace Game.Runtime
             foreach (var kv in subTabButtons) kv.Value.EnableInClassList("on", kv.Key == activeSlot);
 
             bool isDance = activeSlot == "dance";
+            var hint = content.Q<Label>(className: "side-hint");
+            if (hint != null) hint.style.display = isDance ? DisplayStyle.None : DisplayStyle.Flex; // la danse a sa propre consigne
             if (accView != null) accView.style.display = isDance ? DisplayStyle.None : DisplayStyle.Flex;
             if (danceView != null) danceView.style.display = isDance ? DisplayStyle.Flex : DisplayStyle.None;
 
@@ -153,72 +154,27 @@ namespace Game.Runtime
             {
                 if (lastRarity != candidate.rarity)
                 {
-                    AddRarityHeader(accGrid, candidate.rarity);
+                    ShopTiles.AddRarityHeader(accGrid, candidate.rarity);
                     lastRarity = candidate.rarity;
                 }
 
                 bool owned = save.ownedAccessories.Contains(candidate.id);
                 bool active = focus != null && candidate.id == focus.id;
 
-                // Point 10 (parité shop-accessoires.png / shop-accessoires2.png) : vignette RONDE,
-                // bordure colorée par rareté, coche verte si équipé — le nom et le badge de rareté
-                // texte sortent de la vignette (portés par la barre d'achat + l'en-tête de section).
-                var tile = new Button();
-                tile.AddToClassList("acctile");
-                tile.AddToClassList("acc-round");
-                tile.AddToClassList(RoundRarityClass(candidate.rarity));
-                tile.EnableInClassList("active", active);
-                tile.EnableInClassList("owned", owned);
-
-                var sprite = candidate.ResolveIcon(db.placeholders);
-                if (sprite != null)
+                var captured = candidate;
+                accGrid.Add(ShopTiles.Build(new ShopTiles.Cell
                 {
-                    var img = new Image { sprite = sprite };
-                    img.AddToClassList("acctile-img");
-                    tile.Add(img);
-                }
-                else
+                    Icon = candidate.ResolveIcon(db.placeholders),
+                    Fallback = type == AccessoryType.Helmet ? Game.Runtime.UI.Tactical.TacticalIconType.Person
+                                                            : Game.Runtime.UI.Tactical.TacticalIconType.Cube,
+                    Rarity = candidate.rarity, Name = candidate.displayName,
+                    Selected = active, Owned = owned, Equipped = candidate.id == equippedId,
+                }, () =>
                 {
-                    // Glyphe vectoriel (les emojis 🎭/🥋/🔒 ne se rendent pas avec Barlow).
-                    tile.Add(Game.Runtime.UI.Tactical.TacticalIcon.Create(
-                        type == AccessoryType.Helmet ? Game.Runtime.UI.Tactical.TacticalIconType.Person
-                                                     : Game.Runtime.UI.Tactical.TacticalIconType.Cube,
-                        RarityColorOf(candidate.rarity), 48f));
-                }
-
-                bool isEquipped = candidate.id == equippedId;
-                if (isEquipped)
-                {
-                    var check = new Label("✓");
-                    check.AddToClassList("acc-check");
-                    tile.Add(check);
-                }
-                else if (!owned)
-                {
-                    var lockBadge = new VisualElement();
-                    lockBadge.AddToClassList("acc-lock");
-                    lockBadge.Add(Game.Runtime.UI.Tactical.TacticalIcon.Create(
-                        Game.Runtime.UI.Tactical.TacticalIconType.Lock, Color.white, 13f));
-                    tile.Add(lockBadge);
-                }
-
-                var capturedId = candidate.id;
-                var capturedType = type;
-                bool capturedHasModel = candidate.modelPrefab != null || candidate.id == "helm:none";
-                tile.clicked += () =>
-                {
-                    preview[capturedType] = capturedId;
-                    // Playtest 2026-07-10 soir : pas de surimpression du PNG plat sur le perso (mensonger).
-                    // L'essai en direct ne vaut que pour les masques qui ont un vrai modèle 3D.
-                    if (capturedType == AccessoryType.Helmet)
-                    {
-                        if (capturedHasModel) stage?.PreviewAccessory(capturedId);
-                        else stage?.ClearAccessoryPreview();
-                    }
+                    preview[captured.accessoryType] = captured.id;
+                    TryOn(captured);
                     Render();
-                };
-
-                accGrid.Add(tile);
+                }));
             }
 
             RenderAccessoryBuyBar(save, focus, equippedId);
@@ -226,6 +182,17 @@ namespace Game.Runtime
 
         // web acc-buy-bar (main.js:1592-1601) : bouton/badge SEUL pleine largeur — le nom et la
         // rareté ne sont pas rappelés dans la barre (point 4 feedback n°3).
+        /// Essayage immédiat sur le perso, même non possédé (« Aucun » retire l'article). Un article sans
+        /// modèle 3D n'est pas essayable : on ne colle pas son image à plat sur le perso.
+        void TryOn(AccessoryData accessory)
+        {
+            if (accessory.modelPrefab != null || accessory.id.EndsWith(":none")) stage?.PreviewAccessory(accessory.id);
+            else stage?.ClearAccessoryPreview();
+        }
+
+        /// Achat ou équipement : la boutique redessine aussi les crédits.
+        public event System.Action Changed;
+
         void RenderAccessoryBuyBar(SaveData save, AccessoryData focus, string equippedId)
         {
             if (focus == null)
@@ -242,13 +209,13 @@ namespace Game.Runtime
             bool owned = save.ownedAccessories.Contains(focus.id);
             bool equipped = equippedId == focus.id;
 
+            if (accItemName != null) accItemName.text = focus.displayName.ToUpperInvariant();
             accEquippedBadge.style.display = equipped ? DisplayStyle.Flex : DisplayStyle.None;
             accEquipButton.style.display = (owned && !equipped) ? DisplayStyle.Flex : DisplayStyle.None;
             accBuyButton.style.display = owned ? DisplayStyle.None : DisplayStyle.Flex;
             if (!owned)
             {
-                accBuyButton.text = $"ACHETER · {focus.price} CR"; // pas de 🪙 : emoji non rendu par Barlow
-                accBuyButton.SetEnabled(save.money >= focus.price);
+                ShopTiles.SetBuy(accBuyButton, focus.price, save.money);
             }
         }
 
@@ -257,7 +224,7 @@ namespace Game.Runtime
             if (danceGrid == null) return;
             danceGrid.Clear();
 
-            if (danceCounter != null) danceCounter.text = $"Sélection : {save.selectedDances.Count}/3";
+            if (danceCounter != null) danceCounter.text = $"CLIQUE UNE DANSE POUR LA VOIR · {save.selectedDances.Count}/3 EN PARTIE (TOUCHES 1, 2, 3)";
 
             var dances = db.dances.Where(d => d != null).OrderBy(d => (int)d.rarity).ToList();
             Rarity? lastRarity = null;
@@ -265,159 +232,57 @@ namespace Game.Runtime
             {
                 if (lastRarity != dance.rarity)
                 {
-                    AddRarityHeader(danceGrid, dance.rarity);
+                    ShopTiles.AddRarityHeader(danceGrid, dance.rarity);
                     lastRarity = dance.rarity;
                 }
 
                 bool owned = save.ownedDances.Contains(dance.id);
                 bool selected = save.selectedDances.Contains(dance.id);
 
-                var tile = new VisualElement(); // pas un Button : contient 2 vrais boutons (▶ + Acheter/Choisir)
+                // Cliquer la tuile fait danser le perso ; le bouton du bas achète, ajoute ou retire.
+                var capturedId = dance.id;
+                var capturedPrice = dance.price;
+                var tile = new VisualElement();
                 tile.AddToClassList("acctile");
                 tile.AddToClassList("dcard");
                 tile.EnableInClassList("active", selected);
                 tile.EnableInClassList("owned", owned);
+                tile.AddManipulator(new Clickable(() => stage?.PlayDance(capturedId)));
 
-                var name = new Label(dance.displayName);
-                name.AddToClassList("acctile-name");
+                var name = new Label(dance.displayName) { pickingMode = PickingMode.Ignore };
+                name.AddToClassList("gridcell-name");
                 tile.Add(name);
 
-                var thumb = new VisualElement();
+                var thumb = new VisualElement { pickingMode = PickingMode.Ignore };
                 thumb.AddToClassList("acctile-thumb");
-                // Glyphe vectoriel (l'emoji 💃 ne se rend pas avec Barlow) : coureur = silhouette en mouvement.
                 thumb.Add(Game.Runtime.UI.Tactical.TacticalIcon.Create(
-                    Game.Runtime.UI.Tactical.TacticalIconType.Runner, RarityColorOf(dance.rarity), 48f));
+                    Game.Runtime.UI.Tactical.TacticalIconType.Runner, ShopTiles.RarityColor(dance.rarity), 60f));
                 tile.Add(thumb);
 
-                var foot = new VisualElement();
-                foot.AddToClassList("acctile-foot");
-                var rarityLabel = new Label(RarityName(dance.rarity).ToUpperInvariant());
-                rarityLabel.AddToClassList("rarity-badge");
-                rarityLabel.AddToClassList("acctile-rarity");
-                ApplyRarityClass(rarityLabel, dance.rarity);
-                foot.Add(rarityLabel);
+                var action = new Button();
+                action.AddToClassList("tile-action");
                 if (!owned)
                 {
-                    foot.Add(Game.Runtime.UI.Tactical.TacticalIcon.Create(
-                        Game.Runtime.UI.Tactical.TacticalIconType.Lock, new Color(0.6f, 0.63f, 0.7f), 13f));
-                }
-                tile.Add(foot);
-
-                var btnRow = new VisualElement();
-                btnRow.AddToClassList("dcard-btnrow");
-
-                var capturedId = dance.id;
-                var capturedPrice = dance.price;
-
-                // web: data-previewdance (main.js:1631) — toujours cliquable, même non possédée.
-                var playButton = new Button { text = "▶" };
-                playButton.AddToClassList("dcard-play");
-                playButton.clicked += () => stage?.PlayDance(capturedId);
-                btnRow.Add(playButton);
-
-                if (!owned)
-                {
-                    var buy = new Button { text = $"{capturedPrice} CR" };
-                    buy.AddToClassList("dcard-play");
-                    buy.SetEnabled(save.money >= capturedPrice);
-                    buy.clicked += () =>
+                    action.text = $"{capturedPrice} CR";
+                    action.AddToClassList("buy");
+                    action.SetEnabled(save.money >= capturedPrice);
+                    action.clicked += () =>
                     {
-                        if (ShopRules.BuyDance(meta.Data, capturedId, capturedPrice)) { meta.Persist(); Render(); }
+                        if (ShopRules.BuyDance(meta.Data, capturedId, capturedPrice)) { meta.Persist(); Changed?.Invoke(); }
                     };
-                    btnRow.Add(buy);
                 }
                 else
                 {
-                    var toggle = new Button { text = selected ? "Sélect." : "Choisir" };
-                    toggle.AddToClassList("dcard-play");
-                    toggle.EnableInClassList("on", selected);
-                    toggle.clicked += () =>
+                    action.text = selected ? $"✓ TOUCHE {save.selectedDances.IndexOf(dance.id) + 1}" : "AJOUTER";
+                    action.EnableInClassList("on", selected);
+                    action.clicked += () =>
                     {
                         if (ShopRules.ToggleDanceSelection(meta.Data, capturedId)) { meta.Persist(); Render(); }
                     };
-                    btnRow.Add(toggle);
                 }
-
-                tile.Add(btnRow);
+                tile.Add(action);
                 danceGrid.Add(tile);
             }
         }
-
-        // Playtest Phase 5.1 (2026-07-09) : les items etaient deja tries par rarete (OrderBy) mais
-        // affiches en liste plate — parite shop-accessoires.png (groupes COMMUN/RARE/EPIQUE/LEGENDAIRE
-        // avec un en-tete par groupe). "rarity-group-header" force un retour a la ligne (width 100%)
-        // dans le ScrollView en flex-wrap (SetupGridWrap).
-        // Point 10 : en-tête de section façon web — label encadré + ligne horizontale, aux
-        // couleurs de la rareté (inline : la table RarityColorOf est déjà la source de vérité).
-        static void AddRarityHeader(ScrollView grid, Rarity rarity)
-        {
-            var row = new VisualElement();
-            row.AddToClassList("rarity-header-row");
-
-            var color = RarityColorOf(rarity);
-            var label = new Label(RarityName(rarity).ToUpperInvariant());
-            label.AddToClassList("rarity-header-label");
-            label.style.color = color;
-            label.style.borderTopColor = color;
-            label.style.borderBottomColor = color;
-            label.style.borderLeftColor = color;
-            label.style.borderRightColor = color;
-            // Pastille teintée (point 4 feedback n°3, captures shop-accessoires*.png : le label
-            // a un léger fond de la couleur de rareté, pas seulement une bordure fine).
-            var bg = color; bg.a = 0.14f;
-            label.style.backgroundColor = bg;
-            row.Add(label);
-
-            var line = new VisualElement();
-            line.AddToClassList("rarity-header-line");
-            line.style.backgroundColor = color;
-            row.Add(line);
-
-            grid.Add(row);
-        }
-
-        static string RoundRarityClass(Rarity r) => r switch
-        {
-            Rarity.Rare => "rar-rare",
-            Rarity.Epic => "rar-epic",
-            Rarity.Legendary => "rar-legendary",
-            _ => "rar-common",
-        };
-
-        // web: RARITIES (main.js:82-87) — même convention dupliquée que ShopWeaponsTab/ShopCharacterTab.
-        static string RarityName(Rarity r) => r switch
-        {
-            Rarity.Common => "Commun",
-            Rarity.Rare => "Rare",
-            Rarity.Epic => "Épique",
-            Rarity.Legendary => "Légendaire",
-            _ => "Commun",
-        };
-
-        static void ApplyRarityClass(Label label, Rarity r)
-        {
-            label.RemoveFromClassList("rarity-common");
-            label.RemoveFromClassList("rarity-rare");
-            label.RemoveFromClassList("rarity-epic");
-            label.RemoveFromClassList("rarity-legendary");
-            label.AddToClassList(r switch
-            {
-                Rarity.Common => "rarity-common",
-                Rarity.Rare => "rarity-rare",
-                Rarity.Epic => "rarity-epic",
-                Rarity.Legendary => "rarity-legendary",
-                _ => "rarity-common",
-            });
-        }
-
-        // web: RARITIES[key].color (main.js:83-86) — même table que ShopWeaponsTab (classe indépendante).
-        static Color RarityColorOf(Rarity r) => r switch
-        {
-            Rarity.Common => new Color(0.604f, 0.639f, 0.698f),
-            Rarity.Rare => new Color(0.310f, 0.616f, 1f),
-            Rarity.Epic => new Color(0.690f, 0.400f, 1f),
-            Rarity.Legendary => new Color(1f, 0.690f, 0.180f),
-            _ => new Color(0.604f, 0.639f, 0.698f),
-        };
     }
 }

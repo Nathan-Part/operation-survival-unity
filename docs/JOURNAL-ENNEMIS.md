@@ -46,3 +46,15 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - 7 armes : ChatGPT refuse de dessiner des armes -> modélisées en Python dans Blender (`tools/blender_weapon.py`), texture cuite 1024 (ombrage, usure) et lueur 512. Remplacent les modèles tirés des images de trophées, qui n'étaient pas branchés.
 - Accueil : le fond était calculé une seule fois au démarrage et pas aligné sur la caméra inclinée (trapèze, bandes grises quand la fenêtre change). Recalculé en continu, façon « cover » ; test `LobbyBackgroundFitterTests`.
 - 5 armes tirées des images (Cyclone, Breacher, Jackal, Devastator, Eclipse) refaites dans Blender, et 15 icônes de boutique rendues depuis les modèles.
+
+## Session de jeu pilotée (2026-12-28, retours de Nathan)
+
+- Méthode : `PlaySession` (tests PlayMode « Explicit ») clique et appuie sur les touches comme un joueur, puis photographie l'accueil, toute la boutique et une partie sur Utopia. Relance : `bash tools/session.sh x` ou `bash tools/session.sh x jeu Game` (éditeur fermé).
+- Accueil : perso posé sur le socle, 2 fois plus grand, éclairé de face (il était éclairé par derrière). Masque visible partout, tête + masque réduits ensemble à 80 % (`MaskedHead`).
+- Boutique : clic sur une case = essai (masque, costume, danse) ou grand aperçu 3D (boosts, consommables). Bouton d'achat qui dit combien il manque. Les flèches du carrousel étaient recouvertes par le contenu et ne recevaient pas les clics.
+- Danses : `<Keyboard>/digit1` n'existe pas dans l'Input System, c'est `<Keyboard>/1` ; les touches 1, 2, 3 et 4 (chien) n'avaient jamais marché. Test `KeyboardPlayTests`.
+- Ennemis : arme en main tenue à deux mains par IK (`WeaponHolder`, `TwoBoneIk`), animation choisie selon la vitesse réelle. Avant : ils glissaient en pose d'attente et jouaient un coup de poing pour tirer.
+- 1re personne : arme décalée (la pose du web masquait le centre), visée alignée sur le viseur, flash en étoile, halo rouge au bord de l'écran quand on est touché.
+- Utopia : tonemapping, lumière chaude, ciel et brume (`utopia-look`, `utopia-sky`) ; les sols blancs brûlaient. Anticrénelage x4. Coût sur mobile non mesuré.
+- Mort : l'écran de fin gelait le joueur debout ; l'animation continue pendant la pause.
+- AR-15 : version légère (196 000 -> 7 000 triangles) dans les mains des persos, l'original reste en 1re personne.

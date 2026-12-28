@@ -4,7 +4,9 @@
     "references": [
         "Game.Runtime",
         "Game.Data",
-        "Unity.AI.Navigation"
+        "Unity.AI.Navigation",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": ["Editor"]
 }

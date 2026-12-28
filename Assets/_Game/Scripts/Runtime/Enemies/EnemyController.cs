@@ -40,6 +40,12 @@ namespace Game.Runtime
 
         public EnemyState State => brain != null ? brain.State : EnemyState.Idle;
 
+        /// Pour l'animation : vitesse réelle au sol, vitesses de référence de ce type, mêlée ou tir.
+        public float MoveSpeed => agent != null && agent.enabled ? new Vector3(agent.velocity.x, 0f, agent.velocity.z).magnitude : 0f;
+        public float WalkSpeed => stats != null ? stats.walkSpeed : 1.8f;
+        public float RunSpeed => stats != null ? stats.runSpeed : 4f;
+        public bool IsMelee => data != null && data.melee;
+
         /// Posés à la mort (EnterDeath) pour le ramassage d'arme (G, web #tranche23) :
         /// id de l'arme lâchée par ce cadavre et flag « déjà pillé » (WeaponPickup).
         public string DropWeaponId { get; private set; }

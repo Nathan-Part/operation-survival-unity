@@ -31,3 +31,4 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: fcf8f9b65aee64a4ea8fb6892084b0c4, type: 3}
   modelScale: 0.45
   modelEuler: {x: 0, y: -90, z: 0}
+  worldModelPrefab: {fileID: 8919934127225428127, guid: 4e4e5a2f7540193479e78b6011fec83a, type: 3}

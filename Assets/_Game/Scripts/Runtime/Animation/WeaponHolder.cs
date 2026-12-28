@@ -1,0 +1,136 @@
+using Game.Data;
+using UnityEngine;
+
+namespace Game.Runtime
+{
+    /// Arme tenue par un personnage animé (joueur vu de l'extérieur, ennemis). Les clips Meshy ne sont pas
+    /// faits pour tenir une arme : on la place donc devant le buste, et les deux bras vont la chercher.
+    /// Toutes les distances sont en longueurs de bras, donc valables pour tous les gabarits.
+    /// Couteau, ou rig sans bras : arme simplement accrochée à la main droite.
+    [DefaultExecutionOrder(50)]
+    public class WeaponHolder : MonoBehaviour
+    {
+        /// Vrai = arme épaulée vers AimPoint ; faux = arme en travers du buste.
+        [System.NonSerialized] public bool Aiming;
+        /// Point visé (monde) quand Aiming ; droit devant si null.
+        [System.NonSerialized] public System.Func<Vector3> AimPoint;
+        /// Danse ou mort : les bras suivent l'animation et l'arme est rangée.
+        [System.NonSerialized] public bool Stowed;
+
+        public GameObject Weapon { get; private set; }
+        /// Bout du canon : flash de bouche et départ des traçantes.
+        public Transform Muzzle { get; private set; }
+
+        Transform rightArm, rightForeArm, rightHand, leftArm, leftForeArm, leftHand;
+        bool twoHanded, pistol;
+        float armLength, foregrip, aim;
+        Vector3 leftFingers; // direction des doigts dans le repère de la main (prolonge l'avant-bras en pose de repos)
+
+        const float BlendPerSecond = 7f;
+        static readonly Vector3 HandGripOffset = new Vector3(0f, 0.02f, 0.05f);
+
+        public static WeaponHolder Attach(GameObject visual, GameObject model, WeaponData weapon, float characterScale = 1f)
+        {
+            if (visual == null || model == null) return null;
+            var hand = PlayerAvatar.FindHandBone(visual.transform);
+            if (hand == null) { Debug.LogWarning($"WeaponHolder: main droite introuvable sur {visual.name} — arme non attachée."); return null; }
+            var holder = visual.AddComponent<WeaponHolder>();
+            holder.Build(hand, model, weapon, characterScale);
+            return holder;
+        }
+
+        void Build(Transform hand, GameObject model, WeaponData weapon, float characterScale)
+        {
+            rightHand = hand;
+            rightForeArm = hand.parent;
+            rightArm = rightForeArm != null ? rightForeArm.parent : null;
+            leftArm = FindBone("LeftArm"); leftForeArm = FindBone("LeftForeArm"); leftHand = FindBone("LeftHand");
+            bool melee = weapon != null && (weapon.melee || weapon.category == WeaponCategory.Melee);
+            pistol = weapon != null && weapon.category == WeaponCategory.Pistol;
+            twoHanded = !melee && rightArm != null && leftArm != null && leftForeArm != null && leftHand != null;
+
+            // Support à l'échelle 1 dans le monde : le rig porte souvent une échelle x0,01 qui ne concerne pas l'arme.
+            var mount = new GameObject("WeaponMount").transform;
+            mount.SetParent(twoHanded ? transform : hand, false);
+            Vector3 lossy = mount.lossyScale;
+            mount.localScale = new Vector3(Inverse(lossy.x), Inverse(lossy.y), Inverse(lossy.z)) * characterScale;
+            if (!twoHanded) mount.localPosition = HandGripOffset / Mathf.Max(1e-4f, hand.lossyScale.x) * characterScale;
+
+            Weapon = Instantiate(model, mount);
+            Weapon.name = "HeldWeapon";
+            Weapon.transform.localPosition = Vector3.zero;
+            Weapon.transform.localRotation = Quaternion.Euler(weapon != null ? weapon.modelEuler : Vector3.zero);
+            Weapon.transform.localScale *= weapon != null ? weapon.modelScale : 1f;
+            foreach (var c in Weapon.GetComponentsInChildren<Collider>()) c.enabled = false;
+
+            float barrel = BarrelLength(mount);
+            Muzzle = new GameObject("Muzzle").transform;
+            Muzzle.SetParent(mount, false);
+            Muzzle.localPosition = new Vector3(0f, 0.04f, barrel);
+            foregrip = pistol ? 0f : Mathf.Clamp(barrel * 0.55f, 0.12f, 0.34f);
+            if (twoHanded)
+                leftFingers = leftHand.InverseTransformDirection(leftHand.position - leftForeArm.position).normalized;
+            if (twoHanded)
+                armLength = Vector3.Distance(rightArm.position, rightForeArm.position) + Vector3.Distance(rightForeArm.position, rightHand.position);
+        }
+
+        static float Inverse(float v) => Mathf.Abs(v) > 1e-5f ? 1f / v : 1f;
+
+        float BarrelLength(Transform mount)
+        {
+            float max = 0f;
+            foreach (var f in Weapon.GetComponentsInChildren<MeshFilter>())
+            {
+                if (f.sharedMesh == null) continue;
+                var b = f.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2 & 1) * 2 - 1));
+                    max = Mathf.Max(max, mount.InverseTransformPoint(f.transform.TransformPoint(corner)).z);
+                }
+            }
+            return max > 0.05f ? max : 0.45f;
+        }
+
+        Transform FindBone(string bone)
+        {
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t.name == bone || t.name == "mixamorig:" + bone) return t;
+            return null;
+        }
+
+        void LateUpdate()
+        {
+            if (Weapon == null) return;
+            if (Weapon.activeSelf == Stowed) Weapon.SetActive(!Stowed);
+            if (Stowed || !twoHanded) return;
+
+            aim = Mathf.MoveTowards(aim, Aiming ? 1f : 0f, BlendPerSecond * Time.deltaTime);
+            float t = Mathf.SmoothStep(0f, 1f, aim);
+
+            Vector3 up = transform.up, right = transform.right, forward = transform.forward;
+            Vector3 shoulders = (rightArm.position + leftArm.position) * 0.5f;
+            Vector3 Offset(float r, float u, float f) => shoulders + (right * r + up * u + forward * f) * armLength;
+
+            // Prise de l'arme : en travers du buste au repos, à l'épaule en visée (bras tendus pour un pistolet).
+            Vector3 low = Offset(0.24f, -0.52f, 0.42f);
+            Vector3 high = pistol ? Offset(0.10f, -0.02f, 0.86f) : Offset(0.20f, -0.18f, 0.52f);
+            Vector3 grip = Vector3.Lerp(low, high, t);
+
+            Quaternion lowRotation = Quaternion.LookRotation(forward, up) * Quaternion.Euler(pistol ? 38f : 16f, pistol ? -8f : -42f, 0f);
+            Vector3 aimDirection = AimPoint != null ? AimPoint() - grip : forward;
+            if (Vector3.Dot(aimDirection, forward) <= 0.05f * aimDirection.magnitude) aimDirection = forward; // jamais dans son propre dos
+            Quaternion rotation = Quaternion.Slerp(lowRotation, Quaternion.LookRotation(aimDirection, up), t);
+
+            var mount = Weapon.transform.parent;
+            mount.SetPositionAndRotation(grip, rotation);
+            float unit = mount.lossyScale.x;
+            TwoBoneIk.Solve(rightArm, rightForeArm, rightHand, grip - rotation * new Vector3(0f, 0.02f, 0.05f) * unit,
+                rightArm.position + (right * 0.7f - up) * armLength, 1f);
+            TwoBoneIk.Solve(leftArm, leftForeArm, leftHand, grip + rotation * new Vector3(-0.03f, -0.03f, foregrip - 0.07f) * unit,
+                leftArm.position + (-right * 0.6f - up) * armLength, 1f);
+            // Paume sous le garde-main, doigts vers le canon : sinon la main pend à côté de l'arme.
+            leftHand.rotation = Quaternion.FromToRotation(leftHand.TransformDirection(leftFingers), rotation * new Vector3(0.35f, 0.3f, 0.9f)) * leftHand.rotation;
+        }
+    }
+}

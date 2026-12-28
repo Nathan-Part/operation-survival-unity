@@ -35,6 +35,9 @@ namespace Game.Runtime
         {
             if (animator == null || library == null) return;
             this.animator = animator;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t.name == "Hips" || t.name == "mixamorig:Hips") { hips = t; break; }
+            restPosition = transform.localPosition;
 
             graph = PlayableGraph.Create($"AnimDriver_{name}");
             graph.SetTimeUpdateMode(DirectorUpdateMode.GameTime);
@@ -134,6 +137,15 @@ namespace Game.Runtime
             return built && clips[slot] != null ? clips[slot].length : 0f;
         }
 
+        /// Continue pendant la pause du jeu : l'écran de fin gelait le joueur au milieu de sa chute.
+        public void IgnorePause()
+        {
+            if (!built) return;
+            ignorePause = true;
+            graph.SetTimeUpdateMode(DirectorUpdateMode.UnscaledGameTime);
+        }
+        bool ignorePause;
+
         /// Fige la pose courante (fin d'anim de mort) : coupe l'évaluation, coût quasi nul.
         public void FreezePose()
         {
@@ -145,7 +157,7 @@ namespace Game.Runtime
         void Update()
         {
             if (!built || !graph.IsPlaying()) return;
-            fade.Tick(Time.deltaTime);
+            fade.Tick(ignorePause ? Time.unscaledDeltaTime : Time.deltaTime);
             for (int slot = 0; slot < SlotCount; slot++)
             {
                 if (clips[slot] == null) continue;
@@ -173,6 +185,25 @@ namespace Game.Runtime
                     callback.Invoke();
                 }
             }
+        }
+
+        Transform hips;
+        Vector3 restPosition;
+        bool shifted;
+
+        /// Certaines danses se déplacent de plusieurs mètres : on garde le bassin au-dessus du point de départ.
+        void LateUpdate()
+        {
+            float weight = built && hips != null ? fade.WeightOf(OneShotSlot) : 0f;
+            if (weight <= 0f)
+            {
+                if (shifted) { transform.localPosition = restPosition; shifted = false; }
+                return;
+            }
+            if (!shifted) { restPosition = transform.localPosition; shifted = true; }
+            Vector3 drift = transform.localRotation * Vector3.Scale(transform.InverseTransformPoint(hips.position), transform.localScale);
+            drift.y = 0f;
+            transform.localPosition = restPosition - drift * weight;
         }
 
         void OnDestroy()

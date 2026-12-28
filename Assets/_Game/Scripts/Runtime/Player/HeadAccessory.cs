@@ -57,6 +57,7 @@ namespace Game.Runtime
                 go.transform.localRotation = Quaternion.LookRotation(local.GetColumn(2), local.GetColumn(1));
                 go.transform.localScale = Vector3.Scale(prefab.transform.localScale, Vector3.one * ((Vector3)local.GetColumn(0)).magnitude);
                 foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+                go.AddComponent<MaskedHead>();
                 return go;
             }
             return null;

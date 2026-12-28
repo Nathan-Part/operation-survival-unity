@@ -30,13 +30,10 @@ namespace Game.Runtime.Tests
             try
             {
                 var avatar = avatarGo.AddComponent<PlayerAvatar>();
-                avatar.Init(charPrefab, null, null, weaponPrefab, weaponData.modelScale);
+                avatar.Init(charPrefab, null, null, weaponPrefab, weaponData);
 
-                var hand = PlayerAvatar.FindHandBone(avatarGo.transform);
-                Assert.IsNotNull(hand, "Bone main droite introuvable sur blue-soldier.glb — rig changé ?");
-                Assert.AreEqual(1, hand.childCount, "L'arme tenue devrait être l'unique enfant du bone main.");
-
-                var held = hand.GetChild(0);
+                Assert.IsNotNull(avatar.Holder, "Arme non tenue : main droite introuvable sur blue-soldier.glb — rig changé ?");
+                var held = avatar.Holder.Weapon;
                 var renderers = held.GetComponentsInChildren<Renderer>();
                 Assert.Greater(renderers.Length, 0, "L'arme tenue n'a aucun Renderer — impossible de mesurer sa taille.");
 

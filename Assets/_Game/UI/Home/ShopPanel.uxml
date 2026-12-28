@@ -173,7 +173,7 @@
                             <ui:Button name="shop-acc-subtab-costume" text="COSTUME" class="subtab" />
                             <ui:Button name="shop-acc-subtab-dance" text="DANSES" class="subtab" />
                         </ui:VisualElement>
-                        <ui:Label text="CLIQUE UN ARTICLE POUR L'ESSAYER SUR TON PERSO, PUIS ACHÈTE." class="side-hint" />
+                        <ui:Label text="CLIQUE UN ARTICLE POUR L'ESSAYER SUR TON PERSO." class="side-hint" />
                     </ui:VisualElement>
 
                     <ui:VisualElement name="shop-acc-view" class="shop-acc-view">
@@ -181,9 +181,10 @@
                         <!-- web acc-buy-bar (main.js:1592-1601) : bouton/badge SEUL pleine largeur,
                              pas de ligne nom+rareté (point 4 feedback n°3). -->
                         <ui:VisualElement name="shop-acc-buybar" class="acc-buybar">
+                            <ui:Label name="shop-acc-name" text="—" class="buybar-name" />
                             <ui:Button name="shop-acc-buy" text="Acheter" class="shop-cta buy" />
-                            <ui:Button name="shop-acc-equip" text="Équiper" class="shop-cta" />
-                            <ui:Label name="shop-acc-equipped-badge" text="✓ Équipé" class="shop-badge" />
+                            <ui:Button name="shop-acc-equip" text="ÉQUIPER" class="shop-cta" />
+                            <ui:Label name="shop-acc-equipped-badge" text="✓ ÉQUIPÉ" class="shop-badge" />
                         </ui:VisualElement>
                     </ui:VisualElement>
 
@@ -199,6 +200,11 @@
                     </ui:VisualElement>
                     <ui:VisualElement class="shop-acc-view">
                         <ui:ScrollView name="shop-boost-grid" mode="Vertical" horizontal-scroller-visibility="Hidden" class="acc-grid" />
+                        <ui:VisualElement class="acc-buybar">
+                            <ui:Label name="shop-boost-name" text="—" class="buybar-name" />
+                            <ui:Label name="shop-boost-detail" text="" class="buybar-detail" />
+                            <ui:Button name="shop-boost-action" text="Acheter" class="shop-cta" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:VisualElement name="shop-tab-content-consumables" class="shop-tab-content shop-side-panel hidden">
@@ -208,6 +214,11 @@
                     </ui:VisualElement>
                     <ui:VisualElement class="shop-acc-view">
                         <ui:ScrollView name="shop-consumables-grid" mode="Vertical" horizontal-scroller-visibility="Hidden" class="acc-grid" />
+                        <ui:VisualElement class="acc-buybar">
+                            <ui:Label name="shop-consumable-name" text="—" class="buybar-name" />
+                            <ui:Label name="shop-consumable-detail" text="" class="buybar-detail" />
+                            <ui:Button name="shop-consumable-action" text="Acheter" class="shop-cta" />
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

@@ -182,6 +182,9 @@
    (parité shop-guns.png — le hero web est en navy sur la photo lumineuse). */
 .shop-hero {
     width: 380px;
+    background-color: rgba(255, 255, 255, 0.72);
+    border-radius: 8px;
+    padding: 12px 16px;
 }
 
 .shop-hero-eyebrow {
@@ -230,8 +233,8 @@
 }
 
 .shop-desc {
-    color: #454c5e;
-    font-size: 14px;
+    color: #2b3142;
+    font-size: 17px;
     margin-top: 8px;
     white-space: normal;
     max-width: 340px;
@@ -522,7 +525,7 @@
 
 .wcard-name {
     color: white;
-    font-size: 13px;
+    font-size: 18px;
     -unity-font-style: bold;
     -unity-text-align: middle-left;
     white-space: normal;
@@ -531,7 +534,7 @@
 
 /* Rareté sous le nom dans la carte (parité shop-guns.png), colorée par .rarity-*. */
 .wcard-rarity {
-    font-size: 9px;
+    font-size: 13px;
     -unity-font-style: bold;
     letter-spacing: 1px;
     margin-top: 1px;
@@ -567,7 +570,7 @@
 
 .wcard-rating {
     color: var(--color-gold);
-    font-size: 11px;
+    font-size: 15px;
     -unity-font-style: bold;
 }
 
@@ -605,11 +608,12 @@
 .side-underline {
     margin-top: 2px;
     margin-bottom: 10px;
+    width: 100px;
 }
 
 .side-hint {
     color: #5b6272;
-    font-size: 9px;
+    font-size: 14px;
     -unity-font-style: bold;
     letter-spacing: 1px;
     white-space: normal;
@@ -618,8 +622,9 @@
 
 .shop-acc-head {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
     margin-bottom: 10px;
+    flex-shrink: 0;
 }
 
 .shop-wcats-left {
@@ -629,18 +634,23 @@
 
 .shop-sub2 {
     color: #5b6272;
-    font-size: 11px;
+    font-size: 14px;
     -unity-font-style: bold;
     margin-bottom: 8px;
+    flex-shrink: 0;
 }
 
 .shop-acc-view {
     flex-grow: 1;
     flex-direction: column;
+    flex-shrink: 1;
+    flex-basis: 0;
 }
 
 .acc-grid {
     flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
 }
 
 /* En-tete de groupe par rarete (Accessoires/Boost/Consommables) — width 100% force le retour a la
@@ -717,9 +727,9 @@
    Feedback n°3 point 4 : 145 -> 165 + marges aérées (référence : cercle ≈ 27 % de la
    largeur du panneau sur shop-accessoires2.png). */
 .acctile.acc-round {
-    width: 165px;
-    height: 165px;
-    border-radius: 83px;
+    width: 112px;
+    height: 112px;
+    border-radius: 56px;
     background-color: rgb(208, 211, 220);
     border-width: 3px;
     border-color: rgb(154, 163, 178);
@@ -740,8 +750,8 @@
 }
 
 .acc-round .acctile-img {
-    width: 124px;
-    height: 124px;
+    width: 88px;
+    height: 88px;
 }
 
 .acc-check {
@@ -779,12 +789,12 @@
     flex-direction: row;
     align-items: center;
     width: 100%;
-    margin-top: 10px;
-    margin-bottom: 4px;
+    margin-top: 4px;
+    margin-bottom: 2px;
 }
 
 .rarity-header-label {
-    font-size: 11px;
+    font-size: 14px;
     -unity-font-style: bold;
     letter-spacing: 2px;
     border-width: 1px;
@@ -800,18 +810,20 @@
 /* Cellule colonne des grilles Boost/Consommables (point 11) : cercle + nom + stat + action.
    Largeur calée pour 3 cellules par ligne dans le panneau de 600px. */
 .gridcell {
-    width: 170px;
+    width: 176px;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 4px;
+    padding: 4px;
+    border-radius: 8px;
 }
 
 .gridcell .acctile.acc-round {
-    margin: 6px 0;
+    margin: 2px 0;
 }
 
 .gridcell-name {
     color: #171a26;
-    font-size: 11px;
+    font-size: 17px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
     white-space: normal;
@@ -819,9 +831,9 @@
 }
 
 .gridcell-stat {
-    color: rgba(23, 26, 38, 0.6);
-    font-size: 10px;
-    margin-bottom: 4px;
+    color: #4a5163;
+    font-size: 15px;
+    margin-bottom: 0;
 }
 
 .acctile-rarity {
@@ -845,6 +857,7 @@
     margin-top: 8px;
     flex-direction: column;
     align-items: stretch;
+    flex-shrink: 0;
 }
 
 /* web acc-buy-bar (main.js:1592-1601) : bouton/badge SEUL, pleine largeur, texte centré
@@ -854,12 +867,17 @@
     width: 100%;
     -unity-text-align: middle-center;
     justify-content: center;
+    color: rgb(24, 128, 66);
+    font-size: 20px;
+    margin: 8px 0 0 0;
 }
 
 .acc-buybar .shop-cta {
-    background-color: rgba(255, 255, 255, 0.9);
-    border-color: rgba(23, 26, 38, 0.25);
-    color: #171a26;
+    background-color: rgb(124, 77, 255);
+    border-color: rgb(124, 77, 255);
+    color: white;
+    font-size: 20px;
+    margin: 8px 0 0 0;
 }
 
 .acc-buybar .shop-badge {
@@ -878,7 +896,8 @@
 /* Tuile de danse (Task 13) : pas de barre d'achat partagée, chaque tuile porte ses propres boutons
    (▶ + Acheter/Choisir) sur une ligne dédiée en pied de tuile. */
 .dcard {
-    height: 168px;
+    height: 138px;
+    width: 176px;
 }
 
 .dcard-btnrow {
@@ -928,11 +947,12 @@
     border-color: rgba(23, 26, 38, 0.2);
     border-radius: 4px;
     color: #171a26;
-    padding: 4px 10px;
+    padding: 6px 8px;
     margin-top: 4px;
-    font-size: 11px;
+    font-size: 15px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    margin: 4px 0 0 0;
 }
 
 .tile-action.buy {
@@ -942,7 +962,40 @@
 }
 
 .tile-action.on {
-    background-color: rgba(78, 209, 128, 0.2);
+    background-color: rgba(46, 204, 113, 0.22);
     border-color: rgba(78, 209, 128, 0.6);
-    color: #6ee7a0;
+    color: rgb(24, 128, 66);
 }
+
+/* Article choisi : toute la cellule est cliquable, donc toute la cellule réagit. */
+.gridcell:hover { background-color: rgba(124, 77, 255, 0.08); }
+.gridcell.selected { background-color: rgba(124, 77, 255, 0.14); }
+.dcard:hover { background-color: rgba(124, 77, 255, 0.12); }
+
+/* Pied de panneau : article choisi + une seule action. */
+.buybar-name {
+    color: #171a26;
+    font-size: 24px;
+    -unity-text-align: middle-center;
+    -unity-font-definition: url("/Assets/_Game/Art/UI/Fonts/BarlowCondensed-Bold.ttf");
+}
+
+.buybar-detail {
+    color: #4a5163;
+    font-size: 17px;
+    -unity-text-align: middle-center;
+}
+
+.acc-buybar .shop-cta.on {
+    background-color: rgba(46, 204, 113, 0.22);
+    border-color: rgb(46, 204, 113);
+    color: rgb(24, 128, 66);
+}
+
+/* Barre de défilement fine, à la place de celle d'Unity avec ses flèches grises. */
+.acc-grid .unity-scroller--vertical { width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.acc-grid .unity-scroller__low-button { display: none; }
+.acc-grid .unity-scroller__high-button { display: none; }
+.acc-grid .unity-scroller--vertical > .unity-scroller__slider { margin-top: 0; margin-bottom: 0; }
+.acc-grid .unity-base-slider__tracker { background-color: rgba(23, 26, 38, 0.06); border-width: 0; border-radius: 5px; }
+.acc-grid .unity-base-slider__dragger { background-color: rgba(124, 77, 255, 0.55); border-width: 0; border-radius: 5px; width: 8px; }

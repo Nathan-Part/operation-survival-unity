@@ -22,25 +22,40 @@ namespace Game.Runtime
             this.playerBody = playerBody;
             cam = camera;
             sectors = new Image[4];
-            // (ancre, position, taille) par secteur
-            var specs = new (Vector2 anchor, Vector2 pos, Vector2 size)[]
-            {
-                (new Vector2(0.5f, 1f), new Vector2(0f, -130f), new Vector2(220f, 14f)),
-                (new Vector2(1f, 0.5f), new Vector2(-130f, 0f), new Vector2(14f, 220f)),
-                (new Vector2(0.5f, 0f), new Vector2(0f, 130f), new Vector2(220f, 14f)),
-                (new Vector2(0f, 0.5f), new Vector2(130f, 0f), new Vector2(14f, 220f)),
-            };
+            // Halo rouge collé au bord de l'écran, du côté d'où vient le tir.
+            var anchors = new[] { new Vector2(0.5f, 1f), new Vector2(1f, 0.5f), new Vector2(0.5f, 0f), new Vector2(0f, 0.5f) };
             for (int i = 0; i < 4; i++)
             {
                 var img = HudBuild.MakeImage(root, IndicatorColor, "DamageDir" + i);
+                img.sprite = Glow();
                 var rect = img.rectTransform;
-                rect.anchorMin = rect.anchorMax = specs[i].anchor;
-                rect.anchoredPosition = specs[i].pos;
-                rect.sizeDelta = specs[i].size;
+                rect.anchorMin = rect.anchorMax = anchors[i];
+                rect.pivot = new Vector2(0.5f, 1f);
+                rect.anchoredPosition = Vector2.zero;
+                rect.sizeDelta = new Vector2(i % 2 == 0 ? 1100f : 800f, 120f);
+                rect.localRotation = Quaternion.Euler(0f, 0f, -90f * i);
                 img.gameObject.SetActive(false);
                 sectors[i] = img;
             }
             health.DamagedFrom += OnDamagedFrom;
+        }
+
+        static Sprite glow;
+
+        static Sprite Glow()
+        {
+            if (glow != null) return glow;
+            const int w = 64, h = 32;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    float side = (x + 0.5f) / w * 2f - 1f, depth = 1f - (y + 0.5f) / h; // 0 = bord de l'écran
+                    float a = Mathf.Clamp01(1f - side * side - depth);
+                    tex.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+                }
+            tex.Apply();
+            return glow = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f));
         }
 
         void OnDamagedFrom(float amount, Vector3 sourcePos)

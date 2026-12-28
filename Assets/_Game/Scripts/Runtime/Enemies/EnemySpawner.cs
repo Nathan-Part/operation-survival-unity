@@ -78,6 +78,12 @@ namespace Game.Runtime
                 visual.transform.localRotation = Quaternion.identity;
                 visual.transform.localScale = Vector3.one * data.scale;
 
+                // Arme du type (web attachWeaponToEnemy) : la même que celle qu'il lâche en mourant.
+                string weaponId = EnemyWeaponDrop.ForEnemy(data);
+                var weapon = System.Array.Find(db.weapons, w => w != null && w.id == weaponId);
+                var holder = weapon != null ? WeaponHolder.Attach(visual, weapon.ResolveWorldModel(db.placeholders), weapon, data.scale) : null;
+                if (holder != null && player != null) holder.AimPoint = () => player.position + Vector3.up * 1.1f;
+
                 var library = db.animationLibrary;
                 if (library != null)
                 {
@@ -88,15 +94,14 @@ namespace Game.Runtime
                     var driver = visual.AddComponent<AnimationDriver>();
                     driver.Bind(animator, library);
                     var enemyAnimator = root.AddComponent<EnemyAnimator>();
-                    enemyAnimator.Init(controller, driver);
+                    enemyAnimator.Init(controller, driver, holder);
                 }
 
                 if (!data.melee)
                 {
-                    // flash de bouche : dans la main si le rig en a une, sinon hauteur poitrine
-                    var hand = PlayerAvatar.FindHandBone(visual.transform);
-                    var flash = hand != null
-                        ? MuzzleFlash.Create(hand, new Vector3(0f, 0.02f, 0.3f), 0.25f)
+                    // flash au bout du canon ; sans arme en main, à hauteur de poitrine
+                    var flash = holder != null
+                        ? MuzzleFlash.Create(holder.Muzzle, Vector3.zero, 0.25f)
                         : MuzzleFlash.Create(root.transform, new Vector3(0f, ReferenceHeight * data.scale * 0.75f, 0.4f), 0.25f);
                     controller.Fired += flash.Flash;
                 }

@@ -262,6 +262,7 @@ namespace Game.Runtime
         {
             root?.Q<VisualElement>("lobby")?.RemoveFromClassList("hidden");
             if (activePanel == "shop") activePanel = null;
+            RenderLobby(); // arme, masque, costume et crédits ont pu changer dans la boutique
         }
 
         /// Re-render idempotent de tout le lobby depuis SaveData/GameDatabase — aucune mutation ici.

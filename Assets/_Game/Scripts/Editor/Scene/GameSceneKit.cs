@@ -1,6 +1,7 @@
 using Game.Data;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Game.Runtime.Editor
 {
@@ -35,6 +36,7 @@ namespace Game.Runtime.Editor
             camGo.transform.SetParent(pivot.transform, false);
             var cam = camGo.AddComponent<Camera>();
             camGo.AddComponent<AudioListener>();
+            cam.GetUniversalAdditionalCameraData().renderPostProcessing = true; // tonemapping : sans lui les sols clairs brûlent
 
             var motor = player.AddComponent<PlayerMotor>();
             var look = player.AddComponent<PlayerLook>();

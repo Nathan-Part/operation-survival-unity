@@ -146,7 +146,7 @@ namespace Game.Runtime.Editor
                 var sheet = new Texture2D(W * 6, H, TextureFormat.RGB24, false);
                 var holder = new GameObject("Avatar");
                 var avatar = holder.AddComponent<PlayerAvatar>();
-                avatar.Init(db.characters[1].ResolveModel(db.placeholders), null, null, w.modelPrefab, w.modelScale, w.modelEuler);
+                avatar.Init(db.characters[1].ResolveModel(db.placeholders), null, null, w.modelPrefab, w);
                 for (int a = 0; a < 4; a++)
                 {
                     var model = holder.transform.GetChild(0).gameObject;

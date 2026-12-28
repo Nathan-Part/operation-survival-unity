@@ -2,6 +2,12 @@
 
 Branche `feat/masque-et-ennemis-3d`, rien n'est poussé. Captures dans `docs/captures-ennemis/`.
 
+## Session de jeu du 28/12 (retours « c'est moche »)
+
+Corrigé : cadrage et lumière de l'accueil, costumes, masques, danses (boutique et partie), boosts, ennemis armés et animés, arme en 1re personne, image d'Utopia, chute à la mort.
+Captures : `session-de-jeu.jpg` et `ennemis-armes.jpg`. Tests : EditMode 394/394, PlayMode 13 réussis, 0 échec.
+Pas vérifié : la fluidité sur téléphone, et au-delà de la vague 1.
+
 ## Ce qui marche
 
 | Quoi | Résultat | Captures |

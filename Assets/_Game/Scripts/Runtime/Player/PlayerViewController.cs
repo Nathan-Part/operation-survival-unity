@@ -33,9 +33,13 @@ namespace Game.Runtime
         float camDist = ThirdPersonCameraModel.CamDist;
         const float DeathPanelDelay = 1.6f; // le web coupe direct au game over ; on laisse l'anim de mort se voir
 
+        float lastShotTime = float.NegativeInfinity;
+        const float ShoulderedSeconds = 1.2f; // l'arme reste épaulée un instant après un tir
+
         void Start()
         {
             if (health != null) health.Died += OnDied;
+            if (weapon != null) weapon.Fired += () => lastShotTime = Time.time;
             ApplyVisibility();
         }
 
@@ -76,6 +80,12 @@ namespace Game.Runtime
                 cam.position = Vector3.Lerp(cam.position, desired, Mathf.Min(1f, Time.deltaTime * ThirdPersonCameraModel.PosLerpRate));
                 cam.position = PullOutOfWalls(lookAt, cam.position);
                 cam.LookAt(lookAt);
+            }
+            var holder = avatar != null ? avatar.Holder : null;
+            if (holder != null)
+            {
+                holder.Aiming = aiming || Time.time - lastShotTime < ShoulderedSeconds;
+                if (holder.AimPoint == null) holder.AimPoint = () => playerCamera.transform.position + playerCamera.transform.forward * 40f;
             }
             ApplyVisibility(); // le scope peut basculer d'une frame à l'autre
         }

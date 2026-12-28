@@ -28,11 +28,14 @@ namespace Game.Runtime.Editor
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var lightGo = new GameObject("Directional Light");
-            var light = lightGo.AddComponent<Light>();
-            light.type = LightType.Directional;
-            light.intensity = 1.1f;
-            lightGo.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
+            // La caméra regarde vers -Z : la lumière principale vient de derrière elle (l'ancienne éclairait le
+            // perso de dos, il était presque noir). Contre-jour froid pour détacher la silhouette du décor.
+            AddLight("Key Light", new Vector3(32f, 208f, 0f), new Color(1f, 0.965f, 0.91f), 1.5f);
+            AddLight("Rim Light", new Vector3(28f, 25f, 0f), new Color(0.72f, 0.78f, 1f), 1.1f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.66f, 0.72f, 0.86f);
+            RenderSettings.ambientEquatorColor = new Color(0.60f, 0.58f, 0.64f);
+            RenderSettings.ambientGroundColor = new Color(0.46f, 0.42f, 0.44f);
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             camGo.AddComponent<Camera>();
@@ -128,6 +131,15 @@ namespace Game.Runtime.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             RegisterHomeAsFirstScene();
             Debug.Log($"HomeSceneBuilder: scene sauvegardee -> {ScenePath}");
+        }
+
+        static void AddLight(string name, Vector3 euler, Color color, float intensity)
+        {
+            var light = new GameObject(name).AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.color = color;
+            light.intensity = intensity;
+            light.transform.rotation = Quaternion.Euler(euler);
         }
 
         static void BuildBackground()

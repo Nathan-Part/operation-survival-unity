@@ -14,6 +14,8 @@ namespace Game.Runtime
         WeaponController weapon;
         GameDatabase db;
 
+        public event System.Action<WeaponData> PickedUp;
+
         public void Init(Transform player, WeaponController weapon, GameDatabase db)
         {
             this.player = player;
@@ -48,6 +50,7 @@ namespace Game.Runtime
 
             weapon.Init(picked); // upgradeLevel 0 : loot run-based, jamais la fiche d'upgrade de la save
             best.MarkLooted();
+            PickedUp?.Invoke(picked);
             CalloutEvents.Raise($"ARME : {picked.displayName}");
         }
     }

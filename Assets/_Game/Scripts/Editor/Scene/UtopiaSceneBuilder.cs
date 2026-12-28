@@ -3,6 +3,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Game.Runtime.Editor
 {
@@ -29,10 +31,11 @@ namespace Game.Runtime.Editor
             var lightGo = new GameObject("Directional Light");
             var light = lightGo.AddComponent<Light>();
             light.type = LightType.Directional;
-            light.intensity = 1.15f;
+            light.intensity = 1.25f;
+            light.color = new Color(1f, 0.95f, 0.86f);
             light.shadows = LightShadows.Soft;
             lightGo.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            RenderSettings.ambientLight = new Color(0.45f, 0.47f, 0.55f);
+            BuildAtmosphere(light);
 
             var map = (GameObject)PrefabUtility.InstantiatePrefab(mapPrefab);
             map.name = "Map_Utopia";
@@ -132,6 +135,47 @@ namespace Game.Runtime.Editor
             EditorSceneManager.SaveScene(scene, ScenePath);
             GameSceneKit.RegisterInBuildSettings(ScenePath);
             Debug.Log($"UtopiaSceneBuilder: scene sauvegardee -> {ScenePath} ({colliders} colliders, {spawns.Count} spawns, joueur a {playerPos}, NavMesh bakee)");
+        }
+
+        const string SkyPath = "Assets/_Game/Art/Maps/utopia-sky.mat";
+        const string LookPath = "Assets/_Game/Art/Maps/utopia-look.asset";
+
+        /// Ciel, lumière ambiante, brume et étalonnage de la map.
+        static void BuildAtmosphere(Light sun)
+        {
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(SkyPath);
+            if (sky == null) AssetDatabase.CreateAsset(sky = new Material(Shader.Find("Skybox/Procedural")), SkyPath);
+            sky.SetFloat("_SunSize", 0.035f);
+            sky.SetFloat("_AtmosphereThickness", 0.95f);
+            sky.SetColor("_SkyTint", new Color(0.36f, 0.42f, 0.5f));
+            sky.SetColor("_GroundColor", new Color(0.72f, 0.74f, 0.82f));
+            sky.SetFloat("_Exposure", 1.9f);
+            RenderSettings.skybox = sky;
+            RenderSettings.sun = sun;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.56f, 0.64f, 0.8f);
+            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.5f, 0.6f);
+            RenderSettings.ambientGroundColor = new Color(0.4f, 0.36f, 0.4f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.006f;
+            RenderSettings.fogColor = new Color(0.72f, 0.8f, 0.92f);
+
+            var look = AssetDatabase.LoadAssetAtPath<VolumeProfile>(LookPath);
+            if (look == null) AssetDatabase.CreateAsset(look = ScriptableObject.CreateInstance<VolumeProfile>(), LookPath);
+            if (!look.TryGet(out ColorAdjustments color))
+            {
+                color = look.Add<ColorAdjustments>();
+                AssetDatabase.AddObjectToAsset(color, look);
+            }
+            color.postExposure.Override(-0.1f);
+            color.contrast.Override(14f);
+            color.saturation.Override(16f);
+            EditorUtility.SetDirty(look);
+            AssetDatabase.SaveAssets();
+            var volume = new GameObject("Look").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = look;
         }
 
         /// Part du sol joignable à pied depuis le départ (grille de 4 m autour de la ville).

@@ -17,6 +17,7 @@ namespace Game.Runtime
         public WeaponPickup pickup;
         public HudPauseMenu pauseMenu;
         public AudioKit audioKit;
+        public PlayerDance dance;
 
         InputActionMap map;
         InputAction move, lookAction, jump, dash, reload, sprint, aim, fire, toggleView, fragKey, stickyKey;
@@ -24,6 +25,7 @@ namespace Game.Runtime
         InputAction mineKey, turretKey, airstrikeKey, carePackageKey, dogKey;
         InputAction burstModeKey, semiModeKey, meleeKey, pickupKey;
         InputAction pauseKey, muteKey;
+        readonly InputAction[] danceKeys = new InputAction[3];
 
         void Awake()
         {
@@ -88,7 +90,15 @@ namespace Game.Runtime
             turretKey = map.AddAction("Turret", binding: "<Keyboard>/l");
             airstrikeKey = map.AddAction("Airstrike", binding: "<Keyboard>/u");
             carePackageKey = map.AddAction("CarePackage", binding: "<Keyboard>/i");
-            dogKey = map.AddAction("Dog", binding: "<Keyboard>/digit4");
+            dogKey = map.AddAction("Dog", binding: "<Keyboard>/4");
+
+            // Danses choisies en boutique (web: 1/2/3) ; croix directionnelle pour les boutons tactiles.
+            string[] pad = { "up", "left", "right" };
+            for (int i = 0; i < danceKeys.Length; i++)
+            {
+                danceKeys[i] = map.AddAction($"Dance{i + 1}", binding: $"<Keyboard>/{i + 1}");
+                danceKeys[i].AddBinding($"<Gamepad>/dpad/{pad[i]}");
+            }
 
             // Menu pause (web: Échap) + mute global (web: M) — doivent marcher même à Time.timeScale=0
             // (l'Input System interroge les devices en temps réel, indépendamment du timeScale).
@@ -145,6 +155,9 @@ namespace Game.Runtime
                 viewController.AimHeld = aim.IsPressed();
                 if (toggleView.WasPressedThisFrame()) viewController.ToggleView();
             }
+            if (dance != null)
+                for (int i = 0; i < danceKeys.Length; i++)
+                    if (danceKeys[i].WasPressedThisFrame()) dance.Play(i);
             if (thrower != null)
             {
                 if (fragKey.WasPressedThisFrame()) thrower.Throw("frag");

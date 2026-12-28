@@ -48,14 +48,13 @@ namespace Game.Runtime
         public void CharacterPrev() => characterTab?.Prev();
         public void CharacterNext() => characterTab?.Next();
 
-        Transform weaponPivot;
+        ShopShowcase showcase;
         ShopWeaponsTab weaponsTab;
         ShopCharacterTab characterTab;
         ShopAccessoriesTab accessoriesTab;
         ShopBoostTab boostTab;
         ShopConsumablesTab consumablesTab;
 
-        const float HeroRotationRadPerSec = 0.8f; // web: main.js:5450 (shopWeaponObj.rotation.y += dt*0.8)
 
         /// N'assigne QUE les références (pas de câblage ici) — même raison que sur les autres
         /// contrôleurs de panneau (HomeController.Init, MapPanelController.Init...) : appelée par
@@ -90,6 +89,7 @@ namespace Game.Runtime
 
             creditsLabel = shopPanel.Q<Label>("shop-credits");
             navRow = shopPanel.Q<VisualElement>("shop-nav");
+            navRow?.BringToFront(); // sinon le contenu des onglets recouvre les flèches et avale leurs clics
 
             // Icônes vectorielles (parité shop-guns.png — les emojis ne se rendent pas avec Barlow).
             var statsPurple = new Color(0.486f, 0.302f, 1f);
@@ -123,36 +123,25 @@ namespace Game.Runtime
                 else if (activeTab == "player") characterTab.Next();
             };
 
-            // Pivot du modèle 3D héros de l'onglet Armes : GameObject dédié (pas un enfant de
-            // LobbyCharacterStage — on ne touche jamais son visuel perso), positionné à côté du
-            // perso dans le champ de la caméra lobby fixe (main.js:39-40 : cam à (0,1.95,6.8) qui
-            // regarde (0,1.46,0)). Coordonnées approximatives (pas de caméra boutique dédiée comme
-            // le web SHOP_CENTER_POS) : simplification assumée, documentée dans le rapport de tâche.
-            var pivotGo = new GameObject("ShopWeaponPivot");
-            // Phase 5 bis (point 8) : l'arme est CENTRÉE dans la vitrine (parité shop-guns.png) —
-            // le perso du lobby est masqué pendant l'onglet Armes (voir UpdateHeroVisualVisibility).
-            // z=4.5 : rapprochée de la caméra lobby (0,1.95,6.8) pour occuper l'écran comme le web.
-            pivotGo.transform.position = new Vector3(0f, 1.7f, 4.5f);
-            // Finding 1 (revue Task 11) : caché par défaut à la création — sinon le modèle héros (ou
-            // la capsule de secours) reste visible dans le lobby avant même la première ouverture de
-            // la boutique. Parité web : main.js:1365,1406 (shopWeaponObj.visible toggle sur
-            // entrée/sortie de l'onglet Armes).
-            pivotGo.SetActive(false);
-            weaponPivot = pivotGo.transform;
+            // Vitrine 3D commune aux armes, boosts et consommables ; cachée tant que la boutique est fermée.
+            showcase = new ShopShowcase();
 
-            weaponsTab = new ShopWeaponsTab(db, meta, weaponPivot);
+            weaponsTab = new ShopWeaponsTab(db, meta, showcase);
             if (tabContents.TryGetValue("weapons", out var weaponsPane)) weaponsTab.Wire(weaponsPane);
 
             characterTab = new ShopCharacterTab(db, meta, stage);
             if (tabContents.TryGetValue("player", out var playerPane)) characterTab.Wire(playerPane);
 
             accessoriesTab = new ShopAccessoriesTab(db, meta, stage);
+            accessoriesTab.Changed += Render;
             if (tabContents.TryGetValue("accessories", out var accessoriesPane)) accessoriesTab.Wire(accessoriesPane);
 
-            boostTab = new ShopBoostTab(db, meta);
+            boostTab = new ShopBoostTab(db, meta, showcase);
+            boostTab.Changed += Render;
             if (tabContents.TryGetValue("boost", out var boostPane)) boostTab.Wire(boostPane);
 
-            consumablesTab = new ShopConsumablesTab(db, meta);
+            consumablesTab = new ShopConsumablesTab(db, meta, showcase);
+            consumablesTab.Changed += Render;
             if (tabContents.TryGetValue("consumables", out var consumablesPane)) consumablesTab.Wire(consumablesPane);
 
             SwitchTab("weapons");
@@ -190,9 +179,12 @@ namespace Game.Runtime
             // précédente de cet onglet).
             if (tab == "player") characterTab?.SelectByEquipped();
             // Trio 3D du seul onglet Personnages (point 9) : nettoyé dès qu'on le quitte.
-            else stage?.ClearNeighbors();
-            // Zoom vitrine : persos rapprochés de la caméra sur l'onglet Personnages uniquement.
-            stage?.SetShowcaseZoom(tab == "player");
+            else
+            {
+                stage?.ClearNeighbors();
+                if (tab == "accessories") RevertStageToEquippedCharacter(); // on essaie sur SON perso, pas sur le dernier regardé
+            }
+            UpdateFraming();
             // web: setShopTab (main.js:1421-1423) — clearAccessoryPreview() à CHAQUE changement
             // d'onglet, quel que soit l'onglet de départ/d'arrivée (pas seulement en quittant
             // Accessoires) : un essai masque/costume ne doit jamais persister visuellement une fois
@@ -206,6 +198,8 @@ namespace Game.Runtime
         {
             if (!wired || shopPanel == null) return;
             shopPanel.RemoveFromClassList("hidden");
+            UpdateFraming(); // la boutique rouvre sur le dernier onglet utilisé
+            if (activeTab == "player") characterTab?.SelectByEquipped();
             UpdateHeroVisualVisibility();
             Render();
         }
@@ -224,7 +218,7 @@ namespace Game.Runtime
             stage?.ClearAccessoryPreview();
             stage?.StopDance();
             stage?.ClearNeighbors(); // le trio de l'onglet Personnages ne survit jamais à la fermeture
-            stage?.SetShowcaseZoom(false);
+            stage?.SetFraming(LobbyCharacterStage.Framing.Lobby);
             // Phase 5 bis (point 5) : le bouton "Fermer" appelle Close() en direct, sans passer
             // par HomeController — l'event permet à ce dernier de ré-afficher le lobby.
             Closed?.Invoke();
@@ -252,14 +246,17 @@ namespace Game.Runtime
         // rotation dans Update() ci-dessous, et parité du toggle shopWeaponObj.visible du web.
         void UpdateHeroVisualVisibility()
         {
-            if (weaponPivot == null) return;
             bool shopOpen = shopPanel != null && !shopPanel.ClassListContains("hidden");
-            bool weaponsShowcase = shopOpen && activeTab == "weapons";
-            weaponPivot.gameObject.SetActive(weaponsShowcase);
-            // Phase 5 bis (point 8) : sur l'onglet Armes on retire le perso de la vitrine —
-            // l'arme seule au centre (shop-guns.png). Il revient sur les autres onglets/fermeture.
-            stage?.SetVisible(!weaponsShowcase);
+            // Armes, boosts et consommables : l'article seul en vitrine. Le perso revient sur les autres onglets.
+            bool showItem = shopOpen && activeTab != "player" && activeTab != "accessories";
+            if (showcase != null) showcase.Visible = showItem;
+            stage?.SetVisible(!showItem);
         }
+
+        void UpdateFraming() => stage?.SetFraming(
+            activeTab == "player" ? LobbyCharacterStage.Framing.Characters
+            : activeTab == "accessories" ? LobbyCharacterStage.Framing.Fitting
+            : LobbyCharacterStage.Framing.Lobby);
 
         /// Rendu idempotent (peut être rejoué à volonté) : topbar crédits + contenu de l'onglet actif.
         public void Render()
@@ -277,9 +274,7 @@ namespace Game.Runtime
         // ouverte ET que l'onglet Armes est actif (shopOpen && shopTab==='weapons').
         void Update()
         {
-            if (weaponPivot == null || shopPanel == null) return;
-            if (shopPanel.ClassListContains("hidden") || activeTab != "weapons") return;
-            weaponPivot.Rotate(Vector3.up, HeroRotationRadPerSec * Mathf.Rad2Deg * Time.deltaTime, Space.Self);
+            showcase?.Tick(Time.deltaTime);
         }
     }
 }
