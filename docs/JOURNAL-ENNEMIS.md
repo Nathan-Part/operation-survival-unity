@@ -32,3 +32,14 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Gadgets (energy-cell, repair-drone, scanner, teleport-beacon) : images arrivées à 02:11, vues seulement au contrôle final. Trophées à cristal, aucune fiche dans le jeu, volume mauvais de trois-quarts -> 1 essai, non livrés (`echec-gadgets.jpg`).
 - Correction : `chien-rigged.glb` (bête violette) ne correspond pas à l'image `chien2.png` (chien robot), contrairement à ce que j'avais noté. Le modèle du jeu web est importé avec ses textures réduites (8,8 -> 1,1 Mo) ; le chien robot n'est pas modélisé.
 - Tourelle, mine et colis : ils existent dans le jeu comme bonus de loadout, sans fiche. Modèles reliés via `PlaceholderLibrary`, primitive de secours conservée. Règles de jeu inchangées.
+
+## Suite du 2026-12-28 : « fais toutes les tâches »
+
+- Deuxième lot d'images : ghost, tank (épaulières compactes), casque insecte et 2 costumes en 3 vues, 9 power-ups, medkit -> tous livrés et reliés, réglages du squelette automatiques, une seule passe (le medkit, blanc sur gris clair, a demandé le détourage BiRefNet).
+- Costumes : ils couvrent tout le corps, donc ils remplacent le modèle du héros ; sa tête, découpée dans son GLB (`tools/hero_head.py`), est accrochée au squelette du costume (`SuitedModel`). Même code en partie et dans l'accueil.
+- Mes tests PlayMode écrivaient dans la vraie sauvegarde de Nathan. Corrigé : sauvegarde jetable (`IsolatedSave`). Constaté dans le fichier : contrats du jour datés du 28/12 avec 1 headshot, temps de jeu en plus. Le reste (argent, XP) n'a pas pu être comparé à une copie d'avant. Rien n'a été modifié à la main.
+- Barils explosifs : 2 par emplacement au lieu d'1 sur le web, sinon le succès « Ingénieur » (réaction en chaîne) est impossible.
+- Caméra 3e personne rapprochée quand un mur la sépare du joueur (le web ne le fait pas) : sur Utopia, on voyait l'intérieur des murs.
+- Arme en 1re personne : plan proche de la caméra ramené de 0,3 à 0,05 m (il coupait l'arme) et armes longues avancées.
+- Urban : aucun `.blend` trouvé sur le PC -> pas faite.
+- Android : le module n'est pas installé et demande d'accepter les licences Google -> laissé à Nathan. Script de build prêt (`TestBuild`).
