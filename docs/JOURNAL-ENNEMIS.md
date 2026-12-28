@@ -13,3 +13,7 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Tests PlayMode bloqués en mode batch : `PlayFromHome.cs` forçait la scène Home à la place de celle du lanceur de tests. Corrigé pour le mode batch seulement (éditeur ouvert inchangé).
 - Référence des tests avant travaux : EditMode 339/339 ; PlayMode 9 dont 7 réussis, 0 échec, 2 ignorés (Utopia NavMesh, déjà connus).
 - À supprimer par Nathan : `C:\tools\` (8 petits PNG de contrôle écrits là par erreur par un chemin relatif de Blender ; suppression refusée par la sécurité de Claude Code).
+- Masque Crâne Bélier : le GLB de Nathan était dans `Assets/_Game/Art/mask/` (laissé en place, non versionné). Version livrée dans `Art/Accessories/` : 58 000 -> 15 000 triangles, 22 -> 3 matériaux, taille réduite de 12 % (trop gros sur les héros). Aucune perte visible.
+- Accroche du masque : calculée depuis les os Head / head_end / headfront en pose de repos ; pas de valeur par héros. Deux champs de réglage facultatifs ajoutés à `AccessoryData` (`fitScale`, `fitOffset`).
+- Boutique : un masque sans modèle 3D ne montre rien sur le perso (décision du playtest du 10/07 conservée) ; seul un masque avec modèle s'essaie en direct.
+- Grenadier : réussi dès la première passe, branché.

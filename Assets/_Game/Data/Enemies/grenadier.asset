@@ -29,4 +29,4 @@ MonoBehaviour:
   shootCdOverride: 0
   shootRangeOverride: 0
   behavior: "Lance des grenades en cloche (anti-spam \xE0 courte port\xE9e)."
-  modelPrefab: {fileID: 0}
+  modelPrefab: {fileID: 8771091787928289351, guid: c6dbaddd0d57d434a9c6cbc7d1d19632, type: 3}
