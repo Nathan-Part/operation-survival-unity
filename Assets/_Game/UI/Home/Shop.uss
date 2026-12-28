@@ -485,7 +485,7 @@
 .subtab.on:focus { background-color: var(--color-purple); border-color: var(--color-purple); color: white; }
 
 .shop-carousel {
-    height: 170px;
+    height: 214px;
 }
 
 /* Etat "non possede" porte par la classe de base (opacity 0.6), .owned remonte a 1 — le selecteur
@@ -494,8 +494,8 @@
    aucun style boutique applique depuis la Phase 5 — c'etait la vraie cause racine du
    "boutons partout" du playtest de Nathan). Diagnostic 2026-07-10. */
 .wcard {
-    width: 148px;
-    height: 158px;
+    width: 230px;
+    height: 200px;
     background-color: rgba(13, 14, 24, 0.92);
     border-width: 1px;
     border-color: rgba(255, 255, 255, 0.06);
@@ -504,7 +504,7 @@
     margin-right: 10px;
     align-items: flex-start;
     justify-content: space-between;
-    opacity: 0.7;
+    opacity: 0.88;
 }
 
 .wcard.active {
@@ -542,6 +542,11 @@
     align-items: center;
     justify-content: center;
     align-self: stretch;
+}
+
+.wcard-icon {
+    width: 200px;
+    height: 100px;
 }
 
 .wcard-glyph {

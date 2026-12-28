@@ -26,6 +26,9 @@ Défaut visible : la jupe du boss et le manteau du commander s'étirent un peu q
 ## Armes modélisées sans image
 
 - **7 armes modélisées directement dans Blender** (ChatGPT a refusé de les dessiner) : Raptor X5, Hornet PDW, Storm-9, Phantom L115, Specter-P, Thunderer LMG, Lame franche. 1 100 à 4 500 triangles, moins de 0,5 Mo, branchées et contrôlées en main (`armes-blender.jpg`, `arme-<id>.jpg`). Toutes les armes du jeu ont maintenant un modèle. Refaire ou modifier : `tools/blender_weapon.py`, puis `bash tools/model_weapons.sh <nom>`.
+- **5 armes refaites dans Blender** (celles tirées des images ressemblaient à des blocs) : Cyclone MK3, Breacher MK2, Jackal-45, Devastator 870, Eclipse SR. 1 900 à 6 300 triangles, environ 0,6 Mo au plus, couleurs des images gardées.
+- **15 icônes d'armes** pour la boutique, rendues depuis les modèles (`tools/weapon_icons.py`) : `docs/captures-ennemis/armes-icones.jpg`.
+- **Accueil** : fond toujours plein écran et sans déformation, titre centré, cartes d'armes agrandies (`accueil.jpg`, `boutique.jpg`).
 
 ## Modèles créés mais pas utilisés dans le jeu
 

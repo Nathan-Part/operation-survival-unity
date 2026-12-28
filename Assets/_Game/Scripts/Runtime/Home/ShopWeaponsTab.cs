@@ -302,7 +302,7 @@ namespace Game.Runtime
                 if (sprite != null)
                 {
                     var img = new Image { sprite = sprite };
-                    img.AddToClassList("thumb-img");
+                    img.AddToClassList("wcard-icon");
                     thumb.Add(img);
                 }
                 else

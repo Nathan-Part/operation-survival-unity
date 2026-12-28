@@ -28,6 +28,6 @@ MonoBehaviour:
   range: 200
   pellets: 0
   modelPrefab: {fileID: 2864882486863062346, guid: d5f129b8774a77d49b06bfbeb1bfcd5d, type: 3}
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 8d8e4b6136fd04042a67ef55f8124df3, type: 3}
   modelScale: 1
   modelEuler: {x: 0, y: 0, z: 0}

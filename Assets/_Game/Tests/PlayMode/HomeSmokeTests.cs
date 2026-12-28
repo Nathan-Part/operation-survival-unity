@@ -52,6 +52,23 @@ namespace Game.Runtime.PlayTests
             Assert.IsTrue(shopPanel.ClassListContains("hidden"), "#shop-panel devrait être caché au chargement");
         }
 
+        [UnityTest, Timeout(120000)]
+        public IEnumerator DeployButton_StartsAGameWithAPlayer()
+        {
+            LoadHome();
+            yield return null;
+            yield return null;
+
+            var deploy = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Button>("deploy-button");
+            Assert.IsNotNull(deploy, "#deploy-button absent");
+            using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = deploy; deploy.SendEvent(submit); }
+
+            float limit = Time.realtimeSinceStartup + 60f;
+            while (Object.FindAnyObjectByType<PlayerMotor>() == null && Time.realtimeSinceStartup < limit) yield return null;
+            Assert.IsNotNull(Object.FindAnyObjectByType<PlayerMotor>(), "Déployer ne lance pas de partie");
+            Assert.AreNotEqual("Home", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        }
+
         [UnityTest]
         public IEnumerator OpenPanel_Shop_ShowsAndCloseHidesIt()
         {

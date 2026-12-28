@@ -44,3 +44,5 @@ Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
 - Urban : aucun `.blend` trouvé sur le PC -> pas faite.
 - Android : le module n'est pas installé et demande d'accepter les licences Google -> laissé à Nathan. Script de build prêt (`TestBuild`).
 - 7 armes : ChatGPT refuse de dessiner des armes -> modélisées en Python dans Blender (`tools/blender_weapon.py`), texture cuite 1024 (ombrage, usure) et lueur 512. Remplacent les modèles tirés des images de trophées, qui n'étaient pas branchés.
+- Accueil : le fond était calculé une seule fois au démarrage et pas aligné sur la caméra inclinée (trapèze, bandes grises quand la fenêtre change). Recalculé en continu, façon « cover » ; test `LobbyBackgroundFitterTests`.
+- 5 armes tirées des images (Cyclone, Breacher, Jackal, Devastator, Eclipse) refaites dans Blender, et 15 icônes de boutique rendues depuis les modèles.

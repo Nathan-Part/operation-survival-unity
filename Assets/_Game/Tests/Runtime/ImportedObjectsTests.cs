@@ -54,6 +54,18 @@ namespace Game.Runtime.Tests
         }
 
         [Test]
+        public void EveryWeapon_HasItsOwnModelAndIcon()
+        {
+            var weapons = Db.weapons.Where(w => w != null).ToList();
+            foreach (var w in weapons)
+            {
+                Assert.IsNotNull(w.modelPrefab, $"{w.id}: modèle");
+                Assert.IsNotNull(w.icon, $"{w.id}: icône");
+            }
+            Assert.AreEqual(weapons.Count, weapons.Select(w => w.icon).Distinct().Count(), "une icône par arme");
+        }
+
+        [Test]
         public void ObjectModels_RespectMobileBudget()
         {
             var paths = Directory.GetFiles("Assets/_Game/Art/Accessories", "*.glb")

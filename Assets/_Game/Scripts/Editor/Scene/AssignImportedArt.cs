@@ -228,6 +228,9 @@ namespace Game.Runtime.Editor
             foreach (var (id, file) in WeaponModels)
                 foreach (var w in db.weapons)
                     if (w != null && w.id == id) Fill(w, ref w.modelPrefab, $"Assets/_Game/Art/Weapons/{file}.glb", ref count);
+            // Icônes de profil rendues depuis les modèles (tools/weapon_icons.py).
+            foreach (var w in db.weapons)
+                if (w != null && w.modelPrefab != null) Fill(w, ref w.icon, $"Assets/_Game/Art/UI/Weapons/{w.modelPrefab.name}.png", ref count);
             foreach (var (id, file) in BoostModels)
                 foreach (var b in db.boosts)
                     if (b != null && b.id == id)

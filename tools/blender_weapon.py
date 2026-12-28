@@ -64,7 +64,7 @@ def scope(x0, x1, z, r, bell, zr):
     prism('steel', [(m-1, z), (m+1, z), (m+1, z+r+1.6), (m-1, z+r+1.6)], 2., .3); box('steel', m-1, m+1, z-1, z+1, 2*r+3., .3)
     for c in (x0+L*.27, x0+L*.6): prism('steel', [(c-1.2, zr), (c+1.2, zr), (c+1., z+.6), (c-1., z+.6)], 2.4, .2); cyl('steel', c-.9, c+.9, z, r+.4, bevel=.1)
 
-# ---------- Les 7 armes ----------
+# ---------- Les armes ----------
 def raptor():
     prism('poly', [(-6, 3.6), (14, 3.6), (14.6, 7.2), (-8, 7.2)], 4., .3); prism('shell', [(-9, 7), (21, 7), (22, 11), (19, 12.6), (-7, 12.6), (-9.5, 10.6)], 4.6, .45, seg=2)
     prism('accent', [(21, 6.2), (26, 5.6), (39, 7), (42.5, 9.2), (42.5, 11.2), (40, 12.6), (21, 12.6)], 5., .6, seg=2)
@@ -160,21 +160,102 @@ def lame():
     for i in range(7): x = -4.6+i*1.4; sideprism('dark', [(x, -1.), (x+.55, -1.), (x+.95, 1.1), (x+.4, 1.1)], 2.2, .06)
     prism('steel', [(-5.9, 1.7), (-7.6, 1.2), (-8, 0), (-7.6, -1.4), (-5.9, -1.7)], 2., .35, seg=2); pin('dark', -6.9, 0, .5, 2.1); sides('accent', 4.5, 5.2, -1.4, 1.4, 2.2, .1); pin('steel', 3.4, 0, .4, 2.35); pin('steel', -5.2, 0, .3, 2.35)
 
-W = {  # nom: (fonction, poly, steel, accent, shell, glow) en couleurs linéaires
+def ring(mat, x, z, r0, r1, w, n=28, bevel=.12, y=0.):
+    """Anneau percé (axe = épaisseur de l'arme)."""
+    bm = bmesh.new(); V = [[[bm.verts.new((x+r*math.cos(2*math.pi*i/n), y+s*w/2, z+r*math.sin(2*math.pi*i/n))) for i in range(n)] for r in (r0, r1)] for s in (-1, 1)]
+    for i in range(n):
+        j = (i+1) % n
+        for a, b in ((V[0][0], V[0][1]), (V[0][1], V[1][1]), (V[1][1], V[1][0]), (V[1][0], V[0][0])): bm.faces.new((a[i], a[j], b[j], b[i]))
+    return add(bm, mat, bevel)
+def cyclone():
+    prism('poly', [(-8, 3.6), (16, 3.6), (17, 7), (-10, 7)], 4.2, .3); prism('shell', [(-12, 6.6), (18, 6.6), (24, 8), (24, 12), (20, 13.2), (-8, 13.2), (-12.6, 11)], 5., .6, seg=2)
+    prism('accent', [(22, 6.4), (40, 7.4), (45, 9.6), (43, 13), (24, 13.4)], 5.2, .7, seg=2); prism('dark', [(26, 8), (40, 8.8), (41.6, 10), (40, 11.6), (26, 11.8)], 5.35, .1)
+    for i in range(4): pin('glow', 28.6+i*3.4, 10, 1.1, 5.6, 14)
+    cyl('steel', 43, 58, 10.4, 1.15); cyl('steel', 44, 47, 10.4, 1.9, 1.4); cyl('poly', 53, 62, 10.4, 1.9, bevel=.2, hole=.95); cyl('glow', 56, 56.5, 10.4, 1.96, hole=.95); cyl('glow', 58.6, 59.1, 10.4, 1.96, hole=.95)
+    # chargeur rotatif à bobines : rappel de la roue de l'image
+    x, z, w = 12.4, -2.2, 4.6; pin('dark', x, z, 5.4, w-.5, 30); ring('shell', x, z, 5.2, 6.9, w, 32, .3); pin('steel', x, z, 1.9, w+.5, 18); pin('glow', x, z, 1.25, w+.8, 16)
+    for i in range(6):
+        a = i*math.pi/3+math.pi/6; u = (math.cos(a), math.sin(a)); q = lambda p, r: (x+u[0]*p-u[1]*r, z+u[1]*p+u[0]*r); sideprism('steel', [q(2.1, -.75), q(5, -.75), q(5, .75), q(2.1, .75)], w-.5, .18); sideprism('glow', [q(2.6, -.42), q(4.6, -.42), q(4.6, .42), q(2.6, .42)], w-.5, .26)
+    prism('poly', [(7.6, 2.4), (17, 2.4), (17, 5), (7.6, 5)], 4.4, .3); grip('poly', 'dark', 3.2); guard('steel', 6.4)
+    cyl('steel', -20, -11, 10.2, 1.4); prism('shell', [(-15, 12.6), (-27, 13), (-29.6, 11.6), (-29.6, 1), (-27, .2), (-24, 5.8), (-15, 7.6)], 3.8, .6, seg=2); box('dark', -30.6, -29.4, .8, 12, 3.6, .3); sideprism('glow', [(-17, 9.6), (-27, 9.9), (-27, 10.35), (-17, 10.05)], 3.8, .12)
+    rail('steel', -8, 22, 13.1); reddot(2, 14); sides('dark', 5, 13, 9.4, 11.6, 5., .1); sides('steel', 6, 12.4, 9.9, 11.1, 5., .22); sideprism('glow', [(-9.6, 8), (3, 8), (3.6, 8.5), (-9.6, 8.5)], 5., .12); sideprism('steel', [(-9, 9.6), (0, 9.6), (1.6, 11.8), (-8, 11.8)], 5., .14, .08)
+    for a, b in ((-6, 5.4), (4, 5.2), (19, 8.4)): pin('steel', a, b, .5, 5.2)
+def breacher():
+    prism('shell', [(-9, 3.8), (16, 3.8), (18, 6), (18, 12.4), (-6, 12.4), (-10.6, 9.6)], 5., .6, seg=2); prism('accent', [(-7.6, 8.8), (12, 8.8), (14, 10.4), (14, 12.9), (-5, 12.9), (-8.6, 10.8)], 5.4, .4, seg=2)
+    cyl('steel', 17, 50, 10.8, 1.75, n=20); cyl('poly', 45, 53, 10.8, 2.5, bevel=.25, hole=1.45); cyl('steel', 17, 46, 6.6, 1.5, n=18); cyl('poly', 44, 47.4, 6.6, 1.8, bevel=.2)
+    for i in range(3): cyl('glow', 47+i*1.9, 47.6+i*1.9, 10.8, 2.56, hole=1.45)
+    prism('accent', [(23, 4), (37, 4), (39, 5.6), (39, 8.2), (36, 9.2), (24, 9.2), (22, 8)], 5., .7, seg=2)
+    for i in range(6): sides('dark', 24.4+i*2.1, 25.4+i*2.1, 4.2, 8.6, 5., .12)
+    prism('steel', [(45, 8), (47, 8), (47, 9.6), (45, 9.6)], 1.6, .1)
+    for i in range(5): x = 18.6+i*5; sides('dark', x, x+3, 12.1, 12.8, 1., .3); box('steel', x-.5, x+4, 12.3, 13.1, 1.7, .15)
+    grip('poly', 'dark', 3.4); guard('steel', 8.6)
+    prism('shell', [(-8, 10.6), (-20, 11.4), (-22, 10.4), (-22, .4), (-19.6, -.4), (-16.4, 4.6), (-8, 6)], 4., .7, seg=2); box('dark', -23.4, -21.9, .4, 10.4, 3.9, .4); sideprism('accent', [(-11, 8), (-19.6, 8.4), (-20, 9.8), (-11, 9.2)], 4., .15, .08)
+    prism('dark', [(-4, 5), (12.6, 5), (13.6, 6.4), (12.6, 7.9), (-4, 7.9), (-5, 6.4)], 5.15, .1)
+    for i in range(4): cyl('glow', -3+i*4, -.2+i*4, 6.5, 1., y=2.1, n=10); cyl('glow', -3+i*4, -.2+i*4, 6.5, 1., y=-2.1, n=10); sides('steel', -.2+i*4, .8+i*4, 5.2, 7.7, 5.15, .5)
+    sides('steel', 2.6, 9.4, 9.6, 11.8, 5.4, .15, .06); rail('steel', -5, 14, 12.8, step=1.6); prism('steel', [(48.6, 13), (50.6, 13), (50, 15), (49.2, 15)], .8, .1); prism('steel', [(-3.6, 13.6), (-1.6, 13.6), (-2, 15.2), (-3.2, 15.2)], 2.2, .1)
+    for a, b in ((-7, 6), (15.6, 5.4)): pin('steel', a, b, .55, 5.3)
+def jackal():
+    prism('shell', [(-6, 4.2), (-7, 6.6), (-5.6, 9), (17, 9), (19.4, 8), (19.4, 4.6)], 3.6, .5, seg=2); prism('poly', [(-6.4, 4.4), (17.6, 4.4), (17.6, 2.4), (9, 2.2), (7.4, 1.4), (-4, 1.4), (-7, 3.2)], 3.3, .35, seg=2)
+    prism('accent', [(-6.2, 6.8), (-5.3, 9.2), (17.2, 9.2), (18.6, 8.5), (18, 7.9), (2, 7.6), (0, 6.8)], 3.9, .2); prism('accent', [(8, 2), (17.8, 2.2), (20.4, 3.4), (20.4, 4.6), (9.4, 4.4)], 3.5, .3)
+    cyl('steel', 19, 24, 6.8, 1.35, hole=.8); prism('steel', [(19, 4.4), (25, 5), (25.6, 6.6), (25, 8.4), (19, 9)], 1.2, .2, y=1.7); prism('steel', [(19, 4.4), (25, 5), (25.6, 6.6), (25, 8.4), (19, 9)], 1.2, .2, y=-1.7); cyl('glow', 19.6, 23.2, 6.8, 1.42, .95, n=6)
+    prism('poly', [(2.8, 2.6), (-3.8, 2.6), (-4.2, .4), (-7, -9), (-6.4, -9.8), (-.4, -10.2), (.2, -9), (1.8, -1.6)], 3.5, .6, seg=2); prism('accent', [(.2, -9.8), (-6.8, -9.4), (-7.4, -10.6), (.4, -11.2)], 3.4, .3)
+    for i in range(6): k = -.8-i*1.3; c = -1.6+k*.29; sides('dark', c-1.8, c+1.6, k-.3, k+.3, 3.5, .1)
+    guard('accent', 8.8, 2.4, -1.4)
+    for i in range(6): sideprism('dark', [(-5+i*.95, 5), (-4.5+i*.95, 5), (-4.1+i*.95, 6.6), (-4.6+i*.95, 6.6)], 3.6, .1)
+    sides('dark', 8.6, 16.8, 5.2, 7, 3.6, .1); 
+    for i in range(4): sideprism('glow', [(9.2+i*1.9, 5.5), (10.2+i*1.9, 5.5), (10.9+i*1.9, 6.7), (9.9+i*1.9, 6.7)], 3.6, .16)
+    sides('steel', 2, 7.4, 5.2, 6.8, 3.6, .12); prism('steel', [(-5, 9), (-2.6, 9), (-3, 10.4), (-5, 10.4)], 2.4, .12); prism('steel', [(15.4, 9), (17.4, 9), (16.8, 10.3), (16, 10.3)], .8, .08); box('glow', 15.4, 15.75, 9.5, 10, .4, 0)
+    for s in (-1, 1): box('glow', -5.12, -4.9, 9.5, 10, .35, 0, s*.8)
+    prism('steel', [(-6.2, 6.6), (-7.8, 8.4), (-7, 8.9), (-5.6, 7.8)], 1.1, .12); sideprism('glow', [(10, 3), (18.4, 3.1), (18.4, 3.45), (10, 3.35)], 3.5, .12); pin('steel', 6, 3.4, .5, 3.6); pin('steel', -3, 3, .4, 3.6)
+def devastator():
+    prism('shell', [(-12, 4), (18, 4), (22, 6), (22, 13.4), (-8, 13.4), (-13, 10)], 6.4, .8, seg=2); prism('accent', [(-9, 9.6), (15, 9.6), (18, 11.6), (17, 14), (-7, 14), (-10.4, 11.4)], 6.9, .5, seg=2)
+    for s in (-1, 1): cyl('steel', 21, 56, 11, 1.8, y=s*1.95, n=18); cyl('poly', 50, 58, 11, 2.2, y=s*1.95, n=18, bevel=.2, hole=1.4); cyl('glow2', 53.4, 54, 11, 2.27, y=s*1.95, n=18, hole=1.4)
+    for x in (27, 38, 48): box('steel', x, x+1.8, 8.8, 13.3, 8.2, .4)
+    cyl('steel', 21, 48, 6.2, 1.7); cyl('poly', 46.4, 50, 6.2, 2., bevel=.2); prism('shell', [(27, 3.2), (43, 3.2), (45.4, 5), (45.4, 7.6), (42, 8.6), (28, 8.6), (26, 7)], 6., .8, seg=2)
+    for i in range(5): sideprism('dark', [(28.6+i*2.9, 4), (30+i*2.9, 4), (31+i*2.9, 7.8), (29.6+i*2.9, 7.8)], 6., .12)
+    # réacteur bleu et ailettes rouges de l'image
+    pin('dark', 14.4, 7, 2.9, 6.8, 6); pin('steel', 14.4, 7, 2.5, 7.1, 6); pin('glow', 14.4, 7, 1.9, 7.4, 6); pin('steel', 14.4, 7, .7, 7.8, 10)
+    for i in range(7): box('accent2', -6.4+i*2., -5.3+i*2., 13.6, 17., 4.6-.25*abs(i-3), .15)
+    box('steel', -7.4, 8, 14, 14.8, 3.6, .2); prism('steel', [(9.8, 13.6), (11.6, 13.6), (13, 18), (24, 18), (25.6, 13), (27.2, 13), (25.4, 19.6), (12, 19.6)], 1.8, .4); box('poly', 14, 23, 17.7, 19.9, 2.5, .4)
+    grip('poly', 'dark', 3.6, 4.6); guard('steel', 8.8, 4.4)
+    prism('shell', [(-11, 5), (-11, 12), (-20, 12.6), (-30, 12.4), (-31.6, 11), (-31.6, -.4), (-29, -1.4), (-25, 3), (-18, 4.6)], 4.8, .8, seg=2); box('dark', -33.2, -31.4, -.4, 11.2, 4.7, .4)
+    for i in range(4): sideprism('accent2', [(-19-i*2.3, 6), (-17.8-i*2.3, 6), (-17.8-i*2.3, 10.4), (-19-i*2.3, 10.4)], 4.8, .3, .1)
+    sides('glow2', -10, 2, 6.2, 6.7, 6.4, .12); sides('glow2', -9, 1, 11.5, 12, 6.9, .12); sides('steel', 3, 10.6, 10.2, 12.4, 6.9, .18, .08); sideprism('glow2', [(29.6, 3.5), (42.4, 3.5), (42.4, 3.9), (29.6, 3.9)], 6., .1); prism('steel', [(54.4, 13), (56.4, 13), (55.8, 15), (55, 15)], 1., .1)
+    for a, b in ((-9.6, 7.8), (6, 5.4), (19.6, 11)): pin('steel', a, b, .65, 6.7)
+def eclipse():
+    prism('shell', [(-14, 5), (10, 4.2), (34, 6.4), (37, 8), (34, 9.6), (-14, 9.6)], 4.6, .7, seg=2); prism('steel', [(-12, 9.2), (30, 9.2), (31.4, 10.4), (30, 12), (-12, 12), (-13, 10.8)], 3.6, .4)
+    # crosse ajourée : l'éclipse de l'image (anneau + croissant lumineux)
+    x, z = -25.4, 6.2; ring('shell', x, z, 5.2, 7.4, 3.6, 32, .5); ring('accent', x, z, 4.9, 5.4, 3., 32, .1); ring('glow', x, z, 4.55, 4.95, 1.6, 32, 0)
+    A = [(x+4.1*math.cos(t), z+4.1*math.sin(t)) for t in [math.radians(50+i*26) for i in range(11)]]; B = [(x+1.5+3.35*math.cos(t), z+.4+3.35*math.sin(t)) for t in [math.radians(296-i*24) for i in range(10)]]; prism('glow', A+B, 1.4, 0)
+    prism('shell', [(-13, 5), (-19, 3.6), (-19.6, 8), (-19, 11), (-13, 11.4)], 4., .5); prism('shell', [(-31, 12.4), (-36.6, 12.8), (-38, 11.6), (-38, -2.4), (-36.4, -3.2), (-32.4, 0), (-32.8, 6)], 3.6, .6, seg=2); box('dark', -39.4, -37.9, -2.4, 11.8, 3.5, .35); prism('accent', [(-14, 11), (-24, 13), (-33, 12.6), (-33, 14), (-24, 14.6), (-14, 13)], 2.8, .4, seg=2)
+    cyl('steel', 30, 80, 10.6, 1.35, 1.05, n=18)
+    for i in range(5): cyl('accent', 36+i*8, 37.6+i*8, 10.6, 1.9, bevel=.15); cyl('glow', 37.7+i*8, 38.1+i*8, 10.6, 1.55)
+    cyl('poly', 75, 86, 10.6, 1.8, 2.3, bevel=.2, hole=1.); cyl('glow', 83.4, 83.9, 10.6, 2.3, hole=1.)
+    grip('poly', 'dark', 3.2); guard('accent', 8.2, 4.6); mag('poly', 'dark', 12.6, 7, 5, 6.6, 2.8, 0, 2); rail('steel', -11, 28, 11.9); scope(-10, 26, 16.6, 1.6, 2.7, 12.6)
+    sideprism('glow', [(-10, 7), (32, 7.9), (32, 8.3), (-10, 7.45)], 4.6, .12); sideprism('accent', [(-12, 5.8), (-3, 5.6), (-1.4, 6.6), (-12, 6.7)], 4.6, .14, .06); sideprism('accent', [(20, 8.6), (33, 8.9), (33.8, 9.4), (20, 9.5)], 4.6, .14)
+    for s in (-1, 1): prism('steel', [(34, 5.6), (33, 4.6), (18.6, 2.6), (18.2, 3.4), (32, 6.6)], .9, .15, y=s*2.)
+    box('steel', 31.4, 34.6, 4.8, 7, 4.8, .3); box('steel', 1, 1.9, 9.8, 11, 6.4, .2); cyl('steel', .6, 2.4, 9.8, .85, y=-3.6, bevel=.3); sides('dark', 6, 15, 10, 11.4, 3.6, .1)
+
+W = {  # nom: (fonction, poly, steel, accent, shell, glow) en couleurs linéaires, puis matières en plus
  'raptor-x5': (raptor, (.035, .037, .042), (.16, .165, .18), (.62, .13, .02), (.10, .105, .12), (1., .30, .03)),
  'hornet-pdw': (hornet, (.022, .022, .025), (.15, .15, .16), (.80, .46, .02), (.05, .05, .05), (1., .75, .10)),
  'storm-9': (storm, (.03, .034, .045), (.20, .22, .26), (.02, .13, .55), (.17, .20, .25), (.05, .55, 1.)),
  'phantom-l115': (phantom, (.02, .018, .028), (.13, .125, .16), (.20, .035, .50), (.030, .024, .045), (.55, .12, 1.)),
  'specter-p': (specter, (.022, .023, .026), (.20, .21, .22), (.1, .1, .1), (.085, .09, .10), (.35, .85, 1.)),
  'thunderer-lmg': (thunderer, (.03, .029, .027), (.17, .165, .155), (.58, .33, .05), (.075, .085, .06), (1., .42, .04)),
- 'lame-franche': (lame, (.02, .02, .022), (.17, .175, .18), (.45, .03, .02), (.1, .1, .1), (1, 0, 0))}
-fn, poly, steel, accent, shell, glow = W[name]
-COL = {'poly': poly, 'steel': steel, 'accent': accent, 'shell': shell, 'glow': glow, 'dark': (.008, .008, .01), 'blade': (.42, .44, .47)}
+ 'lame-franche': (lame, (.02, .02, .022), (.17, .175, .18), (.45, .03, .02), (.1, .1, .1), (1, 0, 0)),
+ 'cyclone-mk3': (cyclone, (.018, .022, .034), (.19, .21, .25), (.035, .075, .19), (.05, .075, .14), (.03, .85, 1.)),
+ 'breacher-mk2': (breacher, (.022, .021, .02), (.15, .15, .15), (.72, .27, .015), (.07, .07, .072), (1., .42, .03)),
+ 'jackal-45': (jackal, (.012, .045, .048), (.20, .17, .15), (.50, .19, .09), (.015, .115, .115), (.04, .95, .78)),
+ 'devastator-870': (devastator, (.022, .018, .03), (.15, .145, .17), (.17, .065, .36), (.05, .038, .085), (.10, .32, 1.), {'accent2': (.52, .015, .02), 'glow2': (1., .50, .06)}),
+ 'eclipse-sr': (eclipse, (.022, .014, .038), (.15, .125, .19), (.36, .10, .66), (.085, .03, .17), (.62, .22, 1.))}
+fn, poly, steel, accent, shell, glow = W[name][:6]
+COL = {'poly': poly, 'steel': steel, 'accent': accent, 'shell': shell, 'glow': glow, 'dark': (.008, .008, .01), 'blade': (.42, .44, .47), **(W[name][6] if len(W[name]) > 6 else {})}
 for k, c in COL.items():
     # couleur * grain * ombrage de contact * dégradé vertical + usure des arêtes : tout est cuit dans la texture
     m = MATS[k] = bpy.data.materials.new(k); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N = t.nodes.new; L = t.links.new
     o = N('ShaderNodeOutputMaterial'); e = N('ShaderNodeEmission'); L(e.outputs[0], o.inputs[0]); e.inputs[1].default_value = 1
-    if k == 'glow': e.inputs[0].default_value = (*c, 1); continue
+    if k.startswith('glow'): e.inputs[0].default_value = (*c, 1); continue
     def M(op, a, b, clamp=False):
         q = N('ShaderNodeMath'); q.operation = op; q.use_clamp = clamp
         for i, v in enumerate((a, b)):
@@ -188,7 +269,7 @@ for k, c in COL.items():
     sep = N('ShaderNodeSeparateXYZ'); L(g.outputs['Normal'], sep.inputs[0]); lit = M('ADD', .88, M('MULTIPLY', sep.outputs[2], .22))
     f = M('MULTIPLY', M('MULTIPLY', M('ADD', .72, M('MULTIPLY', noise, .56)), M('POWER', ao.outputs['AO'], 1.35)), lit)
     mul = N('ShaderNodeVectorMath'); mul.operation = 'SCALE'; mul.inputs[0].default_value = c; L(f, mul.inputs['Scale'])
-    mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; L(wear, mx.inputs[0]); L(mul.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = (*[min(1, q*(1.5 if k in ('accent', 'blade') else 2.2)+.10) for q in c], 1); L(mx.outputs[2], e.inputs[0])
+    mx = N('ShaderNodeMix'); mx.data_type = 'RGBA'; L(wear, mx.inputs[0]); L(mul.outputs[0], mx.inputs[6]); mx.inputs[7].default_value = (*[min(1, q*(1.5 if k in ('accent', 'accent2', 'blade') else 2.2)+.10) for q in c], 1); L(mx.outputs[2], e.inputs[0])
 fn()
 for o, sm in PARTS:
     bpy.context.view_layer.objects.active = o; o.select_set(True)
@@ -202,7 +283,7 @@ def bake(im):
     for m in ob.data.materials: n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; m.node_tree.nodes.active = n
     bpy.ops.object.bake(type='EMIT')
 img = bpy.data.images.new('base', 1024, 1024); bake(img)
-for k, m in MATS.items(): next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[1].default_value = 1. if k == 'glow' else .45
+for k, m in MATS.items(): next(n for n in m.node_tree.nodes if n.type == 'EMISSION').inputs[1].default_value = 1. if k.startswith('glow') else .45
 em = bpy.data.images.new('glow', 512, 512); bake(em)   # lueur : lignes lumineuses, plus un léger rappel de la couleur
 d = os.path.dirname(os.path.abspath(out))
 for im in (img, em): im.filepath_raw = f'{d}/{im.name}.png'; im.file_format = 'PNG'; im.save()

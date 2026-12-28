@@ -57,8 +57,11 @@
 
 /* Titre central : OPÉRATION / SURVIE empilés, énormes (parité homepage.png). */
 .hub-center {
+    position: absolute;
+    left: 25%;
+    right: 25%;
+    top: 0;
     align-items: center;
-    flex-grow: 1;
 }
 
 .eyebrow-purple {

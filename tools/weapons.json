@@ -1,48 +1,4 @@
 {
-"jackal-45": {
-"size": 0.42,
-"depth": 0.17,
-"grip": [
-0.8,
-0.72
-],
-"cut": 27,
-"edge": 0.7,
-"erase": [
-[
-0.845,
-0.55,
-1,
-0.76
-],
-[
-0,
-0.6,
-0.26,
-0.9
-]
-]
-},
-"cyclone-mk3": {
-"size": 0.62,
-"depth": 0.22,
-"grip": [
-0.88,
-0.55
-],
-"cut": 27,
-"edge": 0.6
-},
-"breacher-mk2": {
-"size": 0.7,
-"depth": 0.3,
-"grip": [
-0.93,
-0.55
-],
-"cut": 21,
-"edge": 0.5
-},
 "bowie-sanglante": {
 "size": 0.44,
 "depth": 0.07,
@@ -66,26 +22,6 @@
 "cut": 15,
 "edge": 0.8,
 "slope": 0.8
-},
-"devastator-870": {
-"size": 0.85,
-"depth": 0.3,
-"grip": [
-0.62,
-0.12
-],
-"edge": 0.55
-},
-"eclipse-sr": {
-"size": 1.15,
-"depth": 0.11,
-"grip": [
-0.56,
-0.3
-],
-"edge": 0.8,
-"slope": 0.9,
-"rot": 4
 },
 "canon-violet": {
 "src": "Gemini_Generated_Image_m6rw40m6rw40m6rw",
