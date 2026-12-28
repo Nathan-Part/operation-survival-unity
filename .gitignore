@@ -87,3 +87,9 @@ docs/superpowers/
 Thumbs.db
 .idea/
 *.swp
+
+# Outils de generation 3D (tools/) : environnement, modeles et fichiers intermediaires
+/tools/.venv/
+/tools/models/
+/tools/work/
+__pycache__/

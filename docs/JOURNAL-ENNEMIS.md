@@ -1,0 +1,15 @@
+# Journal — masque 3D et modèles d'ennemis
+
+Branche `feat/masque-et-ennemis-3d`. Une ligne par décision prise seul.
+
+- Unity batch : licence locale expirée au premier essai ; Nathan s'est reconnecté dans Unity Hub, le mode batch fonctionne depuis. Script : `tools/unity.sh`.
+- `git status` au départ : aucun fichier modifié (seulement `Assets/_Game/Art/mask/` et `plan-claude-code.md` non suivis) — le bruit de fins de ligne annoncé n'existe pas.
+- Animations : tous les clips viennent du squelette de `guard.glb` et réécrivent les positions des os. Les nouveaux ennemis sont donc calés sur ce squelette (mêmes noms et hiérarchie que `enemie-generic.glb`), pour que les clips jouent sans déformation.
+- Pose A des images : le maillage reste en pose A et l'écart avec la pose T du squelette est absorbé par les matrices de liaison (une seule déformation au lieu de deux).
+- Paquet Python `fast-simplification` bloqué par la politique Windows : non contourné, décimation faite dans Blender.
+- Relief : modèle de profondeur Depth-Anything-V2-Small (Apache-2.0) téléchargé dans `tools/models/` (ignoré par Git), utilisé hors ligne, seulement par l'outil.
+- Compléments de Nathan pris en compte : surveiller `perso/`, `artefact/` et `pets/` ; objets rigides (masques, armes, boosts) après le grenadier, puis les autres ennemis, puis les costumes.
+- Windows (contrôle des applications) bloque aussi le cache Burst JIT de Unity : sans effet constaté sur l'import, réglage Windows laissé intact.
+- Tests PlayMode bloqués en mode batch : `PlayFromHome.cs` forçait la scène Home à la place de celle du lanceur de tests. Corrigé pour le mode batch seulement (éditeur ouvert inchangé).
+- Référence des tests avant travaux : EditMode 339/339 ; PlayMode 9 dont 7 réussis, 0 échec, 2 ignorés (Utopia NavMesh, déjà connus).
+- À supprimer par Nathan : `C:\tools\` (8 petits PNG de contrôle écrits là par erreur par un chemin relatif de Blender ; suppression refusée par la sécurité de Claude Code).

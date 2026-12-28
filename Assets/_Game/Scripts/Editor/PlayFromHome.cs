@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using UnityEngine;
 
 namespace Game.EditorTools
 {
@@ -20,7 +21,9 @@ namespace Game.EditorTools
         static void Apply()
         {
             Menu.SetChecked(MenuPath, Enabled);
-            EditorSceneManager.playModeStartScene = Enabled
+            // En ligne de commande (tests PlayMode), forcer Home remplacerait la scène du lanceur de
+            // tests, qui ne démarrerait jamais : le réglage ne vaut que dans l'éditeur ouvert.
+            EditorSceneManager.playModeStartScene = Enabled && !Application.isBatchMode
                 ? AssetDatabase.LoadAssetAtPath<SceneAsset>(HomeScenePath)
                 : null;
         }
