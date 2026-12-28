@@ -10,6 +10,8 @@
 
 ## 🎮 Comment tester le jeu aujourd'hui
 
+**Le plus simple :** double-cliquer sur `JOUER.bat` à la racine du projet (Unity fermé) : Unity s'ouvre et le jeu démarre sur l'accueil. Unity déjà ouvert : menu **Tools → Game → Jouer**.
+
 1. Ouvrir Unity sur ce projet.
 2. Panneau **Project** → `Assets/_Game/Scenes/` → double-cliquer **Slice**.
 3. Appuyer sur **Play** (▶).
