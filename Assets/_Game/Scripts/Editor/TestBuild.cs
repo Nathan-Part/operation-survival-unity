@@ -9,6 +9,7 @@ namespace Game.Runtime.Editor
     /// Builds de test, hors stores. En ligne de commande :
     /// bash tools/unity.sh run Game.Runtime.Editor.TestBuild.Android -buildTarget Android
     /// bash tools/unity.sh run Game.Runtime.Editor.TestBuild.Windows -buildTarget Win64
+    /// Si Windows (Smart App Control) bloque Burst, ajouter --burst-disable-compilation.
     public static class TestBuild
     {
         // Identifiant provisoire : celui du store est définitif, il sera choisi avec le compte Google Play.

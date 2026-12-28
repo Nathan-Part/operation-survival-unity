@@ -38,11 +38,12 @@ Défaut visible : la jupe du boss et le manteau du commander s'étirent un peu q
 
 ## Vérifié / pas vérifié
 
-- Tests : EditMode **356/356** (339 au départ) ; PlayMode **9 réussis, 0 échec, 2 ignorés** (Utopia, déjà ignorés avant). Aucun test qui passait ne casse. Aucune erreur de compilation ni d'import.
+- Tests : EditMode **376/376** ; PlayMode **11 réussis, 0 échec** (les 2 d'Utopia passent maintenant ; les 2 « ignorés » sont l'outil de captures, à lancer à la main).
 - Vérifié par captures Unity : ennemis à 5 m (face, profil, dos ; arrêt, marche, course), masques sur les 3 héros, armes en main et en 1re personne, objets sous 4 angles.
 - Vérifié aussi par captures Unity : attaque et mort des 14 ennemis (`ennemis-attaque-mort.jpg`), bonus de loadout.
 - Vérifié hors Unity seulement (Blender) : armes non utilisées.
-- **Pas vérifié :** une vraie partie jouée, la fluidité sur téléphone, les icônes dans la boutique, les grenades en vol et les power-ups au sol.
+- Vérifié par captures d'une partie lancée automatiquement (`jeu-Utopia-0.jpg`, `jeu-Utopia-3p.jpg`) : carte, HUD, arme, ennemis, vue 3e personne.
+- **Pas vérifié :** une partie jouée à la main, la fluidité sur téléphone, le build Windows en marche (il se fabrique, mais Smart App Control de Windows refuse de lancer un programme non signé), les icônes dans la boutique, les grenades en vol.
 
 ## Décisions prises seul
 
