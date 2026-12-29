@@ -407,9 +407,10 @@ namespace Game.Runtime
         {
             var from = motor.transform.position;
             var mesh = NavMesh.CalculateTriangulation();
+            var tried = new HashSet<Vector3Int>(); // un essai par mètre : une carte détaillée a des milliers de petits triangles au même endroit
             return Enumerable.Range(0, mesh.indices.Length / 3)
                 .Select(i => (mesh.vertices[mesh.indices[i * 3]] + mesh.vertices[mesh.indices[i * 3 + 1]] + mesh.vertices[mesh.indices[i * 3 + 2]]) / 3f)
-                .OrderBy(p => (p - from).sqrMagnitude).Take(1500);
+                .OrderBy(p => (p - from).sqrMagnitude).Where(p => tried.Add(Vector3Int.RoundToInt(p)));
         }
 
         static readonly Collider[] touched = new Collider[32];
