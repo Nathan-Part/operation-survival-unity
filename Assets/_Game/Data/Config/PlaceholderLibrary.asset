@@ -21,3 +21,18 @@ MonoBehaviour:
   carePackageModel: {fileID: 1568160758076107062, guid: f3329bfbecea0f14386ac5728fe6eed0, type: 3}
   petModel: {fileID: 8771091787928289351, guid: 96a6a9487fdf4d74bbe3dee9742e564f, type: 3}
   petAnimations: {fileID: 11400000, guid: df4506f1590a108419dbc0d69086550e, type: 2}
+  exosuitModel: {fileID: -7981514964708312862, guid: eead09283241a1846919289b70ff94c5, type: 3}
+  raptorModel: {fileID: 8771091787928289351, guid: 45eceac60d0d494d9f2ad6bf289729d5, type: 3}
+  raptorAnimations: {fileID: 11400000, guid: 5885433df92540d46a55408e9363bf18, type: 2}
+  raptorArrive: {fileID: -6013888773314968688, guid: 45eceac60d0d494d9f2ad6bf289729d5, type: 3}
+  raptorJump: {fileID: 7602436819081699039, guid: 45eceac60d0d494d9f2ad6bf289729d5, type: 3}
+  raptorLeave: {fileID: 6388413190683187520, guid: 45eceac60d0d494d9f2ad6bf289729d5, type: 3}
+  raptorWalkStride: 2
+  raptorRunStride: 6.09
+  petStrideSpeed: 1.75
+  extraPets:
+  - id: robot
+    displayName: Chien robot
+    model: {fileID: 8771091787928289351, guid: c8fbc5db2e3a469da5f4b52987c17fd7, type: 3}
+    animations: {fileID: 11400000, guid: a92a2ae0fd3a085458fd6bf4befa6685, type: 2}
+    strideSpeed: 2.94

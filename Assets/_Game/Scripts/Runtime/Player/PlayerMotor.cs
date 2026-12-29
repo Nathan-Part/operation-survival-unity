@@ -50,6 +50,9 @@ namespace Game.Runtime
             wantsRun = run;
         }
 
+        /// Replacé ailleurs (sortie de véhicule) : la hauteur d'avant ne compte pas comme une chute.
+        public void ResetFall() { isAirborne = false; verticalVelocity = -2f; jumpRequested = false; }
+
         public void RequestJump() { jumpRequested = true; }
 
         public void RequestDash()

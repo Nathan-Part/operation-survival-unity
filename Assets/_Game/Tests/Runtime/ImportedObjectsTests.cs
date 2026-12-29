@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -54,15 +55,76 @@ namespace Game.Runtime.Tests
         }
 
         [Test]
+        public void EveryFirearm_AimsThroughItsOwnSight()
+        {
+            var problems = new System.Collections.Generic.List<string>();
+            foreach (var w in Db.weapons.Where(w => w != null && w.modelPrefab != null && w.category != WeaponCategory.Melee))
+            {
+                var cam = new GameObject("Cam").AddComponent<Camera>();
+                try
+                {
+                    var vm = new GameObject("Vm").AddComponent<ViewmodelController>();
+                    LogAssert.Expect(LogType.Error, new Regex("Destroy may not be called from edit mode"));
+                    vm.Init(w, cam, null, null, null);
+                    if (vm.Sight == null) { problems.Add($"{w.id}: pas de viseur"); continue; }
+                    vm.ApplyPose(1f);
+                    var eye = vm.transform.localPosition + vm.transform.localRotation * vm.Sight.Point;
+                    if (new Vector2(eye.x, eye.y).magnitude > 0.0005f || eye.z < 0.1f) problems.Add($"{w.id}: viseur hors de l'axe {eye:F4}");
+                    if (w.category == WeaponCategory.Sniper) continue; // la lunette du HUD prend le relais
+                    if (vm.Sight.Optic && !vm.GetComponentInChildren<SightReticle>().Shown) problems.Add($"{w.id}: point rouge invisible");
+                    // Mire mécanique : on vise juste au-dessus du guidon.
+                    var from = new Vector3(0f, vm.Sight.Optic ? 0f : 0.004f, 0f);
+                    float hit = FirstHit(vm, from);
+                    if (hit < float.MaxValue) problems.Add($"{w.id}: vue bouchée à {hit:F2} m");
+                }
+                finally { Object.DestroyImmediate(cam.gameObject); }
+            }
+            Assert.IsEmpty(problems, string.Join("\n", problems));
+        }
+
+        /// Distance du premier triangle de l'arme sur la ligne de visée (+Z), hors flash et réticule.
+        static float FirstHit(ViewmodelController vm, Vector3 from)
+        {
+            float best = float.MaxValue;
+            foreach (var filter in vm.GetComponentsInChildren<MeshFilter>())
+            {
+                if (filter.name == "SightReticle") continue;
+                var v = filter.sharedMesh.vertices.Select(p => filter.transform.TransformPoint(p) - from).ToArray();
+                var t = filter.sharedMesh.triangles;
+                for (int i = 0; i < t.Length; i += 3)
+                {
+                    Vector3 a = v[t[i]], b = v[t[i + 1]], c = v[t[i + 2]];
+                    float u = a.x * b.y - a.y * b.x, k = b.x * c.y - b.y * c.x, l = c.x * a.y - c.y * a.x, area = u + k + l;
+                    if (Mathf.Abs(area) < 1e-12f || !(u >= 0 && k >= 0 && l >= 0 || u <= 0 && k <= 0 && l <= 0)) continue;
+                    float z = (k * a.z + l * b.z + u * c.z) / area;
+                    if (z > 0f && z < best) best = z;
+                }
+            }
+            return best;
+        }
+
+        [Test]
         public void EveryWeapon_HasItsOwnModelAndIcon()
         {
             var weapons = Db.weapons.Where(w => w != null).ToList();
             foreach (var w in weapons)
             {
-                Assert.IsNotNull(w.modelPrefab, $"{w.id}: modèle");
-                Assert.IsNotNull(w.icon, $"{w.id}: icône");
+                Assert.IsTrue(w.modelPrefab != null, $"{w.id}: modèle"); // IsNotNull laisse passer une référence cassée
+                Assert.IsTrue(w.icon != null, $"{w.id}: icône");
             }
             Assert.AreEqual(weapons.Count, weapons.Select(w => w.icon).Distinct().Count(), "une icône par arme");
+        }
+
+        /// Les clips sont faits pour le squelette de Sentinel : un os orienté autrement tord le corps (bassin du Cyborg).
+        [Test]
+        public void EveryHero_SharesTheAnimationSkeleton()
+        {
+            var bones = new[] { "Hips", "Spine02", "LeftUpLeg", "RightUpLeg", "LeftArm", "RightArm" };
+            Transform Bone(GameObject model, string name) => model.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+            var reference = Db.characters.First(c => c.id == "perso:guard").modelPrefab;
+            foreach (var hero in Db.characters.Where(c => c != null))
+                foreach (var bone in bones)
+                    Assert.Less(Quaternion.Angle(Bone(hero.modelPrefab, bone).rotation, Bone(reference, bone).rotation), 35f, $"{hero.id}: {bone}");
         }
 
         [Test]
@@ -70,15 +132,26 @@ namespace Game.Runtime.Tests
         {
             var paths = Directory.GetFiles("Assets/_Game/Art/Accessories", "*.glb")
                 .Concat(Directory.GetFiles("Assets/_Game/Art/Weapons", "*.glb"))
-                .Where(p => !p.EndsWith("ar-15.glb") && !p.EndsWith("crane-belier.glb")); // modèles de Nathan, budgets propres
+                .Where(p => !p.EndsWith("crane-belier.glb")); // modèle de Nathan, budget propre
             Assert.IsNotEmpty(paths);
+            // Armes haute définition voulues par Nathan (vues de près à la 1re personne) : ajouter ici tout modèle refait à ce niveau.
+            var highDetail = new HashSet<string>
+            {
+                "raptor-x5.glb", "aeterna-c1.glb", "ember-6.glb", "ar-15.glb", "cyclone-mk3.glb", "hornet-pdw.glb", "storm-9.glb", "eclipse-sr.glb",
+                "phantom-l115.glb", "devastator-870.glb", "breacher-mk2.glb", "jackal-45.glb", "thunderer-lmg.glb", "bowie-sanglante.glb", "lame-fantome.glb",
+            };
             foreach (var path in paths)
             {
-                Assert.Less(new FileInfo(path).Length, 2 * 1024 * 1024, path);
+                string file = Path.GetFileName(path);
+                // Objets refaits en vraie 3D détaillée (grenades, bonus, tenues, gadgets) : 15 000 triangles, toujours 2 Mo.
+                bool artefact = path.Contains("Accessories");
+                var budget = artefact ? (triangles: 15000, megabytes: 2) : file == "hades-7.glb" ? (triangles: 250000, megabytes: 18) // modèle Meshy de Nathan, gardé tel quel
+                    : highDetail.Contains(file) ? (triangles: 65000, megabytes: 5) : (triangles: 8000, megabytes: 2);
+                Assert.Less(new FileInfo(path).Length, budget.megabytes * 1024 * 1024, path);
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(path.Replace('\\', '/'));
                 var skin = model.GetComponentInChildren<SkinnedMeshRenderer>(); // costumes : modèle animé
                 var mesh = skin != null ? skin.sharedMesh : model.GetComponentInChildren<MeshFilter>().sharedMesh;
-                Assert.LessOrEqual(mesh.triangles.Length / 3, 8000, path);
+                Assert.LessOrEqual(mesh.triangles.Length / 3, budget.triangles, path);
             }
         }
 
@@ -89,6 +162,54 @@ namespace Game.Runtime.Tests
         {
             Assert.IsNotNull(Props.turretModel); Assert.IsNotNull(Props.mineModel); Assert.IsNotNull(Props.carePackageModel); Assert.IsNotNull(Props.petModel);
             Assert.IsNotNull(Props.petAnimations.walk); Assert.IsNotNull(Props.petAnimations.attack);
+        }
+
+        [Test]
+        public void Pets_CycleBetweenCreatureAndRobot_AndUnknownFallsBack()
+        {
+            Assert.AreEqual(Props.petModel, Props.ResolvePet(null).model, "ancienne sauvegarde");
+            Assert.AreEqual(Props.petModel, Props.ResolvePet("inconnu").model);
+            Assert.AreEqual("robot", Props.NextPet(""));
+            Assert.AreEqual("", Props.NextPet("robot"));
+            Assert.AreNotEqual(Props.petModel, Props.ResolvePet("robot").model);
+        }
+
+        [Test]
+        public void Pets_HaveClips_StandOnGround_AndRespectBudget()
+        {
+            foreach (var id in new[] { "", "robot" })
+            {
+                var pet = Props.ResolvePet(id);
+                Assert.IsNotNull(pet.animations.idle, pet.displayName); Assert.IsNotNull(pet.animations.walk, pet.displayName); Assert.IsNotNull(pet.animations.attack, pet.displayName);
+                Assert.Greater(pet.strideSpeed, 0.5f);
+                int triangles = pet.model.GetComponentsInChildren<SkinnedMeshRenderer>().Sum(s => s.sharedMesh.triangles.Length / 3);
+                Assert.LessOrEqual(triangles, 65000, pet.displayName); // un seul compagnon à l'écran
+                Assert.Less(new FileInfo(AssetDatabase.GetAssetPath(pet.model)).Length, 10 * 1024 * 1024, pet.displayName);
+                var summoned = PetController.Summon(Vector3.zero, null, null, pet);
+                try
+                {
+                    Assert.AreEqual(pet.displayName, summoned.DisplayName);
+                    var skin = summoned.GetComponentInChildren<SkinnedMeshRenderer>();
+                    var baked = new Mesh(); skin.BakeMesh(baked, true);
+                    float low = baked.vertices.Min(v => skin.transform.TransformPoint(v).y);
+                    Assert.AreEqual(0f, low, 0.06f, pet.displayName + " : pattes au sol");
+                    Object.DestroyImmediate(baked);
+                }
+                finally { Object.DestroyImmediate(summoned.gameObject); }
+            }
+        }
+
+        [Test]
+        public void Raptor_HasSeatAndClips_AndRespectsBudget()
+        {
+            Assert.IsNotNull(Props.raptorModel);
+            Assert.IsTrue(Props.raptorModel.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Seat"));
+            var a = Props.raptorAnimations;
+            foreach (var clip in new[] { a.idle, a.walk, a.run, a.attack, Props.raptorArrive, Props.raptorJump, Props.raptorLeave }) Assert.IsNotNull(clip);
+            Assert.Greater(Props.raptorRunStride, Props.raptorWalkStride);
+            int triangles = Props.raptorModel.GetComponentsInChildren<SkinnedMeshRenderer>().Sum(s => s.sharedMesh.triangles.Length / 3);
+            Assert.LessOrEqual(triangles, 65000); // un seul à l'écran
+            Assert.Less(new FileInfo(AssetDatabase.GetAssetPath(Props.raptorModel)).Length, 12 * 1024 * 1024);
         }
 
         [Test]

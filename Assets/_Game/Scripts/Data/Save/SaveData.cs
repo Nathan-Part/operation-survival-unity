@@ -40,6 +40,7 @@ namespace Game.Data.Save
             { "molotov", 4 }, { "emp", 3 }, { "medkit", 3 }
         };
         public List<string> selectedLoadout = new List<string> { "turret", "mine", "airstrike" };
+        public string selectedPet = ""; // compagnon choisi, vide = créature (absent du web)
         public List<LeaderboardEntry> leaderboard = new List<LeaderboardEntry>();
         public int prestige;
     }

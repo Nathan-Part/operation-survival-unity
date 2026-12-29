@@ -8,7 +8,7 @@ namespace Game.Runtime
 {
     /// Contrôleur du panneau Map (web : sélection de terrain, `MAP_VISUALS`/§ home) : clone
     /// MapPanel.uxml dans le conteneur vide `#map-panel` de Home.uxml (Task 6). Cliquabilité et
-    /// état grisé de CHAQUE carte (utopia, urban) sont dérivés à l'exécution de
+    /// état grisé de CHAQUE carte (utopia, urban, orion) sont dérivés à l'exécution de
     /// `MapRules.IsAvailable` (voir WireMapItem/ApplyAvailability) — rien n'est figé en dur dans
     /// MapPanel.uxml, donc si `MapRules.IsAvailable("urban")` change un jour, ce panneau suit sans
     /// retouche manuelle. Persiste immédiatement le choix. Pas de préchargement de décor ici : le
@@ -29,6 +29,9 @@ namespace Game.Runtime
         Button utopiaItem;
         Label utopiaSub;
         Button urbanItem;
+        Label urbanSub;
+        Button orionItem;
+        Label orionSub;
 
         /// N'assigne QUE les références (pas de câblage ici) — voir le commentaire équivalent sur
         /// SettingsPanelController.Init : appelée par HomeSceneBuilder à l'édition, où WireUi()
@@ -70,18 +73,22 @@ namespace Game.Runtime
             // Icônes carte (parité modal-map.png : carré indigo avec pictogramme carte sur chaque tuile).
             TacticalIcon.Mount(container, "map-icon-utopia", TacticalIconType.Map);
             TacticalIcon.Mount(container, "map-icon-urban", TacticalIconType.Map);
+            TacticalIcon.Mount(container, "map-icon-orion", TacticalIconType.Map);
 
             utopiaItem = container.Q<Button>("map-item-utopia");
             utopiaSub = container.Q<Label>("map-sub-utopia");
             urbanItem = container.Q<Button>("map-item-urban");
+            urbanSub = container.Q<Label>("map-sub-urban");
+            orionItem = container.Q<Button>("map-item-orion");
+            orionSub = container.Q<Label>("map-sub-orion");
             var backButton = container.Q<Button>("map-back");
 
             // Câblage du clic dérivé de MapRules.IsAvailable pour chaque carte (via ce helper
             // partagé, pas de bloc dupliqué par map) : seule une map disponible reçoit un handler,
-            // "urban" n'en reçoit aucun tant que MapRules.IsAvailable("urban") == false. L'état
-            // grisé/désactivé (lui) est réappliqué à chaque Render() plus bas.
+            // l'état grisé/désactivé (lui) est réappliqué à chaque Render() plus bas.
             WireMapItem(utopiaItem, "utopia");
             WireMapItem(urbanItem, "urban");
+            WireMapItem(orionItem, "orion");
             backButton.clicked += () => home?.CloseActivePanel();
 
             Render(meta.Data);
@@ -107,16 +114,21 @@ namespace Game.Runtime
         {
             if (save == null || utopiaItem == null) return;
 
-            bool utopiaCurrent = save.settings.mapId == "utopia";
-            utopiaSub.text = utopiaCurrent ? "TERRAIN ACTUEL" : "CHOISIR CE TERRAIN"; // parité modal-map.png : capitales
-            utopiaSub.EnableInClassList("map-sub-current", utopiaCurrent);
+            RenderSub(utopiaSub, save.settings.mapId == "utopia");
+            RenderSub(urbanSub, save.settings.mapId == "urban");
+            RenderSub(orionSub, save.settings.mapId == "orion");
 
             // Grisé/désactivé dérivé de MapRules.IsAvailable à chaque rendu — pour les deux cartes,
-            // via le même helper (pas figé dans MapPanel.uxml). "urban" retombe désactivé tant que
-            // MapRules.IsAvailable("urban") == false ; si elle devient disponible un jour, ce
-            // rendu (et le câblage de clic dans WireUi) suivra automatiquement.
+            // via le même helper (pas figé dans MapPanel.uxml).
             ApplyAvailability(utopiaItem, "utopia");
             ApplyAvailability(urbanItem, "urban");
+            ApplyAvailability(orionItem, "orion");
+        }
+
+        static void RenderSub(Label sub, bool current)
+        {
+            sub.text = current ? "TERRAIN ACTUEL" : "CHOISIR CE TERRAIN"; // parité modal-map.png : capitales
+            sub.EnableInClassList("map-sub-current", current);
         }
 
         void ApplyAvailability(Button item, string mapId)

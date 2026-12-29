@@ -35,7 +35,7 @@ namespace Game.Runtime
 
         public void Init(RectTransform root)
         {
-            panel = HudBuild.MakeImage(root, new Color(0.04f, 0.045f, 0.07f, 0.93f), "GameOverPanel").gameObject;
+            panel = HudBuild.MakeImage(root, new Color(0.04f, 0.045f, 0.07f, 0.985f), "GameOverPanel").gameObject;
             var panelRect = (RectTransform)panel.transform;
             panelRect.anchorMin = Vector2.zero;
             panelRect.anchorMax = Vector2.one;
@@ -73,7 +73,7 @@ namespace Game.Runtime
                 cardBg.gameObject.AddComponent<Outline>().effectColor = new Color(1f, 1f, 1f, 0.15f);
                 var cardRect = cardBg.rectTransform;
 
-                var label = HudBuild.MakeText(cardRect, CardLabels[i], 11, TextAnchor.UpperCenter, "Label");
+                var label = HudBuild.MakeText(cardRect, CardLabels[i], 16, TextAnchor.UpperCenter, "Label");
                 label.color = new Color(0.65f, 0.68f, 0.75f);
                 label.rectTransform.anchorMin = new Vector2(0f, 1f);
                 label.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -81,7 +81,7 @@ namespace Game.Runtime
                 label.rectTransform.anchoredPosition = new Vector2(0f, -8f);
                 label.rectTransform.sizeDelta = new Vector2(-8f, 26f);
 
-                var value = HudBuild.MakeText(cardRect, "0", 26, TextAnchor.MiddleCenter, "Value");
+                var value = HudBuild.MakeText(cardRect, "0", 32, TextAnchor.MiddleCenter, "Value");
                 value.fontStyle = FontStyle.Bold;
                 value.rectTransform.anchorMin = new Vector2(0f, 0f);
                 value.rectTransform.anchorMax = new Vector2(1f, 1f);
@@ -91,7 +91,7 @@ namespace Game.Runtime
             }
 
             // Argent gagné + rang
-            var moneyLabel = HudBuild.MakeText(panelRect, "ARGENT GAGNÉ", 12, TextAnchor.MiddleCenter, "MoneyLabel");
+            var moneyLabel = HudBuild.MakeText(panelRect, "ARGENT GAGNÉ", 17, TextAnchor.MiddleCenter, "MoneyLabel");
             moneyLabel.color = new Color(0.65f, 0.68f, 0.75f);
             AnchorTop(moneyLabel.rectTransform, -380f, 300f, 20f);
             moneyText = HudBuild.MakeText(panelRect, "+0", 34, TextAnchor.MiddleCenter, "MoneyValue");
@@ -105,7 +105,7 @@ namespace Game.Runtime
             AnchorTop(rankText.rectTransform, -470f, 300f, 40f);
 
             // Classement local (5 lignes, VerticalLayoutGroup — même raison que la grille ci-dessus).
-            var lbTitle = HudBuild.MakeText(panelRect, "// CLASSEMENT LOCAL", 13, TextAnchor.MiddleCenter, "LeaderboardTitle");
+            var lbTitle = HudBuild.MakeText(panelRect, "// CLASSEMENT LOCAL", 17, TextAnchor.MiddleCenter, "LeaderboardTitle");
             lbTitle.color = new Color(0.65f, 0.68f, 0.75f);
             AnchorTop(lbTitle.rectTransform, -520f, 300f, 20f);
 
@@ -116,7 +116,7 @@ namespace Game.Runtime
             leaderboardRows.anchorMax = new Vector2(0.5f, 1f);
             leaderboardRows.pivot = new Vector2(0.5f, 1f);
             leaderboardRows.anchoredPosition = new Vector2(0f, -546f);
-            leaderboardRows.sizeDelta = new Vector2(360f, 120f);
+            leaderboardRows.sizeDelta = new Vector2(480f, 140f);
             var lbLayout = lbGo.AddComponent<VerticalLayoutGroup>();
             lbLayout.childAlignment = TextAnchor.UpperCenter;
             lbLayout.spacing = 2f;
@@ -191,9 +191,9 @@ namespace Game.Runtime
             for (int i = 0; i < leaderboard.Count && i < 5; i++)
             {
                 var entry = leaderboard[i];
-                var row = HudBuild.MakeText(leaderboardRows, $"#{i + 1}   {entry.score}   Vague {entry.wave}   {entry.date}", 14, TextAnchor.MiddleCenter, $"Row_{i}");
+                var row = HudBuild.MakeText(leaderboardRows, $"#{i + 1}   {entry.score}   Vague {entry.wave}   {entry.date}", 18, TextAnchor.MiddleCenter, $"Row_{i}");
                 var rowRect = row.rectTransform;
-                rowRect.sizeDelta = new Vector2(360f, 22f);
+                rowRect.sizeDelta = new Vector2(480f, 26f);
             }
 
             panel.SetActive(true);

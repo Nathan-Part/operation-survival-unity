@@ -71,6 +71,9 @@ namespace Game.Runtime
             AmmoChanged?.Invoke(ammo.InMag, ammo.MagSize);
         }
 
+        /// Touché depuis un véhicule : marqueur, son et fil des éliminations comme pour l'arme à pied.
+        public void ReportVehicleHit(HitZone zone, bool killed, EnemyHealth enemy) => HitConfirmed?.Invoke(zone, killed, enemy);
+
         public void RequestReload()
         {
             if (Weapon != null) ammo.StartReload();
@@ -138,7 +141,7 @@ namespace Game.Runtime
             Ray center = aimCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
             bool onTarget = false;
             float distance = 0f;
-            if (Physics.Raycast(center, out RaycastHit hit, Weapon.range, hitMask))
+            if (AimCast(center, out RaycastHit hit))
             {
                 onTarget = hit.collider.GetComponentInParent<EnemyHealth>() != null;
                 distance = hit.distance;
@@ -219,6 +222,17 @@ namespace Game.Runtime
             }
         }
 
+        /// En vue à la 3e personne, viser un peu bas fait passer le rayon par le joueur lui-même : son corps n'arrête pas ses balles.
+        bool AimCast(Ray ray, out RaycastHit hit)
+        {
+            if (!Physics.Raycast(ray, out hit, Weapon.range, hitMask)) return false;
+            if (motor == null || !hit.transform.IsChildOf(motor.transform)) return true;
+            float done = hit.distance + 0.01f; // reparti de l'intérieur, le rayon ignore ce collider
+            if (!Physics.Raycast(ray.GetPoint(done), ray.direction, out hit, Weapon.range - done, hitMask)) return false;
+            hit.distance += done;
+            return true;
+        }
+
         /// Burst manuel (T) : BurstSize coups espacés de BurstDelay, s'arrête si les munitions manquent en cours de rafale.
         IEnumerator BurstRoutine()
         {
@@ -255,11 +269,13 @@ namespace Game.Runtime
             {
                 Vector2 spread = UnityEngine.Random.insideUnitCircle * (EffectiveRecoil * 0.01f + moveSpread);
                 Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f + spread.x, 0.5f + spread.y, 0f));
-                if (Physics.Raycast(ray, out RaycastHit hit, Weapon.range, hitMask))
+                if (AimCast(ray, out RaycastHit hit))
                 {
                     TracerRequested?.Invoke(hit.point);
                     var barrel = hit.collider.GetComponentInParent<ExplosiveBarrel>();
                     if (barrel != null) { barrel.Explode(); continue; } // web #41
+                    var wreck = hit.collider.GetComponentInParent<Wreckable>();
+                    if (wreck != null) { wreck.TakeDamage(Wreckable.ShotDamage * dmgMult); continue; }
                     var enemy = hit.collider.GetComponentInParent<EnemyHealth>();
                     if (enemy != null)
                     {

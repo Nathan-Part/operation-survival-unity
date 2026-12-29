@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef38a8bd7463c5841995d6b8a124f4d1, type: 3}
+  m_Name: repair-drone
+  m_EditorClassIdentifier: Game.Data::Game.Data.ConsumableData
+  key: repair-drone
+  displayName: "Drone de r\xE9paration"
+  price: 180
+  iconName: drone
+  damage: 2.5
+  radius: 0
+  fuseSeconds: 0
+  effectSeconds: 20
+  throwSpeed: 0
+  maxStock: 1
+  icon: {fileID: 21300000, guid: 9e482d8539b8463fb62e848aa480a254, type: 3}
+  modelPrefab: {fileID: -5839813671336719595, guid: fdf3b761fdfd2d641a97631fe6eda4bb, type: 3}

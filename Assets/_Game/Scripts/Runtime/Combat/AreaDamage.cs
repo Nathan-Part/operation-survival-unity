@@ -9,6 +9,7 @@ namespace Game.Runtime
     {
         public static int Apply(IReadOnlyList<EnemyHealth> enemies, Vector3 center, float radius, float damage)
         {
+            Wreckable.ApplyBlast(center, radius, damage); // véhicules et voitures garées à portée
             int killed = 0;
             for (int i = 0; i < enemies.Count; i++)
             {

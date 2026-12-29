@@ -19,8 +19,9 @@ namespace Game.Runtime
 
         public float DamageMult => Has("dmgx2") ? 2f : 1f;
         public float CooldownMult => Has("rapid") ? 1f / 1.8f : 1f;         // web: cadence × 1.8 → cooldown / 1.8
-        public float MoveMult => Has("speed_boost") ? 2f : 1f;
-        public float IncomingMult => Has("kevlar") ? 0.7f : 1f;             // compose avec le ×0.5 killstreak (KillstreakController)
+        public float MoveMult => Has(BeastForm.Id) ? 1.25f : Has("speed_boost") ? 2f : 1f; // transformé : pas de cumul
+        public bool Transformed => Has(BeastForm.Id);
+        public float IncomingMult => Has("kevlar") ? 0.7f : Transformed ? 0.8f : 1f;             // compose avec le ×0.5 killstreak (KillstreakController)
         public float EnemyTimeScale => Has("slowmo") ? 0.4f : 1f;          // web #42: tout l'ennemi (déplacement, tir, animation) à 40%
         public float MeleeMult => Has("berserk") ? 2f : 1f;                // web #171: couteau ×2
         public float XpMult => Has("xp_boost") ? 2f : 1f;                  // web #122
@@ -49,6 +50,12 @@ namespace Game.Runtime
         {
             if (health != null) health.regenMult = Has("regen_boost") ? 2f : 1f; // web #147
         }
+
+        /// Refus de ramassage (transformation déjà en cours ou joueur monté) : le bonus reste au sol.
+        public System.Func<string, bool> Refuses;
+        public bool CanTake(string id) => Refuses == null || !Refuses(id);
+        public bool IsActive(string id) => Has(id);
+        public void Cancel(string id) => until.Remove(id);
 
         bool Has(string id) => until.TryGetValue(id, out float t) && Time.time < t;
 

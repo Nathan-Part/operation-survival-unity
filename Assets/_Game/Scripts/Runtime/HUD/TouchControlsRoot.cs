@@ -40,7 +40,8 @@ namespace Game.Runtime
             var stickBack = new GameObject("MoveStick");
             stickBack.transform.SetParent(rootRect, false);
             var backImage = stickBack.AddComponent<Image>();
-            backImage.color = new Color(1f, 1f, 1f, 0.15f);
+            backImage.sprite = HudBuild.CircleSprite();
+            backImage.color = new Color(0.07f, 0.078f, 0.105f, 0.55f);
             var backRect = (RectTransform)stickBack.transform;
             backRect.anchorMin = backRect.anchorMax = new Vector2(0f, 0f);
             backRect.pivot = new Vector2(0.5f, 0.5f);
@@ -50,7 +51,8 @@ namespace Game.Runtime
             var knob = new GameObject("Knob");
             knob.transform.SetParent(backRect, false);
             var knobImage = knob.AddComponent<Image>();
-            knobImage.color = new Color(1f, 1f, 1f, 0.45f);
+            knobImage.sprite = HudBuild.CircleSprite();
+            knobImage.color = new Color(HudBuild.Violet.r, HudBuild.Violet.g, HudBuild.Violet.b, 0.8f);
             ((RectTransform)knob.transform).sizeDelta = new Vector2(110f, 110f);
             var stick = knob.AddComponent<OnScreenStick>();
             stick.movementRange = 90f;
@@ -64,12 +66,12 @@ namespace Game.Runtime
             return root;
         }
 
-        static void AddButton(RectTransform parent, string label, Vector2 position, string controlPath)
+        internal static GameObject AddButton(RectTransform parent, string label, Vector2 position, string controlPath)
         {
             var go = new GameObject($"Button_{label}");
             go.transform.SetParent(parent, false);
             var image = go.AddComponent<Image>();
-            image.color = new Color(1f, 1f, 1f, 0.25f);
+            HudBuild.Bevel(image, new Color(0.07f, 0.078f, 0.105f, 0.72f), new Color(HudBuild.Violet.r, HudBuild.Violet.g, HudBuild.Violet.b, 0.85f)); // cartouche du HUD
             var rect = (RectTransform)go.transform;
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
             rect.pivot = new Vector2(0.5f, 0.5f);
@@ -81,13 +83,15 @@ namespace Game.Runtime
             var textGo = new GameObject("Label");
             textGo.transform.SetParent(rect, false);
             var text = textGo.AddComponent<Text>();
-            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.fontSize = 26;
+            text.font = HudBuild.UiFont;
+            text.fontSize = 28;
+            text.fontStyle = FontStyle.Bold;
+            text.color = HudBuild.Muted;
             text.alignment = TextAnchor.MiddleCenter;
-            text.color = Color.white;
             text.text = label;
             text.raycastTarget = false;
             ((RectTransform)textGo.transform).sizeDelta = new Vector2(140f, 100f);
+            return go;
         }
 
         static void SetControlPath(OnScreenControl control, string path)

@@ -61,6 +61,7 @@ namespace Game.Runtime
                 yield return null;
             }
             SetProgress(1f);
+            LoadingVeil.Show(); // l'accueil disparaît à l'activation, son écran de chargement aussi
             op.allowSceneActivation = true;
         }
 

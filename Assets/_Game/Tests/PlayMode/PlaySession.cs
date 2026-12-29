@@ -26,6 +26,7 @@ namespace Game.Runtime.PlayTests
         [UnityTest, Timeout(300000)]
         public IEnumerator HomeAndShop()
         {
+            Time.timeScale = 1f; // l'écran de fin du contrôle précédent met le temps en pause
             Directory.CreateDirectory(Out);
             if (File.Exists(SeedSave)) File.Copy(SeedSave, MetaProgress.PathOverride, true);
             UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/_Game/Scenes/Home.unity",
@@ -112,6 +113,8 @@ namespace Game.Runtime.PlayTests
             yield return new WaitForSeconds(0.8f);
             yield return GameShot("course-3p");
             Release();
+            yield return new WaitForSeconds(0.6f);
+            HeroShot(motor.transform, "heros-face", 25f); HeroShot(motor.transform, "heros-dos", 200f);
 
             float limit = Time.time + 25f;
             while (waves.AliveCount == 0 && Time.time < limit) yield return null;
@@ -173,6 +176,19 @@ namespace Game.Runtime.PlayTests
             foreach (var e in waves.Alive)
                 if (e != null && (best == null || (e.transform.position - from).sqrMagnitude < (best.transform.position - from).sqrMagnitude)) best = e;
             return best;
+        }
+
+        /// Le héros arme en main, vu de près : cou, épaules et nuque.
+        void HeroShot(Transform hero, string name, float side)
+        {
+            var go = new GameObject("SideCamera");
+            var cam = go.AddComponent<Camera>();
+            cam.enabled = false; cam.fieldOfView = 30f; cam.nearClipPlane = 0.05f;
+            Vector3 center = hero.position + Vector3.up * 1.3f;
+            go.transform.position = center + hero.rotation * Quaternion.Euler(0f, side, 0f) * Vector3.forward * 2.2f + Vector3.up * 0.2f;
+            go.transform.LookAt(center);
+            Save(cam, 1000, 1000, name);
+            Object.Destroy(go);
         }
 
         void EnemyShot(EnemyHealth enemy, string name)

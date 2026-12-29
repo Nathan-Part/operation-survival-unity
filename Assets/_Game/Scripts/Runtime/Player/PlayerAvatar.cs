@@ -64,6 +64,8 @@ namespace Game.Runtime
         }
 
         public WeaponHolder Holder { get; private set; }
+        /// Racine du modèle affiché (null sans modèle).
+        public Transform VisualRoot => visual != null ? visual.transform : null;
 
         /// Danse (web playDance) : une fois, puis retour à la locomotion. Faux si le clip manque.
         public bool PlayDance(AnimationClip clip, System.Action finished)

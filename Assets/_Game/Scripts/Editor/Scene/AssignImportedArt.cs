@@ -56,6 +56,8 @@ namespace Game.Runtime.Editor
             // Modélisées dans Blender (tools/blender_weapon.py)
             ("raptor", "raptor-x5"), ("smg", "hornet-pdw"), ("storm", "storm-9"), ("phantom_sr", "phantom-l115"),
             ("pistol", "specter-p"), ("lmg", "thunderer-lmg"), ("knife", "lame-franche"),
+            ("aeterna", "aeterna-c1"), ("ember", "ember-6"),
+            ("hades", "hades-7"), // modèle Meshy de Nathan, préparé par tools/hades_import.py
         };
 
         static readonly (string id, string file)[] BoostModels =
@@ -70,10 +72,8 @@ namespace Game.Runtime.Editor
         /// Un modèle dédié par type d'ennemi : déposer `enemie-<id>.glb` dans ce dossier suffit.
         public static string EnemyModelPath(string enemyId) => $"Assets/_Game/Art/Enemies/enemie-{enemyId}.glb";
 
-        // ar-15.glb mesuré ~2,00 m de long tel qu'exporté (mesh brut, aucune correction d'échelle
-        // dans le GLB) — un AR-15 réel fait ~0,85-1,00 m : défaut d'export Blender (même famille de
-        // problème que d'autres GLB du projet). Corrigé ici en attendant un ré-export à la bonne
-        // échelle depuis Blender.
+        // ar-15.glb et ar-15-light.glb partagent le repère du modèle d'origine (~2 m de long) :
+        // tools/blender_weapon.py exporte la version détaillée dans ce même repère.
         const float DefaultWeaponModelScale = 0.45f;
 
         const string DanceClipFolder = "Assets/_Game/Art/Animations/Dances";
@@ -181,7 +181,7 @@ namespace Game.Runtime.Editor
                 // Correctif d'échelle connu pour ce GLB précis ; ne touche pas si Nathan a déjà réglé la valeur à la main.
                 if (Mathf.Approximately(weapon.modelScale, 1f)) { weapon.modelScale = DefaultWeaponModelScale; EditorUtility.SetDirty(weapon); }
                 if (weapon.modelPrefab == weaponModel && weapon.modelEuler == Vector3.zero) { weapon.modelEuler = DefaultWeaponModelEuler; EditorUtility.SetDirty(weapon); }
-                // Portée par les ennemis et le joueur vu de l'extérieur : 7 000 triangles au lieu de 196 000.
+                // Portée par les ennemis et le joueur vu de l'extérieur : 7 000 triangles au lieu de 39 000.
                 var light = AssetDatabase.LoadAssetAtPath<GameObject>(DefaultWeaponLightModelPath);
                 if (light != null && weapon.modelPrefab == weaponModel && weapon.worldModelPrefab == null) { weapon.worldModelPrefab = light; EditorUtility.SetDirty(weapon); }
             }
@@ -248,6 +248,7 @@ namespace Game.Runtime.Editor
                     Fill(c, ref c.modelPrefab, $"{ObjectFolder}{c.key}.glb", ref count);
                     Fill(c, ref c.icon, IconPath(c.key), ref count);
                 }
+            count += AddBeastForm(db);
             foreach (var p in db.powerUps)
                 if (p != null && !string.IsNullOrEmpty(p.id)) Fill(p, ref p.modelPrefab, $"{ObjectFolder}{p.id.Replace('_', '-')}.glb", ref count);
             return count;
@@ -255,6 +256,8 @@ namespace Game.Runtime.Editor
 
         const string PetPath = "Assets/_Game/Art/Pets/chien2.glb";
         const string PetAnimationsPath = "Assets/_Game/Data/Config/PetAnimationLibrary.asset";
+        const string RobotPetPath = "Assets/_Game/Art/Pets/chien-robot.glb";
+        const string RobotPetAnimationsPath = "Assets/_Game/Data/Config/RobotPetAnimationLibrary.asset";
 
         /// Tourelle, mine, colis et chien de guerre. Ne remplit que les champs vides.
         static int AssignLoadoutProps(PlaceholderLibrary library)
@@ -264,23 +267,86 @@ namespace Game.Runtime.Editor
             Fill(library, ref library.mineModel, ObjectFolder + "mine.glb", ref count);
             Fill(library, ref library.carePackageModel, ObjectFolder + "care-package.glb", ref count);
             Fill(library, ref library.petModel, PetPath, ref count);
-            if (library.petAnimations != null || library.petModel == null) return count;
-            var clips = AssetDatabase.LoadAssetAtPath<AnimationLibrary>(PetAnimationsPath);
+            if (library.petModel != null) library.petAnimations = PetClips(library.petAnimations, PetAnimationsPath, PetPath);
+            library.petStrideSpeed = 1.75f; // mesurée sur le clip de marche
+            var robot = AssetDatabase.LoadAssetAtPath<GameObject>(RobotPetPath);
+            if (robot != null && !System.Array.Exists(library.extraPets, p => p != null && p.id == "robot"))
+            {
+                var pets = new System.Collections.Generic.List<PetVariant>(library.extraPets) { new PetVariant { id = "robot", displayName = "Chien robot", model = robot, strideSpeed = 3.03f } };
+                library.extraPets = pets.ToArray();
+                count++;
+            }
+            foreach (var pet in library.extraPets)
+                if (pet != null && pet.id == "robot") pet.animations = PetClips(pet.animations, RobotPetAnimationsPath, RobotPetPath);
+            AssignRaptor(library, ref count);
+            Fill(library, ref library.exosuitModel, "Assets/_Game/Art/Vehicles/exosuit-mk2.glb", ref count);
+            EditorUtility.SetDirty(library);
+            return count;
+        }
+
+        const string RaptorPath = "Assets/_Game/Art/Pets/raptor.glb";
+
+        /// Raptor monture : clips retrouvés par leur nom dans le modèle.
+        static void AssignRaptor(PlaceholderLibrary library, ref int count)
+        {
+            Fill(library, ref library.raptorModel, RaptorPath, ref count);
+            if (library.raptorModel == null) return;
+            library.raptorAnimations = PetClips(library.raptorAnimations, "Assets/_Game/Data/Config/RaptorAnimationLibrary.asset", RaptorPath);
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(RaptorPath))
+            {
+                if (!(asset is AnimationClip clip)) continue;
+                if (clip.name.Contains("Run")) library.raptorAnimations.run = clip;
+                if (clip.name.Contains("Bite")) library.raptorAnimations.attack = clip;
+                if (clip.name.Contains("Arrive")) library.raptorArrive = clip;
+                if (clip.name.Contains("Jump")) library.raptorJump = clip;
+                if (clip.name.Contains("Leave")) library.raptorLeave = clip;
+            }
+            library.raptorWalkStride = 2.0f; library.raptorRunStride = 6.09f; // mesurées sur les clips
+            EditorUtility.SetDirty(library.raptorAnimations);
+        }
+
+        /// Fiche du bonus « Forme bestiale », absente du web : créée une fois, puis réglable dans l'éditeur.
+        static int AddBeastForm(GameDatabase db)
+        {
+            const string path = "Assets/_Game/Data/PowerUps/beast_form.asset", orb = "Assets/_Game/Art/Pets/BeastFormPickup.prefab";
+            if (System.Array.Exists(db.powerUps, p => p != null && p.id == BeastForm.Id)) return 0;
+            var data = AssetDatabase.LoadAssetAtPath<PowerUpData>(path);
+            if (data == null) { data = ScriptableObject.CreateInstance<PowerUpData>(); AssetDatabase.CreateAsset(data, path); }
+            data.id = BeastForm.Id; data.displayName = "Forme bestiale"; data.colorHex = "#8b3dff"; data.duration = 10f;
+            data.effectDesc = "Deviens la créature : griffes et bond, sans arme";
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(PetPath);
+            if (model != null) // la créature en miniature, qui tourne au-dessus du sol
+            {
+                var root = new GameObject("BeastFormPickup");
+                var visual = (GameObject)PrefabUtility.InstantiatePrefab(model, root.transform);
+                PetController.FitToGround(visual.transform, root.transform, 0.45f);
+                data.modelPrefab = PrefabUtility.SaveAsPrefabAsset(root, orb);
+                Object.DestroyImmediate(root);
+            }
+            EditorUtility.SetDirty(data);
+            ArrayUtility.Add(ref db.powerUps, data);
+            EditorUtility.SetDirty(db);
+            return 1;
+        }
+
+        /// Clips d'un compagnon, repris de son modèle par leur nom. Ne remplit que les champs vides.
+        static AnimationLibrary PetClips(AnimationLibrary current, string libraryPath, string modelPath)
+        {
+            var clips = current != null ? current : AssetDatabase.LoadAssetAtPath<AnimationLibrary>(libraryPath);
             if (clips == null)
             {
                 clips = ScriptableObject.CreateInstance<AnimationLibrary>();
-                AssetDatabase.CreateAsset(clips, PetAnimationsPath);
+                AssetDatabase.CreateAsset(clips, libraryPath);
             }
-            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(PetPath))
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(modelPath))
             {
                 if (!(asset is AnimationClip clip)) continue;
-                if (clip.name.Contains("Walk")) clips.walk = clip;
-                if (clip.name.Contains("Attack")) clips.attack = clip;
+                if (clips.walk == null && clip.name.Contains("Walk")) clips.walk = clip;
+                if (clips.attack == null && clip.name.Contains("Attack")) clips.attack = clip;
+                if (clips.idle == null && clip.name.Contains("Idle")) clips.idle = clip;
             }
             EditorUtility.SetDirty(clips);
-            library.petAnimations = clips;
-            EditorUtility.SetDirty(library);
-            return count + 1;
+            return clips;
         }
 
         static string IconPath(string file) => $"Assets/_Game/Art/UI/Objects/{file}.png";

@@ -178,7 +178,7 @@ namespace Game.Runtime
             var w = FindWeapon(heroWeaponId) ?? fw.FirstOrDefault();
             if (w == null)
             {
-                // Catégorie sans arme (ne devrait pas arriver avec les 15 armes du catalogue couvrant
+                // Catégorie sans arme (ne devrait pas arriver avec les armes du catalogue couvrant
                 // toutes les catégories) : contenu minimal, jamais de plantage.
                 wname.text = "—"; wdesc.text = ""; rarityBadge.text = ""; rating.text = "";
                 carousel.Clear();

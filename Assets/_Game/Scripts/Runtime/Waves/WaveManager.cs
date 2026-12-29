@@ -54,6 +54,11 @@ namespace Game.Runtime
                 IntermissionStarted?.Invoke(config.intermissionSeconds);
                 yield return new WaitForSeconds(config.intermissionSeconds);
                 SpawnWave(CurrentWave);
+                while (alive.Count == 0) // personne n'a pu apparaître : on réessaie, sinon la vague compterait comme gagnée
+                {
+                    yield return new WaitForSeconds(1f);
+                    SpawnWave(CurrentWave);
+                }
                 WaveStarted?.Invoke(CurrentWave);
                 while (alive.Count > 0) yield return null;
                 WaveCleared?.Invoke(CurrentWave);

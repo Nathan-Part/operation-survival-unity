@@ -25,6 +25,9 @@ namespace Game.Runtime
         public float Health { get; private set; }
         public float MaxHealth { get; private set; }
 
+        /// Posé par une monture blindée (robot) : encaisse toute attaque à la place du joueur ; ni soin ni régénération pendant ce temps.
+        [NonSerialized] public Action<float> Armor;
+
         [System.NonSerialized] public ShieldModel shield; // objet plain C# (pas de MonoBehaviour/ScriptableObject), posé en code
         public float incomingMult = 1f;      // killstreak ×0.5, kevlar ×0.7, difficulté (posé par les autres systèmes)
         public bool hardcore;                // posé au Lot 7 (gèle régén PV + bouclier)
@@ -32,6 +35,7 @@ namespace Game.Runtime
         public event Action<float, float> HealthChanged;
         public event Action Died;
         public event Action<float, Vector3> DamagedFrom; // dégâts subis + position monde de l'attaquant (indicateurs directionnels)
+        public event Action<float> Attacked;               // attaque reçue, avant bouclier et réductions (la carrosserie encaisse aussi)
         public event Action<float> HealthLost;            // PV réellement perdus (hors bouclier et dernier souffle, web dmgThisWave)
         public event Action SecondWind;                   // « dernier souffle » : flash de soin HUD
 
@@ -56,6 +60,7 @@ namespace Game.Runtime
 
         public void TakeDamage(float amount, Vector3 sourceWorldPos)
         {
+            Attacked?.Invoke(amount);
             float before = Health;
             TakeDamage(amount);
             if (Health < before) DamagedFrom?.Invoke(amount, sourceWorldPos);
@@ -63,6 +68,7 @@ namespace Game.Runtime
 
         public void TakeDamage(float amount)
         {
+            if (Armor != null) { Armor(amount); return; }
             float now = timeSource();
             if (amount <= 0f || Health <= 0f || now < invulnerableUntil) return;
             lastDamageTime = now;
@@ -93,7 +99,7 @@ namespace Game.Runtime
 
         public void Heal(float amount)
         {
-            if (amount <= 0f || Health <= 0f) return;
+            if (amount <= 0f || Health <= 0f || Armor != null) return;
             Health = Mathf.Min(MaxHealth, Health + amount);
             HealthChanged?.Invoke(Health, MaxHealth);
         }
@@ -107,6 +113,7 @@ namespace Game.Runtime
 
         void Update()
         {
+            if (Armor != null) return;
             shield?.Tick(timeSource(), Time.deltaTime, hardcore);
             TickRegen(Time.deltaTime);
         }

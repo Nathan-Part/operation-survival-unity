@@ -1,6 +1,7 @@
 using Game.Data;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering.Universal;
 
 namespace Game.Runtime.Editor
@@ -74,6 +75,86 @@ namespace Game.Runtime.Editor
             bootstrap.health = health;
             bootstrap.weapon = weapon;
             bootstrap.waveManager = waveManager;
+        }
+
+        /// Départ du joueur au plus près du centre et jusqu'à 6 apparitions autour, toutes joignables à pied (même composante NavMesh).
+        public static bool FindSpawns(Vector3 centerGround, out Vector3 playerPos, out System.Collections.Generic.List<Vector3> spawns, out Vector3 start)
+        {
+            playerPos = start = centerGround; spawns = null;
+            var probes = new System.Collections.Generic.List<Vector3>();
+            TryAddProbe(probes, centerGround, centerGround.y);
+            foreach (float radius in new[] { 6f, 10f, 14f, 18f, 22f, 26f })
+                for (int deg = 0; deg < 360; deg += 30)
+                {
+                    var dir = Quaternion.Euler(0f, deg, 0f) * Vector3.forward;
+                    var pos = new Vector3(centerGround.x, 0f, centerGround.z) + dir * radius;
+                    if (Physics.Raycast(pos + Vector3.up * 60f, Vector3.down, out RaycastHit h, 120f))
+                        TryAddProbe(probes, h.point, centerGround.y);
+                }
+
+            // Regroupement par composante connexe (chemin NavMesh complet vers le représentant).
+            var groups = new System.Collections.Generic.List<System.Collections.Generic.List<Vector3>>();
+            foreach (var probe in probes)
+            {
+                bool placed = false;
+                foreach (var group in groups)
+                {
+                    var path = new NavMeshPath();
+                    if (NavMesh.CalculatePath(group[0], probe, NavMesh.AllAreas, path)
+                        && path.status == NavMeshPathStatus.PathComplete)
+                    { group.Add(probe); placed = true; break; }
+                }
+                if (!placed) groups.Add(new System.Collections.Generic.List<Vector3> { probe });
+            }
+            groups.Sort((a, b) => b.Count - a.Count);
+            var main = groups.Count > 0 ? groups[0] : new System.Collections.Generic.List<Vector3>();
+            if (main.Count < 8)
+            {
+                Debug.LogError($"GameSceneKit: composante NavMesh principale trop petite ({main.Count} sondes / {probes.Count}) — vérifier le bake. Scène NON générée.");
+                return false;
+            }
+
+            // Départ joueur : le point de la composante principale le plus proche du centre.
+            main.Sort((a, b) =>
+                (a - centerGround).sqrMagnitude.CompareTo((b - centerGround).sqrMagnitude));
+            playerPos = main[0] + Vector3.up * 0.6f;
+
+            // Spawns : 6 secteurs de 60° autour du joueur, un point par secteur à 10-30 m
+            // (le plus proche de 16 m), tous garantis joignables (même composante).
+            spawns = new System.Collections.Generic.List<Vector3>();
+            for (int sector = 0; sector < 6; sector++)
+            {
+                Vector3 best = Vector3.zero;
+                float bestScore = float.MaxValue;
+                foreach (var candidate in main)
+                {
+                    Vector3 flat = candidate - main[0];
+                    float dist = new Vector2(flat.x, flat.z).magnitude;
+                    if (dist < 10f || dist > 30f) continue;
+                    float angle = Mathf.Repeat(Mathf.Atan2(flat.z, flat.x) * Mathf.Rad2Deg, 360f);
+                    if ((int)(angle / 60f) != sector) continue;
+                    float score = Mathf.Abs(dist - 16f);
+                    if (score < bestScore) { bestScore = score; best = candidate; }
+                }
+                if (bestScore < float.MaxValue) spawns.Add(best);
+            }
+            if (spawns.Count < 3)
+            {
+                Debug.LogError($"GameSceneKit: seulement {spawns.Count} spawns joignables trouvés — vérifier le bake. Scène NON générée.");
+                return false;
+            }
+            start = main[0];
+            return true;
+        }
+
+        /// Ajoute une sonde si un NavMesh existe à la surface visée : rejette les toits
+        /// (écart de hauteur vs le centre) et la nappe souterraine (mesh loin du sol sondé).
+        static void TryAddProbe(System.Collections.Generic.List<Vector3> probes, Vector3 groundPoint, float centerY)
+        {
+            if (Mathf.Abs(groundPoint.y - centerY) > 3f) return;                       // toit/balcon
+            if (!NavMesh.SamplePosition(groundPoint, out NavMeshHit hit, 2f, NavMesh.AllAreas)) return;
+            if (Mathf.Abs(hit.position.y - groundPoint.y) > 1f) return;                // nappe sous la dalle
+            probes.Add(hit.position);
         }
 
         /// Enregistre la scène dans les Build Settings (rechargement par nom + builds device).

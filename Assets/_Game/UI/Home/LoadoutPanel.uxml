@@ -32,7 +32,22 @@
             <ui:VisualElement name="loadout-item-dog" class="loadout-item">
                 <ui:Label text="Chien de guerre" class="loadout-name" />
                 <ui:Label name="loadout-sub-dog" text="Palier : — pts" class="loadout-sub" />
+                <ui:Button name="loadout-pet" text="Créature ▶" class="loadout-toggle" tooltip="Changer de compagnon" />
                 <ui:Button name="loadout-toggle-dog" text="Choisir — touche 4" class="loadout-toggle" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="loadout-item-raptor" class="loadout-item">
+                <ui:Label text="Raptor monture" class="loadout-name" />
+                <ui:Label name="loadout-sub-raptor" text="Palier : — pts" class="loadout-sub" />
+                <ui:Label text="30 s · une fois par vague" class="loadout-sub" />
+                <ui:Button name="loadout-toggle-raptor" text="Choisir — touche 5" class="loadout-toggle" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="loadout-item-exosuit" class="loadout-item">
+                <ui:Label text="Robot EXOSUIT MK-II" class="loadout-name" />
+                <ui:Label name="loadout-sub-exosuit" text="Palier : — pts" class="loadout-sub" />
+                <ui:Label text="25 s · une fois par vague" class="loadout-sub" />
+                <ui:Button name="loadout-toggle-exosuit" text="Choisir — touche 6" class="loadout-toggle" />
             </ui:VisualElement>
         </ui:VisualElement>
 

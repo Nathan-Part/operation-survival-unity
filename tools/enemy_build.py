@@ -202,8 +202,11 @@ def weights(v, f, P, seps, names, cfg):
         w[:, N[n]] = cum*(1-nxt); cum = cum*nxt
     # jambes
     hip = (P['LeftUpLeg'][1]+P['RightUpLeg'][1])/2; crotch = fcrotch(v, hip); hh = cfg.get('hipblend', .10)
-    leg = 1-smooth(hip-hh, hip+hh*.6, y); lr = smooth(-.035, .035, x)
-    lr = np.where(y < crotch-.01, (x > 0).astype(float), lr); w *= (1-leg)[:, None]
+    leg = 1-smooth(hip-hh, hip+hh*.6, y); lr = smooth(*((-.10, .10) if cfg.get('skirt') else (-.035, .035)), x)
+    lr = np.where(y < crotch-.01, (x > 0).astype(float), lr)
+    if cfg.get('skirt'): leg = leg*(1-.45*smooth(crotch, hip, y))     # jupe : retenue par le bassin, sinon elle gonfle quand les jambes s'écartent
+    w *= (1-leg)[:, None]
+    if cfg.get('skirt'): h = leg < 1; w[h & (y < hip-hh)] = 0; w[h & (y < hip-hh), N['Hips']] = (1-leg)[h & (y < hip-hh)]
     for s, m in (('Left', leg*lr), ('Right', leg*(1-lr))):
         kn, an, to = [P[s+a] for a in ('Leg', 'Foot', 'ToeBase')]
         a = 1-smooth(kn[1]-.06, kn[1]+.06, y); c = 1-smooth(an[1]-.045, an[1]+.035, y); d = smooth(to[2]-.03, to[2]+.03, z)*c
@@ -241,23 +244,26 @@ def texture(V, v, f, n, uv, W, cfg):
     r = np.clip(.06-tot, 0, .06)
     for view, sg in (('front', 1), ('back', -1)):
         c = V.v[view]; a, b = V.px(view, x, y, z); w = r*(.5+.5*np.clip(sg*nn[..., 2]*3, -1, 1)); col += bake.sample(c['ext'], a, b)*w[..., None]; tot += w
-    t = np.clip(col/np.maximum(tot, 1e-6)[..., None], 0, 255); t = bake.dilate_tex(t, m)
+    t = np.clip(col/np.maximum(tot, 1e-6)[..., None], 0, 255)
+    if 'nobg' in cfg:                       # restes du fond gris de l'image entre les jambes -> tissu
+        bg = nd.binary_opening((t.min(-1) > 115) & (np.ptp(t, axis=-1) < 28), iterations=2); bg = nd.binary_dilation(bg, iterations=8) & (t.min(-1) > 85) & (np.ptp(t, axis=-1) < 30); t[bg] = cfg['nobg']
+    t = bake.dilate_tex(t, m)
     t = np.clip(t, 0, 255).astype('u1'); cv2.imwrite(f'{W}/tex.jpg', t[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 90]); return t
 
 def transforms(P, J, names, ibm, cfg):
     """Affine image -> pose de repos du squelette, par os."""
-    s = 1.66/HEIGHT; A = {}
+    s = 1.66/HEIGHT; A = {}; bulk = cfg.get('bulk', 1.); bulkarm = cfg.get('bulkarm', bulk)     # carrure : épaisseur seule, longueurs inchangées
     def aff(R, a, b): M = np.eye(4); M[:3, :3] = R; M[:3, 3] = b-R @ a; return M
     chain = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head']
     for i, n in enumerate(chain):
         nx = chain[i+1] if i+1 < len(chain) else 'head_end'
         sy = (J[nx][1]-J[n][1])/(P[nx][1]-P[n][1]) if n != 'Head' else s
-        A[n] = aff(np.diag([s, sy, s]), P[n], J[n]*[0, 1, 1]+[.004, 0, 0])
+        A[n] = aff(np.diag([s*bulk, sy, s*bulk]) if n not in ('neck', 'Head') else np.diag([s, sy, s]), P[n], J[n]*[0, 1, 1]+[.004, 0, 0])
     A['head_end'] = A['headfront'] = A['Head']
     for sd in ('Left', 'Right'):
         for a, b in (('UpLeg', 'Leg'), ('Leg', 'Foot'), ('Arm', 'ForeArm'), ('ForeArm', 'Hand')):
             p, q, r, t = P[sd+a], P[sd+b], J[sd+a], J[sd+b]; d = unit(q-p); g = np.linalg.norm(t-r)/np.linalg.norm(q-p)
-            S = s*(np.eye(3)-np.outer(d, d))+g*np.outer(d, d); A[sd+a] = aff(rot_between(q-p, t-r) @ S, p, r)
+            S = s*(bulkarm if 'Arm' in a else bulk)*(np.eye(3)-np.outer(d, d))+g*np.outer(d, d); A[sd+a] = aff(rot_between(q-p, t-r) @ S, p, r)
         h = unit(P[sd+'_tip']-P[sd+'Hand']); R = rot_between(P[sd+'Hand']-P[sd+'ForeArm'], J[sd+'Hand']-J[sd+'ForeArm']); A[sd+'Hand'] = aff(R*s, P[sd+'Hand'], J[sd+'Hand'])
         A[sd+'Shoulder'] = aff(np.eye(3)*s, P[sd+'Arm'], J[sd+'Arm'])
         ft = np.diag([s, J[sd+'Foot'][1]/P[sd+'Foot'][1], s]); A[sd+'Foot'] = A[sd+'ToeBase'] = aff(ft, P[sd+'Foot'], J[sd+'Foot'])

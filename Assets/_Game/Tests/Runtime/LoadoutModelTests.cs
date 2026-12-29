@@ -21,6 +21,18 @@ namespace Game.Runtime.Tests
         }
 
         [Test]
+        public void Locked_KeepsPointsButWaitsForNextWave()
+        {
+            var m = Make();
+            for (int i = 0; i < 6; i++) m.OnKill();
+            m.Lock("mine");
+            Assert.IsFalse(m.TryConsume("mine"));
+            Assert.AreEqual(1f, m.Fill("mine"));
+            m.Unlock("mine");
+            Assert.IsTrue(m.TryConsume("mine"));
+        }
+
+        [Test]
         public void Consume_ResetsGauge()
         {
             var m = Make();

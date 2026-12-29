@@ -16,16 +16,19 @@ namespace Game.Runtime
 
         /// Réglé par le Lot 3 (T24, mode hardcore) — désactive le medkit. Par défaut false.
         public bool Hardcore;
+        public GadgetController Gadgets { get; private set; }
 
         public void Init(GameDatabase db, MetaProgress meta, Camera cam, WaveManager waves, PlayerHealth playerHealth)
         {
             this.db = db; this.meta = meta; this.cam = cam; this.waves = waves; this.playerHealth = playerHealth;
             byKey = new Dictionary<string, ConsumableData>();
             foreach (var c in db.consumables) if (c != null && !string.IsNullOrEmpty(c.key)) byKey[c.key] = c;
+            Gadgets = gameObject.AddComponent<GadgetController>();
+            Gadgets.Init(playerHealth, waves, cam);
         }
 
-        public bool HasStock(string key) =>
-            meta.Data.consumables.TryGetValue(key, out int n) && n > 0;
+        public bool HasStock(string key) => Stock(key) > 0;
+        public int Stock(string key) => meta.Data.consumables.TryGetValue(key, out int n) ? n : 0;
 
         public void Throw(string key)
         {
@@ -46,6 +49,16 @@ namespace Game.Runtime
             playerHealth.Heal(30f); // web: MEDKIT_HEAL=30
         }
 
+        /// Gadgets (cellule, drone, scanner, balise) : une unité dépensée seulement si l'effet a lieu.
+        public void UseGadget(string key)
+        {
+            if (!byKey.TryGetValue(key, out var data)) return;
+            bool paid = Gadgets.NeedsStock(key);
+            if (paid && !HasStock(key)) return;
+            if (!Gadgets.TryUse(data, Hardcore) || !paid) return;
+            meta.Data.consumables[key]--; meta.Persist();
+        }
+
         void Detonate(string key, ConsumableData d, Vector3 point)
         {
             switch (key)
@@ -53,6 +66,7 @@ namespace Game.Runtime
                 case "frag":
                 case "sticky":
                     AreaDamage.Apply(waves.Alive, point, d.radius, d.damage);
+                    BlastEffect.Spawn(point + Vector3.up * 0.4f, d.radius);
                     break;
                 case "molotov":
                     // Flaque de feu : visuel via GroundZoneEffect (pas de cible joueur ici),

@@ -75,7 +75,8 @@ namespace Game.Runtime
             }
 
             itemName.text = selected.displayName.ToUpperInvariant();
-            itemDetail.text = $"Possédé : {Stock(selected)}";
+            string touch = GadgetController.KeyLabel(selected.key);
+            itemDetail.text = $"Possédé : {Stock(selected)}" + (touch != null ? $" · Touche {touch}" : "");
             ShopTiles.SetBuy(action, selected.price, save.money);
             showcase?.Show("consumable:" + selected.key, selected.modelPrefab, Quaternion.identity, ViewFraction);
         }

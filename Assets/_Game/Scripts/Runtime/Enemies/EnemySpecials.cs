@@ -112,18 +112,7 @@ namespace Game.Runtime
         /// Éclair d'explosion partagé (bomber, barils).
         public static void ExplosionFlash(Vector3 position, float radius) => SpawnBlastVisual(position, radius);
 
-        static void SpawnBlastVisual(Vector3 position, float radius)
-        {
-            var blast = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            blast.name = "Explosion";
-            Destroy(blast.GetComponent<Collider>());
-            blast.transform.position = position + Vector3.up;
-            blast.transform.localScale = Vector3.one * radius * 1.4f;
-            var renderer = blast.GetComponent<Renderer>();
-            renderer.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { color = new Color(1f, 0.55f, 0.1f, 0.6f) };
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            Destroy(blast, 0.2f);
-        }
+        static void SpawnBlastVisual(Vector3 position, float radius) => BlastEffect.Spawn(position + Vector3.up * 0.5f, radius);
 
         void SetSpeedMult(float mult)
         {

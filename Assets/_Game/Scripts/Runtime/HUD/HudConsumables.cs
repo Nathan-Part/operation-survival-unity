@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Game.Runtime
 {
-    /// Stocks des 7 consommables (haut-gauche, parité web hud.png) : une ligne icone+quantite par
+    /// Stocks des 11 consommables (haut-gauche, parité web hud.png) : une ligne icone+quantite par
     /// consommable, lue chaque frame depuis le save persistant (cout nul, valeurs rares).
     /// Playtest Phase 5.1 (2026-07-09) : remplace l'ancienne ligne unique "B:14  N:8  H:5 ..." (relevee
     /// par Nathan comme un libelle de debug, cf. bug-entity.png) par des lignes lisibles empilees.
@@ -16,7 +16,8 @@ namespace Game.Runtime
         static readonly (string key, string glyph, string label)[] Slots =
         {
             ("frag", "Grenade", "B"), ("flashbang", "Flash", "N"), ("smoke", "Fumigène", "H"), ("sticky", "Collante", "J"),
-            ("molotov", "Molotov", "K"), ("emp", "EMP", "O"), ("medkit", "Medkit", "Z")
+            ("molotov", "Molotov", "K"), ("emp", "EMP", "O"), ("medkit", "Medkit", "Z"),
+            ("energy-cell", "Cellule", "7"), ("repair-drone", "Drone", "8"), ("scanner", "Scanner", "9"), ("teleport-beacon", "Balise", "0")
         };
 
         MetaProgress meta;

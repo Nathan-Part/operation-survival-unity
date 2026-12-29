@@ -32,8 +32,9 @@ namespace Game.Data.Rules
         // Rang lettre de fin de partie (écran de mort riche, Phase 5.1) — DISTINCT de TitleFor/
         // CanPrestige ci-dessus (rangs XP par tranche de 5 niveaux) : celui-ci évalue une seule run,
         // pas la progression du compte. web: rankScore/runRank (main.js:2588-2606).
+        // Écart voulu avec le web : la précision n'a son plein poids qu'à partir de 5 éliminations.
         public static int RunRankScore(int kills, float accuracy, int wave) =>
-            UnityEngine.Mathf.RoundToInt(kills * 3f + accuracy * 100f * 2f + wave * 10f);
+            UnityEngine.Mathf.RoundToInt(kills * 3f + accuracy * 100f * 2f * UnityEngine.Mathf.Min(1f, kills / 5f) + wave * 10f);
 
         public static char RunRank(int kills, float accuracy, int wave)
         {

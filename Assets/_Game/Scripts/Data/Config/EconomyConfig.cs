@@ -30,6 +30,8 @@ namespace Game.Data
         public int carepackage;
         public int turret;
         public int airstrike;
+        public int raptor = 1500; // monture, absente du web
+        public int exosuit = 2000; // robot à piloter, absent du web
     }
 
     [CreateAssetMenu(menuName = "Game/Config/Economy Config", fileName = "EconomyConfig")]

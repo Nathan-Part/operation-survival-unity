@@ -10,7 +10,8 @@ namespace Game.Runtime
         static readonly (string key, string label, string keyLabel)[] AllSlots =
         {
             ("turret", "Tourelle", "L"), ("mine", "Mine", "Y"), ("airstrike", "Frappe aérienne", "U"),
-            ("carepackage", "Colis", "I"), ("dog", "Chien", "4"),
+            ("carepackage", "Colis", "I"), ("dog", "Chien", "4"), ("raptor", "Raptor", "5"),
+            ("exosuit", "Exosuit", "6"),
         };
 
         LoadoutController loadout;
@@ -84,7 +85,8 @@ namespace Game.Runtime
                 string key = keys[i];
                 fills[i].anchorMax = new Vector2(loadout.Model.Fill(key), 1f);
                 bool ready = loadout.Model.IsReady(key);
-                labels[i].text = ready ? $"{displayLabels[i]} — PRÊT" : displayLabels[i];
+                bool waiting = loadout.Model.IsLocked(key) && loadout.Model.Fill(key) >= 1f;
+                labels[i].text = ready ? $"{displayLabels[i]} — PRÊT" : waiting ? $"{displayLabels[i]} — VAGUE SUIVANTE" : displayLabels[i];
             }
         }
     }

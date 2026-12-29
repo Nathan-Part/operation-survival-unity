@@ -59,6 +59,14 @@ namespace Game.Data.Tests
             Assert.AreEqual(230, RankRules.RunRankScore(20, 0.5f, 7)); // 60 + 100 + 70
         }
 
+        // Un tir réussi puis la mort ne vaut pas un S : la précision compte en entier à partir de 5 éliminations.
+        [Test]
+        public void RunRank_OneLuckyKill_IsNotTopRank()
+        {
+            Assert.AreEqual('C', RankRules.RunRank(1, 1f, 1));   // 3 + 40 + 10
+            Assert.AreEqual('S', RankRules.RunRank(5, 1f, 1));   // 15 + 200 + 10
+        }
+
         // Seuils exacts S≥200 / A≥120 / B≥70 / C≥30 / D (main.js:2596-2603) — testés PILE à la borne
         // (via vague×10, entier exact, pas de flou flottant).
         [Test]

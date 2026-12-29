@@ -16,7 +16,7 @@ namespace Game.Runtime
             if (Time.time < armedAt) return;
             foreach (var e in waves.Alive)
                 if (e != null && !e.IsDead && Vector3.Distance(transform.position, e.transform.position) <= DetectR)
-                { AreaDamage.Apply(waves.Alive, transform.position, ExplodeR, Damage); Destroy(gameObject); return; }
+                { AreaDamage.Apply(waves.Alive, transform.position, ExplodeR, Damage); BlastEffect.Spawn(transform.position + Vector3.up * 0.4f, ExplodeR); Destroy(gameObject); return; }
         }
     }
 }

@@ -40,6 +40,8 @@ namespace Game.Runtime
             new LoadoutTile("airstrike", "U"),
             new LoadoutTile("carepackage", "I"),
             new LoadoutTile("dog", "4"),
+            new LoadoutTile("raptor", "5"),
+            new LoadoutTile("exosuit", "6"),
         };
 
         // [SerializeField] : mêmes raisons que MapPanelController/SettingsPanelController —
@@ -53,6 +55,7 @@ namespace Game.Runtime
         bool wired;
 
         readonly Dictionary<string, Label> subLabels = new Dictionary<string, Label>();
+        Button petButton;
         readonly Dictionary<string, Button> toggleButtons = new Dictionary<string, Button>();
 
         /// N'assigne QUE les références (pas de câblage ici) — voir le commentaire équivalent sur
@@ -88,6 +91,7 @@ namespace Game.Runtime
                 frame = new TacticalModalFrame { name = "loadout-frame" };
                 panel.Add(frame);
             }
+            frame.style.maxWidth = 1130; // quatre cartes par rangée
             var container = frame.Content;
             container.Clear();
             panelAsset.CloneTree(container);
@@ -108,6 +112,9 @@ namespace Game.Runtime
                 button.clicked += () => Toggle(key);
             }
 
+            petButton = container.Q<Button>("loadout-pet");
+            if (petButton != null) petButton.clicked += NextPet;
+
             var backButton = container.Q<Button>("loadout-back");
             backButton.clicked += () => home?.CloseActivePanel();
 
@@ -123,6 +130,15 @@ namespace Game.Runtime
             Render(meta.Data);
         }
 
+        /// Compagnon suivant (créature, chien robot…) : même bonus, seule l'apparence change.
+        void NextPet()
+        {
+            if (meta == null || meta.Data == null || db == null || db.placeholders == null) return;
+            meta.Data.selectedPet = db.placeholders.NextPet(meta.Data.selectedPet);
+            meta.Persist();
+            Render(meta.Data);
+        }
+
         /// Rendu idempotent (peut être rejoué à volonté, aucune mutation ici) — appelé après chaque
         /// changement et à l'ouverture du panneau (HomeController) pour refléter l'état le plus
         /// récent : palier lu depuis EconomyConfig (jamais figé en dur), état choisi/non choisi de
@@ -132,6 +148,8 @@ namespace Game.Runtime
             if (save == null || db == null || db.economyConfig == null || subLabels.Count == 0) return;
 
             var thresholds = db.economyConfig.loadoutThresholds;
+            if (petButton != null && db.placeholders != null)
+                petButton.text = $"{db.placeholders.ResolvePet(save.selectedPet).displayName} ▶";
 
             foreach (var tile in Tiles)
             {
@@ -151,6 +169,8 @@ namespace Game.Runtime
             "airstrike" => thresholds.airstrike,
             "carepackage" => thresholds.carepackage,
             "dog" => thresholds.dog,
+            "raptor" => thresholds.raptor,
+            "exosuit" => thresholds.exosuit,
             _ => 0,
         };
     }

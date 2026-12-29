@@ -18,6 +18,7 @@ namespace Game.Runtime
             CalloutEvents.Raise("FRAPPE AÉRIENNE");
             yield return new WaitForSeconds(1f);            // délai d'arrivée
             AreaDamage.Apply(waves.Alive, target, 5f, 150f); // web: AIRSTRIKE_TARGET_R=5, DMG=150
+            BlastEffect.Spawn(target + Vector3.up * 0.6f, 5f);
         }
     }
 }

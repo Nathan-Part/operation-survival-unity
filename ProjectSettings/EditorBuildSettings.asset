@@ -17,5 +17,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Game/Scenes/Utopia.unity
     guid: ff80b0d9db1eb2d4ca78d2800f002a56
+  - enabled: 1
+    path: Assets/_Game/Scenes/Urban.unity
+    guid: f0e4177f0a808d5478ac219b507db0ed
+  - enabled: 1
+    path: Assets/_Game/Scenes/Orion.unity
+    guid: 2d6f3a5a00341aa46960f470ac90fe92
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

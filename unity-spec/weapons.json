@@ -71,6 +71,18 @@
     { "id": "phantom_blade", "name": "Lame Fantôme", "category": "melee", "rarity": "epique", "price": 1200, "melee": true,
       "desc": "Lame spectrale ultra-rapide. Frappe avant qu'on la voie.",
       "stats": { "mag": 1, "cooldown": 0.40, "reload": 0, "dmgMult": 5.0, "recoil": 0 },
+      "assets": { "model": null, "icon": null } },
+    { "id": "hades", "name": "HADES-7", "category": "assault", "rarity": "legendaire", "price": 2400,
+      "desc": "Fusil d'assaut tactique d'élite. Précis, stable, prêt pour chaque mission.",
+      "stats": { "mag": 30, "cooldown": 0.095, "reload": 1.1, "dmgMult": 1.45, "recoil": 0.8, "range": 75 },
+      "assets": { "model": null, "icon": null } },
+    { "id": "ember", "name": "Ember-6", "category": "smg", "rarity": "legendaire", "price": 2600,
+      "desc": "Réacteur incandescent sous carbone violet. Il crache un déluge de braises.",
+      "stats": { "mag": 36, "cooldown": 0.06, "reload": 1.4, "dmgMult": 0.85, "recoil": 0.7, "range": 38 },
+      "assets": { "model": null, "icon": null } },
+    { "id": "aeterna", "name": "Aeterna C1", "category": "lmg", "rarity": "legendaire", "price": 3200,
+      "desc": "Lance-photons à sphère d'énergie. Lourd, lumineux et implacable.",
+      "stats": { "mag": 40, "cooldown": 0.11, "reload": 2.6, "dmgMult": 1.15, "recoil": 1.3, "range": 85 },
       "assets": { "model": null, "icon": null } }
   ]
 }

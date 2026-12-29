@@ -42,6 +42,7 @@ namespace Game.Runtime
             if (powerups == null) return;
             if (Vector3.Distance(transform.position, powerups.transform.position) > PowerUpRuntime.PickupR) return;
 
+            if (!powerups.CanTake(data.id)) return;
             powerups.Activate(data.id, data.duration, data.isInstant);
             CalloutEvents.Raise($"POWER-UP : {data.displayName}");
             Destroy(gameObject);

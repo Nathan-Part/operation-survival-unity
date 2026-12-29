@@ -17,8 +17,18 @@ namespace Game.Runtime
 
         public void SetTrigger(string key, Action spawn) => triggers[key] = spawn; // branché par SliceBootstrap (T13-15)
 
+        readonly Dictionary<string, Func<bool>> conditional = new Dictionary<string, Func<bool>>();
+
+        /// Bonus qui peut être refusé (pas de place, déjà monté…) : les points ne sont dépensés que si `spawn` répond vrai.
+        public void SetTriggerIf(string key, Func<bool> spawn) => conditional[key] = spawn;
+
         public void TryTrigger(string key)
         {
+            if (Model != null && conditional.TryGetValue(key, out var spawn))
+            {
+                if (Model.IsReady(key) && spawn()) Model.Reset(key); // `spawn` a pu verrouiller le bonus
+                return;
+            }
             if (Model == null || !triggers.ContainsKey(key)) return;
             if (Model.TryConsume(key)) triggers[key]?.Invoke();
         }

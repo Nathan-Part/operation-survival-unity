@@ -550,7 +550,7 @@
    Parité modal-map.png (2026-07-10) : tout centré, titre condensé énorme + souligné violet,
    tuiles blanches avec carré-icône carte indigo. */
 .map-card {
-    width: 520px;
+    width: 780px;
     align-items: center;
 }
 
@@ -625,9 +625,11 @@
 }
 
 .map-thumb-urban {
-    /* Pas d'art dédié tant que la map n'est pas livrée (MapRules.IsAvailable == false) :
-       reprend explicitement le fond neutre de .map-thumb en attendant une vignette réelle. */
-    background-color: rgba(255, 255, 255, 0.08);
+    background-image: url("/Assets/_Game/Art/UI/map-urban.jpg");
+}
+
+.map-thumb-orion {
+    background-image: url("/Assets/_Game/Art/UI/map-orion.jpg");
 }
 
 .map-name {
@@ -663,17 +665,17 @@
 
 /* Panneau Série de points / loadout (Task 10, contenu cloné depuis LoadoutPanel.uxml dans #loadout-panel). */
 .loadout-card {
-    width: 620px;
+    width: 1060px; /* 7 cartes sur deux rangées, lisibles au téléphone */
 }
 
 .loadout-grid {
     flex-direction: row;
     flex-wrap: wrap;
-    justify-content: flex-start;
+    justify-content: center;
 }
 
 .loadout-item {
-    width: 180px;
+    width: 234px;
     background-color: rgba(255, 255, 255, 0.05);
     border-radius: 10px;
     border-width: 1px;
@@ -685,16 +687,16 @@
 
 .loadout-name {
     color: var(--color-text);
-    font-size: 14px;
+    font-size: 19px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }
 
 .loadout-sub {
     color: var(--color-text-dim);
-    font-size: 11px;
+    font-size: 15px;
     margin-top: 2px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
 }
 
 .loadout-toggle {
@@ -703,8 +705,8 @@
     border-color: var(--color-border);
     border-radius: 8px;
     color: var(--color-text);
-    padding: 6px 10px;
-    font-size: 11px;
+    padding: 9px 12px;
+    font-size: 16px;
 }
 
 .loadout-toggle.toggle-on {

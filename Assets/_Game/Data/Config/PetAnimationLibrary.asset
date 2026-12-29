@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b87353e20ce2d10428b3fb8ac41f91e3, type: 3}
   m_Name: PetAnimationLibrary
   m_EditorClassIdentifier: Game.Data::Game.Data.AnimationLibrary
-  idle: {fileID: 0}
+  idle: {fileID: 8513874004014098567, guid: 96a6a9487fdf4d74bbe3dee9742e564f, type: 3}
   walk: {fileID: -7890052209817688960, guid: 96a6a9487fdf4d74bbe3dee9742e564f, type: 3}
   run: {fileID: 0}
   attack: {fileID: -1651242626913205045, guid: 96a6a9487fdf4d74bbe3dee9742e564f, type: 3}

@@ -109,7 +109,7 @@ namespace Game.Runtime
             if (brain.State == EnemyState.Dead) return;
             if (IsSuppressed) { agent.isStopped = true; return; }
             float dt = Time.deltaTime * TimeScale;
-            float dist = Vector3.Distance(transform.position, player.position);
+            float dist = Vehicle.PerceivedDistance(Vector3.Distance(transform.position, player.position), data.melee);
             var state = brain.Tick(dt, dist, HasLineOfSight());
             attackTimer -= dt;
 
@@ -142,10 +142,12 @@ namespace Game.Runtime
         {
             if (!agent.isOnNavMesh) return;
             agent.isStopped = false;
-            if (hasPatrolTarget && (agent.pathPending || agent.remainingDistance > 0.6f)) return;
+            // Arrivé = à sa distance d'arrêt (jusqu'à 6 m pour un tireur) ; sans chemin, on choisit un autre point.
+            float arrival = Mathf.Max(0.6f, agent.stoppingDistance + 0.2f);
+            if (hasPatrolTarget && (agent.pathPending || (agent.hasPath && agent.remainingDistance > arrival))) return;
             float r = stats.detectRadius + UnityEngine.Random.value * 8f;
             float a = UnityEngine.Random.value * Mathf.PI * 2f;
-            Vector3 target = player.position + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
+            Vector3 target = Vehicle.ChasePoint(player.position) + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r);
             if (UnityEngine.AI.NavMesh.SamplePosition(target, out var navHit, 4f, UnityEngine.AI.NavMesh.AllAreas))
             {
                 agent.SetDestination(navHit.position);
@@ -161,10 +163,11 @@ namespace Game.Runtime
             if (repathTimer > 0f) return;
             repathTimer = RepathInterval;
             if (!agent.isOnNavMesh) return;
-            if (UnityEngine.AI.NavMesh.SamplePosition(player.position, out var navHit, 2f, UnityEngine.AI.NavMesh.AllAreas))
+            Vector3 goal = Vehicle.ChasePoint(player.position);
+            if (UnityEngine.AI.NavMesh.SamplePosition(goal, out var navHit, 2f, UnityEngine.AI.NavMesh.AllAreas))
                 agent.SetDestination(navHit.position);
             else
-                agent.SetDestination(player.position); // repli : l'agent ira au plus proche joignable
+                agent.SetDestination(goal); // repli : l'agent ira au plus proche joignable
         }
 
         /// Ligne de vue vers le joueur (yeux ~1,5 m -> torse ~1 m) : un obstacle entre les
@@ -177,7 +180,7 @@ namespace Game.Runtime
             float len = dir.magnitude;
             if (len < 0.01f) return true;
             if (Physics.Raycast(origin, dir / len, out RaycastHit rh, len))
-                return rh.transform == player || rh.transform.IsChildOf(player);
+                return rh.transform == player || rh.transform.IsChildOf(player) || Vehicle.ShieldsPlayer(rh.transform);
             return true;
         }
 

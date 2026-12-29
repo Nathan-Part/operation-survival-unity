@@ -75,7 +75,11 @@
       { "key": "sticky",    "name": "Grenade collante",  "price": 150, "damage": 180, "radius": 3, "fuseSeconds": 2, "effectSeconds": 0, "throwSpeed": 10, "maxStock": 1, "assets": { "icon": "sticky" } },
       { "key": "molotov",   "name": "Molotov",           "price": 120, "damage": 6, "radius": 3, "fuseSeconds": 0, "effectSeconds": 5, "throwSpeed": 9, "maxStock": 1, "assets": { "icon": "molotov" } },
       { "key": "emp",       "name": "EMP",               "price": 150, "damage": 0, "radius": 6, "fuseSeconds": 0, "effectSeconds": 4, "throwSpeed": 9, "maxStock": 1, "assets": { "icon": "emp" } },
-      { "key": "medkit",    "name": "Trousse de soin",   "price": 80,  "damage": 30, "radius": 0, "fuseSeconds": 0, "effectSeconds": 0, "throwSpeed": 0, "maxStock": 3, "assets": { "icon": "heart" } }
+      { "key": "medkit",    "name": "Trousse de soin",   "price": 80,  "damage": 30, "radius": 0, "fuseSeconds": 0, "effectSeconds": 0, "throwSpeed": 0, "maxStock": 3, "assets": { "icon": "heart" } },
+      { "key": "energy-cell", "name": "Cellule d'énergie", "price": 90, "damage": 25, "radius": 0, "fuseSeconds": 0, "effectSeconds": 0, "throwSpeed": 0, "maxStock": 3, "assets": { "icon": "energy" } },
+      { "key": "repair-drone", "name": "Drone de réparation", "price": 180, "damage": 2.5, "radius": 0, "fuseSeconds": 0, "effectSeconds": 20, "throwSpeed": 0, "maxStock": 1, "assets": { "icon": "drone" } },
+      { "key": "scanner", "name": "Scanner", "price": 100, "damage": 0, "radius": 30, "fuseSeconds": 0, "effectSeconds": 6, "throwSpeed": 0, "maxStock": 2, "assets": { "icon": "scanner" } },
+      { "key": "teleport-beacon", "name": "Balise de téléportation", "price": 200, "damage": 0, "radius": 0, "fuseSeconds": 0, "effectSeconds": 0, "throwSpeed": 0, "maxStock": 1, "assets": { "icon": "beacon" } }
     ]
   },
   "dances": {

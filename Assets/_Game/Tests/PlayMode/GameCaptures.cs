@@ -16,6 +16,8 @@ namespace Game.Runtime.PlayTests
         const string Out = "tools/work/cap";
 
         [UnityTest, Timeout(180000)] public IEnumerator Utopia() => Play("Utopia");
+        [UnityTest, Timeout(180000)] public IEnumerator Urban() => Play("Urban");
+        [UnityTest, Timeout(180000)] public IEnumerator Orion() => Play("Orion");
         [UnityTest, Timeout(180000)] public IEnumerator Slice() => Play("Slice");
 
         /// Accueil et boutique tels que vus en Play : accueil-*.png
@@ -39,10 +41,13 @@ namespace Game.Runtime.PlayTests
             home.OpenPanel("shop");
             yield return new WaitForSeconds(1f);
             yield return HomeShot("accueil-boutique", ui, world);
+            home.OpenPanel("map");
+            yield return new WaitForSeconds(1f);
+            yield return HomeShot("accueil-terrains", ui, world);
             Camera.main.targetTexture = null;
         }
 
-        static IEnumerator HomeShot(string name, RenderTexture ui, RenderTexture world)
+        internal static IEnumerator HomeShot(string name, RenderTexture ui, RenderTexture world)
         {
             yield return null; // WaitForEndOfFrame ne revient jamais en mode batch
             Color[] a = Read(world), b = Read(ui);
@@ -93,7 +98,7 @@ namespace Game.Runtime.PlayTests
         }
 
         /// Un canvas « overlay » n'est pas rendu par Camera.Render : on l'attache à la caméra le temps du cliché.
-        static IEnumerator Shot(string name)
+        internal static IEnumerator Shot(string name)
         {
             var cam = Camera.main;
             var canvases = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None);

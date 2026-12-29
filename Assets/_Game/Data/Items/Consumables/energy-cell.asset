@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef38a8bd7463c5841995d6b8a124f4d1, type: 3}
+  m_Name: energy-cell
+  m_EditorClassIdentifier: Game.Data::Game.Data.ConsumableData
+  key: energy-cell
+  displayName: "Cellule d'\xE9nergie"
+  price: 90
+  iconName: energy
+  damage: 25
+  radius: 0
+  fuseSeconds: 0
+  effectSeconds: 0
+  throwSpeed: 0
+  maxStock: 3
+  icon: {fileID: 21300000, guid: fee946e2bef4496083c91e1311a2c341, type: 3}
+  modelPrefab: {fileID: -4141125389251675784, guid: 0267cee951715e24c9dc7e25cf2b107b, type: 3}

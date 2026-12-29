@@ -30,8 +30,12 @@
                 <ui:VisualElement class="howto-key-row"><ui:Label text="Ramasser l'arme d'un cadavre" class="howto-key-action" /><ui:Label text="G" class="howto-key-kbd" /></ui:VisualElement>
                 <ui:VisualElement class="howto-key-row"><ui:Label text="Arc de grenade · N flashbang · H fumigène · J collante · K molotov · O EMP" class="howto-key-action" /><ui:Label text="B (maintien)" class="howto-key-kbd" /></ui:VisualElement>
                 <ui:VisualElement class="howto-key-row"><ui:Label text="Trousse de soin" class="howto-key-action" /><ui:Label text="Z" class="howto-key-kbd" /></ui:VisualElement>
+                <ui:VisualElement class="howto-key-row"><ui:Label text="Gadgets : cellule d'énergie / drone / scanner / balise" class="howto-key-action" /><ui:Label text="7 / 8 / 9 / 0" class="howto-key-kbd" /></ui:VisualElement>
                 <ui:VisualElement class="howto-key-row"><ui:Label text="Mode auto/burst · P semi-auto" class="howto-key-action" /><ui:Label text="T" class="howto-key-kbd" /></ui:VisualElement>
-                <ui:VisualElement class="howto-key-row"><ui:Label text="Loadout : claymore / tourelle / frappe aérienne / caisse / chien" class="howto-key-action" /><ui:Label text="Y \ L \ U \ I \ 4" class="howto-key-kbd" /></ui:VisualElement>
+                <ui:VisualElement class="howto-key-row"><ui:Label text="Loadout : claymore / tourelle / frappe aérienne / caisse / chien / raptor / robot" class="howto-key-action" /><ui:Label text="Y \ L \ U \ I \ 4 \ 5 \ 6" class="howto-key-kbd" /></ui:VisualElement>
+                <ui:VisualElement class="howto-key-row"><ui:Label text="Sur le raptor : mordre · 5 pour descendre" class="howto-key-action" /><ui:Label text="X" class="howto-key-kbd" /></ui:VisualElement>
+                <ui:VisualElement class="howto-key-row"><ui:Label text="Robot EXOSUIT : monter/sortir · canon E · poing X" class="howto-key-action" /><ui:Label text="Tab" class="howto-key-kbd" /></ui:VisualElement>
+                <ui:VisualElement class="howto-key-row"><ui:Label text="Forme bestiale (bonus) : griffes au tir · bond" class="howto-key-action" /><ui:Label text="C" class="howto-key-kbd" /></ui:VisualElement>
                 <ui:VisualElement class="howto-key-row"><ui:Label text="Danses" class="howto-key-action" /><ui:Label text="1 / 2 / 3" class="howto-key-kbd" /></ui:VisualElement>
                 <ui:VisualElement class="howto-key-row"><ui:Label text="Changer de vue 1ʳᵉ/3ᵉ personne" class="howto-key-action" /><ui:Label text="V" class="howto-key-kbd" /></ui:VisualElement>
                 <ui:VisualElement class="howto-key-row"><ui:Label text="Couper le son · Échap : pause / fermer les panneaux" class="howto-key-action" /><ui:Label text="M" class="howto-key-kbd" /></ui:VisualElement>
@@ -135,6 +139,12 @@
                 <ui:Label text="Molotov [K] — 1 en stock, embrase une zone au sol pendant 5s (dégâts périodiques)." class="howto-item" />
                 <ui:Label text="Grenade EMP [O] — 1 en stock, désactive le tir à distance des ennemis dans un rayon de 6m pendant 4s." class="howto-item" />
 
+                <ui:Label text="Gadgets" class="howto-group-title" />
+                <ui:Label text="Cellule d'énergie [7] — recharge tout le bouclier (sans effet s'il est plein, 10s entre deux)." class="howto-item" />
+                <ui:Label text="Drone de réparation [8] — vous suit 20s et soigne 2,5 PV par seconde." class="howto-item" />
+                <ui:Label text="Scanner [9] — marque les ennemis à moins de 30m pendant 6s, même derrière les murs (12s entre deux)." class="howto-item" />
+                <ui:Label text="Balise de téléportation [0] — un appui la pose, un second vous y ramène." class="howto-item" />
+
                 <ui:Label text="Déployables" class="howto-group-title" />
                 <ui:Label text="Claymore [Y] — 2 en stock, se déclenche si un ennemi passe à moins de 2m, 200 dégâts (zone 4m)." class="howto-item" />
                 <ui:Label text="Tourelle sentinelle [L] — se pose et tire seule (12 dégâts/tir, portée 15m) pendant 20s, puis 25s avant de pouvoir la redéployer." class="howto-item" />
@@ -152,7 +162,7 @@
                 <ui:Label text="Du plus commun au plus rare (généralement plus cher et plus fort) : Commun · Rare · Épique · Légendaire." class="howto-paragraph" />
 
                 <ui:Label text="Armurerie" class="howto-group-title" />
-                <ui:Label text="15 armes réparties en 6 catégories (assaut, SMG, sniper, pompe, pistolet, LMG) + 3 couteaux, achetables et équipables. Chaque arme équipée s'améliore : dégâts, cadence, recul, taille de chargeur (niveaux 1 à 5)." class="howto-paragraph" />
+                <ui:Label text="18 armes réparties en 6 catégories (assaut, SMG, sniper, pompe, pistolet, LMG) + 3 couteaux, achetables et équipables. Chaque arme équipée s'améliore : dégâts, cadence, recul, taille de chargeur (niveaux 1 à 5)." class="howto-paragraph" />
 
                 <ui:Label text="Personnages" class="howto-group-title" />
                 <ui:Label text="Plusieurs personnages jouables aux statistiques de base différentes (vie, régénération, vitesse) — achetables et équipables comme les armes." class="howto-paragraph" />

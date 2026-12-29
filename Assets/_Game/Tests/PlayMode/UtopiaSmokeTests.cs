@@ -54,5 +54,31 @@ namespace Game.Runtime.PlayTests
                 Assert.IsTrue(ok, $"Ennemi {e.name} injoignable (îlot NavMesh — bug n°5).");
             }
         }
+
+        /// Une vague où personne n'a pu apparaître n'est pas gagnée : le compteur montait seul (« vague 69 », 1 kill).
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator Utopia_WaveWithoutSpawn_IsRetried_NotWon()
+        {
+            #if UNITY_EDITOR
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                ScenePath,
+                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            #endif
+            yield return null;
+            yield return null;
+            var waves = Object.FindAnyObjectByType<WaveManager>();
+            int cleared = 0;
+            waves.WaveCleared += _ => cleared++;
+            foreach (var point in waves.spawnPoints) point.position += Vector3.up * 5000f;
+            yield return new WaitForSeconds(waves.context.database.waveConfig.intermissionSeconds * 2f + 3f);
+            Assert.AreEqual(1, waves.CurrentWave);
+            Assert.AreEqual(0, cleared);
+
+            foreach (var point in waves.spawnPoints) point.position -= Vector3.up * 5000f;
+            yield return new WaitForSeconds(2.5f);
+            Assert.Greater(waves.AliveCount, 0, "la vague doit repartir dès que possible");
+            Assert.AreEqual(1, waves.CurrentWave);
+        }
     }
 }

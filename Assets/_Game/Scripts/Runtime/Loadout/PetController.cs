@@ -9,10 +9,14 @@ namespace Game.Runtime
     public class PetController : MonoBehaviour
     {
         const float Hp0 = 150f, Despawn = 30f, AtkDmg = 12f, AtkCd = 1.4f, HitRange = 1.9f, Retaliate = 10f, SpeedFollow = 3.4f, SpeedChase = 4.6f; // web: pet.js
-        const float TargetHeight = 0.9f, AttackAnimSeconds = 22f / 24f, Fade = 0.12f, ChaseAnimRate = 1.4f; // web: PET_TARGET_H, ATTACK_DURATION, timeScale
+        public const float TargetHeight = 0.9f;
+        const float AttackAnimSeconds = 22f / 24f, Fade = 0.12f; // web: PET_TARGET_H, ATTACK_DURATION
+
+        const float MovingSpeed = 0.15f, IdleFade = 0.25f;
 
         public float Hp { get; private set; } = Hp0;
         public float MaxHp => Hp0;
+        public string DisplayName { get; private set; } = "Chien";
         public float TimeLeft => Mathf.Max(0f, diesAt - Time.time);
 
         /// Dernier chien invoqué, pour que le HUD retrouve l'instance active sans câblage supplémentaire.
@@ -23,7 +27,17 @@ namespace Game.Runtime
         NavMeshAgent agent;
         PetState state = PetState.Idle;
         AnimationDriver driver;
+        float strideSpeed = SpeedFollow;
         float diesAt, nextAtk, attackAnimEnd;
+
+        public static PetController Summon(Vector3 pos, Transform player, WaveManager waves, PetVariant variant)
+        {
+            var pet = Summon(pos, player, waves, variant?.model, variant?.animations);
+            if (variant == null) return pet;
+            pet.DisplayName = variant.displayName;
+            if (variant.strideSpeed > 0f) pet.strideSpeed = variant.strideSpeed;
+            return pet;
+        }
 
         public static PetController Summon(Vector3 pos, Transform player, WaveManager waves, GameObject model, AnimationLibrary animations = null)
         {
@@ -55,10 +69,10 @@ namespace Game.Runtime
         }
 
         /// Hauteur normalisée sur le squelette et pattes au sol (web: groundAndScale).
-        static void FitToGround(Transform visual, Transform root)
+        public static void FitToGround(Transform visual, Transform root, float height = TargetHeight)
         {
             if (!BoneRange(visual, root, out float low, out float high) || high - low < 1e-4f) return;
-            visual.localScale *= TargetHeight / (high - low);
+            visual.localScale *= height / (high - low);
             BoneRange(visual, root, out low, out _);
             visual.localPosition += Vector3.down * low;
         }
@@ -76,13 +90,14 @@ namespace Game.Runtime
             return high >= low;
         }
 
-        /// Marche en déplacement, pose figée à l'arrêt, coup de patte à l'attaque (web: setWalking/startAttack).
+        /// Marche au rythme du déplacement réel (les pattes ne glissent pas), garde à l'arrêt, coup de patte à l'attaque.
         void Animate()
         {
             if (driver == null || Time.time < attackAnimEnd) return;
+            float speed = agent.velocity.magnitude;
+            if (speed < MovingSpeed && driver.HasClip(AnimRole.Idle)) { driver.Play(AnimRole.Idle, IdleFade); return; }
             driver.Play(AnimRole.Walk, Fade);
-            bool moving = state == PetState.Follow || state == PetState.Chase;
-            driver.SetRate(!moving ? 0f : state == PetState.Chase ? ChaseAnimRate : 1f);
+            driver.SetRate(speed < MovingSpeed ? 0f : speed / strideSpeed);
         }
 
         EnemyHealth Nearest(out float dist)

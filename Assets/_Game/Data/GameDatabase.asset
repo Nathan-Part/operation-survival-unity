@@ -28,6 +28,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 78ebe0cbc1ce65b42a211fa6e9aeb370, type: 2}
   - {fileID: 11400000, guid: e2debe916dc40d24e87cb61f765ee08f, type: 2}
   - {fileID: 11400000, guid: 67b9722ecc9f12f48ba21642acbea311, type: 2}
+  - {fileID: 11400000, guid: b6e5cbc51872439f9a4d479ec7e3dae6, type: 2}
+  - {fileID: 11400000, guid: 03585d4720de40cdafbc2975f72c7536, type: 2}
+  - {fileID: 11400000, guid: 88e21989101f4670b8cb98bec2788504, type: 2}
   enemies:
   - {fileID: 11400000, guid: 048446a7e80d1bc40b0b3598dc3b9053, type: 2}
   - {fileID: 11400000, guid: d0db1d9979c54774289436a64e34fe27, type: 2}
@@ -74,6 +77,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e897fd12246ef6a4db8e3dbe80fa6181, type: 2}
   - {fileID: 11400000, guid: 77291ad91dcf60946a3d732e16049a13, type: 2}
   - {fileID: 11400000, guid: 2081646930c709047934ff92962e0610, type: 2}
+  - {fileID: 11400000, guid: cf7aa8494193a1a46a69ecb8887f9ae4, type: 2}
   accessories:
   - {fileID: 11400000, guid: 4ff8682045d7f9a4599a6bd0b37c0514, type: 2}
   - {fileID: 11400000, guid: 8ec2e67a95a43fa40b36fed747455522, type: 2}
@@ -97,6 +101,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0f3b85819edc67544aecec9c124c9137, type: 2}
   - {fileID: 11400000, guid: 81aab6034c9cfce4ba6da8bdce3341c6, type: 2}
   - {fileID: 11400000, guid: 15df8e8d93edaf149b1839ceb3a25ff4, type: 2}
+  - {fileID: 11400000, guid: 609a781a195c4be88f64a0a27635310e, type: 2}
+  - {fileID: 11400000, guid: 1fe53564e55e42a1927855596f40635d, type: 2}
+  - {fileID: 11400000, guid: cc5729aa31984441b7c5984502bf20fe, type: 2}
+  - {fileID: 11400000, guid: 69614ff27aff4ede8e04e882c1c8fb6b, type: 2}
   dances:
   - {fileID: 11400000, guid: 20b1488165b81be4598ba5603d46b2b3, type: 2}
   - {fileID: 11400000, guid: 9d82f8e1573a64249b8de15992d2b60a, type: 2}

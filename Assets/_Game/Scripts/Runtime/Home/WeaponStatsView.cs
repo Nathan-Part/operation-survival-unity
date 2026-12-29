@@ -20,7 +20,7 @@ namespace Game.Runtime
     /// Simplification assumée (documentée dans le rapport de tâche 11) : le web applique un jeu de
     /// SEULEMENT 3 barres différentes aux armes de mêlée (Dégâts/Vitesse/Portée, main.js:1477-1481,
     /// basé sur PLAYER_MELEE_DAMAGE). Ce composant n'implémente que les 5 méthodes du contrat de la
-    /// tâche (branche armes à feu) et les applique uniformément aux 15 armes, mêlée comprise — un
+    /// tâche (branche armes à feu) et les applique uniformément à toutes les armes, mêlée comprise — un
     /// couteau affichera donc une barre "Cadence"/"Chargeur" au lieu des 3 barres mêlée du web.
     ///
     /// Depuis le point 3 du feedback n°3 (Phase 5 bis bis), le projet suit bien 4 niveaux

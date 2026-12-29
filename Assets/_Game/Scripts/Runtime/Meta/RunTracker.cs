@@ -120,6 +120,7 @@ namespace Game.Runtime
             if (meta == null || meta.Data == null) return;
             Vector3 delta = transform.position - lastPosition;
             lastPosition = transform.position;
+            if (Vehicle.Occupied != null) return; // la distance compte les pas, pas les kilomètres au volant
             delta.y = 0f;
             float step = delta.magnitude;
             if (step <= 0f || step > 3f) return;
@@ -136,6 +137,7 @@ namespace Game.Runtime
 
         void OnHitConfirmed(HitZone zone, bool killed, EnemyHealth target)
         {
+            if (Vehicle.Occupied != null) return; // tirs et chocs d'un véhicule : hors précision du joueur
             run.shotsHit++;
             if (weapon == null || target == null) return;
             float distance = Vector3.Distance(weapon.transform.position, target.transform.position);

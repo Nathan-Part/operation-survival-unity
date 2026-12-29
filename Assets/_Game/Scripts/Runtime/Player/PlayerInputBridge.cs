@@ -18,11 +18,15 @@ namespace Game.Runtime
         public HudPauseMenu pauseMenu;
         public AudioKit audioKit;
         public PlayerDance dance;
+        public VehicleDriver driver; // null sur les cartes sans véhicule
+
+        public BeastForm beast;
 
         InputActionMap map;
         InputAction move, lookAction, jump, dash, reload, sprint, aim, fire, toggleView, fragKey, stickyKey;
         InputAction flashKey, smokeKey, molotovKey, empKey, medkitKey;
-        InputAction mineKey, turretKey, airstrikeKey, carePackageKey, dogKey;
+        readonly InputAction[] gadgetKeys = new InputAction[GadgetController.Keys.Length];
+        InputAction mineKey, turretKey, airstrikeKey, carePackageKey, dogKey, raptorKey, exosuitKey;
         InputAction burstModeKey, semiModeKey, meleeKey, pickupKey;
         InputAction pauseKey, muteKey;
         readonly InputAction[] danceKeys = new InputAction[3];
@@ -79,6 +83,9 @@ namespace Game.Runtime
             // Medkit (web: Z) : consommable instantané, pas un lancer.
             medkitKey = map.AddAction("Medkit", binding: "<Keyboard>/z");
 
+            // Gadgets : 7 = cellule d'énergie, 8 = drone de réparation, 9 = scanner, 0 = balise (5 et 6 : raptor et robot).
+            for (int i = 0; i < gadgetKeys.Length; i++) gadgetKeys[i] = map.AddAction($"Gadget{i + 1}", binding: $"<Keyboard>/{GadgetController.KeyLabel(GadgetController.Keys[i])}");
+
             // Mêlée (web #45, X) : coup de crosse à courte portée.
             meleeKey = map.AddAction("Melee", binding: "<Keyboard>/x");
 
@@ -91,6 +98,10 @@ namespace Game.Runtime
             airstrikeKey = map.AddAction("Airstrike", binding: "<Keyboard>/u");
             carePackageKey = map.AddAction("CarePackage", binding: "<Keyboard>/i");
             dogKey = map.AddAction("Dog", binding: "<Keyboard>/4");
+            raptorKey = map.AddAction("Raptor", binding: "<Keyboard>/5");
+            raptorKey.AddBinding("<Gamepad>/leftShoulder");
+            exosuitKey = map.AddAction("Exosuit", binding: "<Keyboard>/6");
+            exosuitKey.AddBinding("<Gamepad>/leftStickPress");
 
             // Danses choisies en boutique (web: 1/2/3) ; croix directionnelle pour les boutons tactiles.
             string[] pad = { "up", "left", "right" };
@@ -134,6 +145,12 @@ namespace Game.Runtime
             if (pauseMenu != null && pauseMenu.IsOpen) return;
 
             if (motor == null) return;
+            if (PlayerMount.Carrier != null)
+            {
+                // À bord (véhicule, robot, monture), le pilote lit ses propres commandes ; seul le regard passe encore par ici.
+                if (look != null) look.AddLook(lookAction.ReadValue<Vector2>());
+                return;
+            }
             Vector2 m = move.ReadValue<Vector2>();
             // La source active du move : clavier → jamais de course auto ; stick/manette → règle D11.
             bool fromStick = move.activeControl != null && !(move.activeControl.device is Keyboard);
@@ -141,6 +158,13 @@ namespace Game.Runtime
             motor.SetMoveInput(m, wantsRun);
             if (look != null) look.AddLook(lookAction.ReadValue<Vector2>());
             if (jump.WasPressedThisFrame()) motor.RequestJump();
+            if (beast != null && beast.Active)
+            {
+                // Transformé : griffes et bond seulement, ni arme, ni grenade, ni soin, ni danse, ni Série de points.
+                beast.AttackHeld = fire.IsPressed() || meleeKey.IsPressed();
+                if (dash.WasPressedThisFrame()) beast.Leap();
+                return;
+            }
             if (dash.WasPressedThisFrame()) motor.RequestDash();
             if (reload.WasPressedThisFrame() && weapon != null) weapon.RequestReload();
             if (weapon != null)
@@ -167,6 +191,8 @@ namespace Game.Runtime
                 if (molotovKey.WasPressedThisFrame()) thrower.Throw("molotov");
                 if (empKey.WasPressedThisFrame()) thrower.Throw("emp");
                 if (medkitKey.WasPressedThisFrame()) thrower.UseMedkit();
+                for (int i = 0; i < gadgetKeys.Length; i++)
+                    if (gadgetKeys[i].WasPressedThisFrame()) thrower.UseGadget(GadgetController.Keys[i]);
             }
             if (melee != null && meleeKey.WasPressedThisFrame())
             {
@@ -180,6 +206,8 @@ namespace Game.Runtime
                 if (airstrikeKey.WasPressedThisFrame()) loadout.TryTrigger("airstrike");
                 if (carePackageKey.WasPressedThisFrame()) loadout.TryTrigger("carepackage");
                 if (dogKey.WasPressedThisFrame()) loadout.TryTrigger("dog");
+                if (raptorKey.WasPressedThisFrame()) loadout.TryTrigger("raptor");
+                if (exosuitKey.WasPressedThisFrame()) loadout.TryTrigger("exosuit");
             }
         }
     }

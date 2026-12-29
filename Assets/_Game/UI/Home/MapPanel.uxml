@@ -15,8 +15,16 @@
 
             <ui:Button name="map-item-urban" class="map-item">
                 <ui:VisualElement name="map-icon-urban" class="icon-square map-item-icon" />
+                <ui:VisualElement name="map-thumb-urban" class="map-thumb map-thumb-urban" />
                 <ui:Label text="ARÈNE URBAINE" class="map-name" />
-                <ui:Label text="BIENTÔT" class="map-badge" />
+                <ui:Label name="map-sub-urban" text="CHOISIR CE TERRAIN" class="map-sub" />
+            </ui:Button>
+
+            <ui:Button name="map-item-orion" class="map-item">
+                <ui:VisualElement name="map-icon-orion" class="icon-square map-item-icon" />
+                <ui:VisualElement name="map-thumb-orion" class="map-thumb map-thumb-orion" />
+                <ui:Label text="ORION RESEARCH" class="map-name" />
+                <ui:Label name="map-sub-orion" text="CHOISIR CE TERRAIN" class="map-sub" />
             </ui:Button>
         </ui:VisualElement>
 

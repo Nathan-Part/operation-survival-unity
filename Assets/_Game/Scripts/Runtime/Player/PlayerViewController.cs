@@ -24,11 +24,17 @@ namespace Game.Runtime
         /// Posé chaque frame par PlayerInputBridge (Q maintenu).
         [System.NonSerialized] public bool AimHeld;
 
+        /// Transformation : ni corps ni arme visibles, un autre modèle prend leur place.
+        [System.NonSerialized] public bool HideBody;
+
         public readonly AdsModel Ads = new AdsModel();
         public ViewMode Mode { get; private set; } = ViewMode.First;
         public bool IsDead { get; private set; }
         public bool IsSniper => weapon != null && weapon.Weapon != null && weapon.Weapon.category == WeaponCategory.Sniper;
         public bool ScopeOn => Ads.ScopeOn(IsSniper);
+
+        /// Le viseur de l'arme sert de réticule : 1ʳᵉ personne avec un modèle qui en porte un.
+        public bool AimsThroughSight => Mode == ViewMode.First && !ScopeOn && viewmodel != null && viewmodel.Sight != null;
 
         float camDist = ThirdPersonCameraModel.CamDist;
         const float DeathPanelDelay = 1.6f; // le web coupe direct au game over ; on laisse l'anim de mort se voir
@@ -59,8 +65,8 @@ namespace Game.Runtime
 
         void ApplyVisibility()
         {
-            if (avatar != null) avatar.SetVisible(Mode == ViewMode.Third || IsDead);
-            if (viewmodel != null) viewmodel.SetVisible(Mode == ViewMode.First && !ScopeOn && !IsDead);
+            if (avatar != null) avatar.SetVisible(!HideBody && (Mode == ViewMode.Third || IsDead));
+            if (viewmodel != null) viewmodel.SetVisible(!HideBody && Mode == ViewMode.First && !ScopeOn && !IsDead);
         }
 
         void LateUpdate()

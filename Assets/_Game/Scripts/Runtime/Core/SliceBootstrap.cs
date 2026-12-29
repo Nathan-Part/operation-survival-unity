@@ -17,6 +17,8 @@ namespace Game.Runtime
 
         void Start()
         {
+            // Mort pendant la dernière image de la partie précédente : son écran de fin gelait le temps de celle-ci, pour toujours.
+            if (FindAnyObjectByType<LoadingVeil>() == null) Time.timeScale = 1f;
             if (context == null || context.database == null)
             {
                 Debug.LogError("SliceBootstrap: missing GameContext or database.");
@@ -175,6 +177,8 @@ namespace Game.Runtime
                 { "airstrike", db.economyConfig.loadoutThresholds.airstrike },
                 { "carepackage", db.economyConfig.loadoutThresholds.carepackage },
                 { "dog", db.economyConfig.loadoutThresholds.dog },
+                { "raptor", db.economyConfig.loadoutThresholds.raptor },
+                { "exosuit", db.economyConfig.loadoutThresholds.exosuit },
             };
             loadout.Init(save.selectedLoadout, loadoutThresholds, waveManager);
             var props = db.placeholders; // peut être absent : primitives de secours
@@ -183,8 +187,21 @@ namespace Game.Runtime
             loadout.SetTrigger("airstrike", () => Airstrike.CallOnAim(this, weapon.aimCamera, waveManager));
             loadout.SetTrigger("carepackage", () => CarePackage.Spawn(GroundInFront(motor, 2f), motor.transform, meta, health, Time.frameCount, props != null ? props.carePackageModel : null));
             loadout.SetTrigger("dog", () => PetController.Summon(GroundInFront(motor, 1.2f), motor.transform, waveManager,
-                props != null ? props.petModel : null, props != null ? props.petAnimations : null));
+                props != null ? props.ResolvePet(save.selectedPet) : null));
             if (view.inputBridge != null) view.inputBridge.loadout = loadout;
+
+            // Raptor monture (une fois par vague) et bonus « Forme bestiale » : jamais les deux à la fois.
+            var ride = RaptorRide.Install(motor, look, health, weapon, view, dance, avatar, waveManager, props, audio);
+            var beast = BeastForm.Install(motor, look, health, weapon, view, dance, avatar, powerups, waveManager, props, audio);
+            ride.Blocked = () => beast.Active;
+            loadout.SetTriggerIf("raptor", () =>
+            {
+                if (!ride.TrySummon()) return false;
+                loadout.Model.Lock("raptor");
+                return true;
+            });
+            waveManager.WaveStarted += _ => loadout.Model.Unlock("raptor");
+            if (view.inputBridge != null) view.inputBridge.beast = beast;
 
             // Caisse de ravitaillement auto (web #156) : toutes les 4 vagues nettoyées
             waveManager.CarePackageDue += () => CarePackage.Spawn(GroundInFront(motor, 2f), motor.transform, meta, health, Time.frameCount, props != null ? props.carePackageModel : null);
@@ -210,7 +227,12 @@ namespace Game.Runtime
 
             if (save.settings.defaultView == "third") view.SetMode(ViewMode.Third); // réglage « vue » du web
 
-            TouchControlsRoot.CreateIfNeeded(look);
+            TouchGadgets.Install(TouchControlsRoot.CreateIfNeeded(look), db, thrower, () => beast != null && beast.Active);
+            hud.AddRaptor(ride, loadout);
+            if (save.selectedLoadout.Contains("exosuit"))
+                ExosuitPilot.Install(motor, health, weapon, PlayerMount.For(motor, look, health, weapon, view, dance, avatar), waveManager, hud,
+                    props != null ? props.exosuitModel : null).Offer(loadout);
+            VehicleDriver.InstallIfNeeded(motor, look, health, weapon, view, dance, avatar, waveManager, hud, save.settings.volume); // cartes avec véhicules
 
             // Entraînement (Lot 7, T24) : pas de vagues, munitions infinies ; sinon lancement normal des vagues.
             if (training) { weapon.infiniteAmmo = true; CalloutEvents.Raise("🎯 ENTRAÎNEMENT"); }

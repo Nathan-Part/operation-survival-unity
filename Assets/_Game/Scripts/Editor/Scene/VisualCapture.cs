@@ -160,10 +160,95 @@ namespace Game.Runtime.Editor
                 cam.transform.SetPositionAndRotation(Vector3.up * 1.6f, Quaternion.identity);
                 var vm = new GameObject("Viewmodel").AddComponent<ViewmodelController>();
                 vm.Init(w, cam, null, null, null);
-                for (int a = 0; a < 2; a++) { vm.ApplyPose(a); Shoot(cam, sheet, 4 + a, 0, 1); }
+                for (int a = 0; a < 2; a++) { vm.ApplyPose(a); if (a == 1) cam.fieldOfView = AdsModel.FovAds; Shoot(cam, sheet, 4 + a, 0, 1); }
                 UnityEngine.Object.DestroyImmediate(vm.gameObject); cam.fieldOfView = fov;
                 Save(sheet, $"arme-{w.id}");
             }
+        }
+
+        /// Chaque héros sans costume ni masque : pose d'origine puis chaque animation (ligne 1 de face, ligne 2 de trois quarts).
+        public static void Characters()
+        {
+            var cam = Stage(); var db = Db; var lib = db.animationLibrary;
+            var clips = new System.Collections.Generic.List<AnimationClip> { null, lib.lobby, lib.idle, lib.walk, lib.run, lib.attack };
+            foreach (var d in db.dances) if (d != null && d.animationClip != null && clips.Count < 9) clips.Add(d.animationClip);
+            foreach (var hero in db.characters)
+            {
+                if (hero == null || !Wanted(hero.id)) continue;
+                var sheet = new Texture2D(W * clips.Count, H * 2, TextureFormat.RGB24, false);
+                for (int i = 0; i < clips.Count; i++)
+                {
+                    var go = Spawn(hero.ResolveModel(db.placeholders), 1f);
+                    Pose(go, clips[i], 0.3f);
+                    for (int a = 0; a < 2; a++) { Aim(cam, new Vector3(0f, 0.92f, 0f), a == 0 ? 0f : 55f, 4.4f); Shoot(cam, sheet, i, a, 2); }
+                    UnityEngine.Object.DestroyImmediate(go);
+                }
+                Save(sheet, "perso-" + hero.id.Replace("perso:", ""));
+            }
+        }
+
+        /// Comparaison de modèles côte à côte dans la vraie lumière d'une map : -compare a.glb,b.glb (chemins Assets/) [-captureScene scène].
+        public static void Compare()
+        {
+            var idle = Db.animationLibrary.idle; var models = Arg("-compare", "").Split(',');
+            EditorSceneManager.OpenScene(Arg("-captureScene", "Assets/_Game/Scenes/Urban.unity"));
+            var cam = Camera.main; cam.transform.SetParent(null); cam.nearClipPlane = 0.02f; cam.fieldOfView = 28f;
+            Physics.Raycast(new Vector3(0f, 6f, 9f), Vector3.down, out var ground);
+            string dir = Arg("-captureOut", "tools/work/cap"); Directory.CreateDirectory(dir);
+            foreach (var (name, turn, aim, distance) in new[] { ("face", 0f, 0.92f, 4.6f), ("dos", 180f, 0.92f, 4.6f), ("buste", 25f, 1.35f, 2.1f), ("visage", -50f, 1.5f, 1.5f), ("nuque", 130f, 1.42f, 2.4f) })
+            {
+                var sun = RenderSettings.sun != null ? RenderSettings.sun.transform.forward : Vector3.forward;
+                var toCam = Quaternion.Euler(0f, 35f, 0f) * -Vector3.ProjectOnPlane(sun, Vector3.up).normalized;
+                var spawned = new System.Collections.Generic.List<GameObject>();
+                for (int i = 0; i < models.Length; i++)
+                {
+                    var go = Spawn(AssetDatabase.LoadAssetAtPath<GameObject>(models[i]), 1f);
+                    float gap = name == "visage" ? 0.42f : name == "buste" || name == "nuque" ? 0.75f : 1.1f;
+                    go.transform.position = ground.point + Vector3.Cross(Vector3.up, -toCam) * ((i - (models.Length - 1) / 2f) * gap);
+                    go.transform.rotation = Quaternion.LookRotation(toCam) * Quaternion.Euler(0f, turn, 0f);
+                    Pose(go, idle, 0.3f); spawned.Add(go);
+                }
+                var target = ground.point + Vector3.up * aim;
+                cam.transform.position = target + toCam * distance + Vector3.up * 0.15f; cam.transform.LookAt(target);
+                var rt = new RenderTexture(1600, 1200, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+                cam.targetTexture = rt; cam.Render(); cam.Render(); RenderTexture.active = rt;
+                var image = new Texture2D(1600, 1200, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, 1600, 1200), 0, 0); image.Apply();
+                File.WriteAllBytes($"{dir}/compare-{name}.jpg", image.EncodeToJPG(92));
+                RenderTexture.active = null; cam.targetTexture = null;
+                foreach (var go in spawned) UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        /// Une arme avant / après dans le décor (-compare avant.glb,apres.glb -captureIds raptor) : profil, hanche et visée, l'ancienne à gauche ou en haut.
+        public static void CompareWeapon()
+        {
+            var models = Arg("-compare", "").Split(','); var weapon = Array.Find(Db.weapons, w => w != null && w.id == Arg("-captureIds", ""));
+            EditorSceneManager.OpenScene(Arg("-captureScene", "Assets/_Game/Scenes/Urban.unity"));
+            var cam = Camera.main; cam.transform.SetParent(null); cam.nearClipPlane = 0.02f;
+            Physics.Raycast(new Vector3(0f, 6f, 9f), Vector3.down, out var ground);
+            var eye = ground.point + Vector3.up * 1.6f; var look = Quaternion.LookRotation(Vector3.ProjectOnPlane(RenderSettings.sun.transform.forward, Vector3.up)) * Quaternion.Euler(0f, 35f, 0f);
+            string dir = Arg("-captureOut", "tools/work/cap");
+            for (int i = 0; i < models.Length; i++)
+            {
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(models[i]);
+                cam.transform.SetPositionAndRotation(eye, look); cam.fieldOfView = 28f;
+                var go = Spawn(model, 1f);
+                go.transform.SetPositionAndRotation(eye + look * new Vector3(0.03f, 0f, 1.75f), look * Quaternion.Euler(0f, -78f, 0f));
+                Photo(cam, $"{dir}/arme-{i}-profil.jpg"); UnityEngine.Object.DestroyImmediate(go);
+                var data = UnityEngine.Object.Instantiate(weapon); data.modelPrefab = model;
+                var view = new GameObject("Viewmodel").AddComponent<ViewmodelController>(); view.Init(data, cam, null, null, null);
+                for (int a = 0; a < 2; a++) { view.ApplyPose(a); cam.fieldOfView = a == 1 ? AdsModel.FovAds : 60f; Photo(cam, $"{dir}/arme-{i}-{(a == 0 ? "hanche" : "visee")}.jpg"); }
+                UnityEngine.Object.DestroyImmediate(view.gameObject);
+            }
+        }
+
+        static void Photo(Camera cam, string path)
+        {
+            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            cam.targetTexture = rt; cam.Render(); cam.Render(); RenderTexture.active = rt;
+            var image = new Texture2D(1600, 900, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0); image.Apply();
+            File.WriteAllBytes(path, image.EncodeToJPG(92));
+            RenderTexture.active = null; cam.targetTexture = null;
         }
 
         /// Attaque et mort de chaque ennemi, en trois instants.

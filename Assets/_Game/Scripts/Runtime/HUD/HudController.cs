@@ -165,6 +165,7 @@ namespace Game.Runtime
             if (loadout != null && loadout.Model != null) gameObject.AddComponent<HudLoadout>().Init(root, loadout);
             if (powerups != null) gameObject.AddComponent<HudPowerUps>().Init(root, powerups);
             gameObject.AddComponent<HudPetBar>().Init(root, () => PetController.Current);
+            hudRoot = root;
             if (camera != null)
             {
                 gameObject.AddComponent<HudEnemyBars>().Init(root, waves, camera);
@@ -238,9 +239,14 @@ namespace Game.Runtime
         // Playtest Phase 5.1 (2026-07-09) : remplace l'ancien écran minimal ("Vous êtes mort" + 2
         // boutons bruts) par GameOverScreen (12 cartes stats, rang, classement — parité game-over.png).
         // Rejouer/Menu ont la même logique de navigation qu'avant, déplacée dans GameOverScreen.MakeButton.
+        RectTransform hudRoot;
+        /// Ajouté par SliceBootstrap après les boutons tactiles.
+        public void AddRaptor(RaptorRide ride, LoadoutController loadout) => gameObject.AddComponent<HudRaptor>().Init(hudRoot, ride, loadout);
+
         public void ShowDeathScreen()
         {
             var stats = tracker != null ? tracker.CurrentStats : default;
+            if (waves != null) stats.wave = waves.CurrentWave; // vague atteinte, comme le classement (RunStats : dernière nettoyée)
             int moneyEarned = waves != null ? waves.Money : 0;
             int bestWave = meta?.Data != null ? meta.Data.bestWave : stats.wave;
             int bestScore = meta?.Data != null ? meta.Data.bestScore : stats.score;

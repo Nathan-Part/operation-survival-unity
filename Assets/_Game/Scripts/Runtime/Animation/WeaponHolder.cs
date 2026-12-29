@@ -24,6 +24,7 @@ namespace Game.Runtime
         Transform rightArm, rightForeArm, rightHand, leftArm, leftForeArm, leftHand;
         bool twoHanded, pistol;
         float armLength, foregrip, aim;
+        float underside = -0.005f; // hauteur du dessous du garde-main, repère de l'arme
         Vector3 leftFingers; // direction des doigts dans le repère de la main (prolonge l'avant-bras en pose de repos)
 
         const float BlendPerSecond = 7f;
@@ -68,6 +69,7 @@ namespace Game.Runtime
             Muzzle.SetParent(mount, false);
             Muzzle.localPosition = new Vector3(0f, 0.04f, barrel);
             foregrip = pistol ? 0f : Mathf.Clamp(barrel * 0.55f, 0.12f, 0.34f);
+            if (!pistol) FindHandguard(mount);
             if (twoHanded)
                 leftFingers = leftHand.InverseTransformDirection(leftHand.position - leftForeArm.position).normalized;
             if (twoHanded)
@@ -90,6 +92,40 @@ namespace Game.Runtime
                 }
             }
             return max > 0.05f ? max : 0.45f;
+        }
+
+        /// Où poser la main gauche : la tranche la plus proche de `foregrip` dont le dessous est au-dessus de la poignée
+        /// (ni chargeur ni tambour). Sans maillage lisible, on garde la position par défaut.
+        void FindHandguard(Transform mount)
+        {
+            const int slices = 12;
+            const float from = 0.12f, step = 0.025f;
+            var low = new float[slices];
+            for (int i = 0; i < slices; i++) low[i] = float.MaxValue;
+            foreach (var f in Weapon.GetComponentsInChildren<MeshFilter>())
+            {
+                if (f.sharedMesh == null || !f.sharedMesh.isReadable) continue;
+                var toMount = mount.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                var vertices = f.sharedMesh.vertices;
+                var triangles = f.sharedMesh.triangles;
+                for (int t = 0; t < triangles.Length; t += 3) // par triangle : un canon lisse n'a de sommets qu'à ses bouts
+                {
+                    Vector3 a = toMount.MultiplyPoint3x4(vertices[triangles[t]]), b = toMount.MultiplyPoint3x4(vertices[triangles[t + 1]]), c = toMount.MultiplyPoint3x4(vertices[triangles[t + 2]]);
+                    float bottom = Mathf.Min(a.y, b.y, c.y);
+                    int first = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(a.z, b.z, c.z) - from) / step));
+                    int last = Mathf.Min(slices - 1, Mathf.FloorToInt((Mathf.Max(a.z, b.z, c.z) - from) / step));
+                    for (int i = first; i <= last; i++) low[i] = Mathf.Min(low[i], bottom);
+                }
+            }
+            int best = -1;
+            for (int i = 0; i < slices; i++)
+            {
+                if (low[i] == float.MaxValue || low[i] < 0.01f) continue;
+                if (best < 0 || Mathf.Abs(from + i * step - foregrip) < Mathf.Abs(from + best * step - foregrip)) best = i;
+            }
+            if (best < 0) return;
+            foregrip = from + (best + 0.5f) * step;
+            underside = low[best];
         }
 
         Transform FindBone(string bone)
@@ -127,7 +163,7 @@ namespace Game.Runtime
             float unit = mount.lossyScale.x;
             TwoBoneIk.Solve(rightArm, rightForeArm, rightHand, grip - rotation * new Vector3(0f, 0.02f, 0.05f) * unit,
                 rightArm.position + (right * 0.7f - up) * armLength, 1f);
-            TwoBoneIk.Solve(leftArm, leftForeArm, leftHand, grip + rotation * new Vector3(-0.03f, -0.03f, foregrip - 0.07f) * unit,
+            TwoBoneIk.Solve(leftArm, leftForeArm, leftHand, grip + rotation * new Vector3(-0.02f, underside - 0.025f, foregrip - 0.07f) * unit,
                 leftArm.position + (-right * 0.6f - up) * armLength, 1f);
             // Paume sous le garde-main, doigts vers le canon : sinon la main pend à côté de l'arme.
             leftHand.rotation = Quaternion.FromToRotation(leftHand.TransformDirection(leftFingers), rotation * new Vector3(0.35f, 0.3f, 0.9f)) * leftHand.rotation;

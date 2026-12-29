@@ -11,6 +11,7 @@ namespace Game.Runtime
 
         GameObject held;
         MuzzleFlash muzzleFlash;
+        SightReticle reticle;
         Transform muzzleTip;
         PlayerViewController view;
         WeaponController weapon;
@@ -19,6 +20,9 @@ namespace Game.Runtime
 
         const float KickPitchDeg = 0.026f * Mathf.Rad2Deg; // web: KICK_PITCH (~1.5°)
         const float KickDuration = 0.08f;                  // web: KICK_DUR
+
+        /// Viseur réel du modèle ; null pour les couteaux et les modèles de secours.
+        public WeaponSight Sight { get; private set; }
 
         /// La référence croisée viewmodel↔view est posée après coup via BindView.
         public void BindView(PlayerViewController view) => this.view = view;
@@ -47,6 +51,8 @@ namespace Game.Runtime
                 held.transform.localPosition = new Vector3(0f, 0f, ForwardShift(Extent(held.transform, Vector3.back)));
 
                 sightHeight = Mathf.Clamp(Extent(held.transform, Vector3.up), 0f, 0.25f);
+                Sight = WeaponSight.Find(held.transform, transform);
+                if (Sight != null && Sight.Optic && data.category != WeaponCategory.Sniper) reticle = SightReticle.Create(transform, Sight.Point); // sniper : réticule dans la lunette du HUD
 
                 // bout du canon = z max des bounds locaux (web: weaponBarrelZ, fallback 0.45)
                 float barrelZ = 0.45f;
@@ -103,7 +109,15 @@ namespace Game.Runtime
         /// Place l'arme devant la caméra (0 = hanche, 1 = visée).
         public void ApplyPose(float adsT)
         {
-            // Visée : arme centrée, à plat, le haut du viseur juste sous le réticule.
+            if (Sight != null)
+            {
+                Sight.AimedPose(Recoil.Current, out var aimedPosition, out var aimedRotation);
+                transform.localPosition = Vector3.Lerp(ToUnityPosition(Recoil.ViewmodelOffset(0f)) + HipShift, aimedPosition, adsT);
+                transform.localRotation = Quaternion.Slerp(ToUnityRotation(Recoil.ViewmodelEuler(0f)), aimedRotation, adsT);
+                if (reticle != null) reticle.Place(adsT);
+                return;
+            }
+            // Sans viseur : arme centrée, à plat, le haut du viseur juste sous le réticule.
             var aimed = new Vector3(-RecoilModel.VmAds.x, -sightHeight - SightGap - RecoilModel.VmAds.y, 0f);
             transform.localPosition = ToUnityPosition(Recoil.ViewmodelOffset(adsT)) + Vector3.Lerp(HipShift, aimed, adsT);
             transform.localRotation = Quaternion.Euler(AdsPitchDeg * adsT, 0f, 0f) * ToUnityRotation(Recoil.ViewmodelEuler(adsT));

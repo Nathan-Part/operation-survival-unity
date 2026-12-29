@@ -64,6 +64,13 @@ namespace Game.Runtime
             if (Application.isPlaying) Destroy(gameObject); else DestroyImmediate(gameObject);
         }
 
+        /// Explosion voisine (roquette, véhicule) : les barils à portée sautent aussi.
+        public static void ExplodeNear(Vector3 center, float radius)
+        {
+            foreach (var barrel in All.ToArray())
+                if (barrel != null && Vector3.Distance(barrel.transform.position, center) < radius) barrel.Explode();
+        }
+
         /// Pose les barils autour du départ du joueur à chaque vague.
         public class Field : MonoBehaviour
         {
@@ -89,9 +96,25 @@ namespace Game.Runtime
                 foreach (var old in All.ToArray()) if (old != null) Destroy(old.gameObject);
                 foreach (var spot in Spots)
                 {
-                    Place(origin + spot);
-                    Place(origin + spot + PairOffset);
+                    Vector3 at = OffRoad(origin + spot);
+                    Place(at);
+                    Place(at + PairOffset);
                 }
+            }
+
+            /// Emplacement libre le plus proche si le baril tombe sur une rue roulable (aucune rue déclarée : rien ne change).
+            static Vector3 OffRoad(Vector3 wanted)
+            {
+                for (float reach = 0f; reach <= 10f; reach += 1f)
+                    for (int i = 0; i < 12; i++)
+                    {
+                        float angle = i * Mathf.PI / 6f;
+                        Vector3 at = wanted + new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * reach;
+                        if (BarrelFreeRoad.Contains(at) || BarrelFreeRoad.Contains(at + PairOffset)) { if (reach == 0f) break; continue; }
+                        if (reach == 0f) return wanted;
+                        if (NavMesh.SamplePosition(at, out var hit, 0.6f, NavMesh.AllAreas) && Mathf.Abs(hit.position.y - wanted.y) < 1f) return at;
+                    }
+                return wanted;
             }
 
             void Place(Vector3 wanted)

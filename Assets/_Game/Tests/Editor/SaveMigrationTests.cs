@@ -50,6 +50,27 @@ namespace Game.Data.Tests
         }
 
         [Test]
+        public void SelectedPet_OldSaveKeepsCreature_AndChoiceSurvives()
+        {
+            Assert.AreEqual("", SaveMigration.FromJson("{\"money\":500}").selectedPet); // sauvegarde d'avant le choix
+            var save = new SaveData { selectedPet = "robot" };
+            Assert.AreEqual("robot", SaveMigration.FromJson(SaveMigration.ToJson(save)).selectedPet);
+        }
+
+        /// Vérifie une copie de sauvegarde réelle : FPS_SAVE_COPY = chemin de la copie.
+        [Test, Explicit]
+        public void ExistingSaveCopy_LoadsAndKeepsItsChoices()
+        {
+            string json = System.IO.File.ReadAllText(System.Environment.GetEnvironmentVariable("FPS_SAVE_COPY"));
+            var save = SaveMigration.FromJson(json);
+            var again = SaveMigration.FromJson(SaveMigration.ToJson(save));
+            Assert.AreEqual(save.money, again.money);
+            CollectionAssert.AreEqual(save.selectedLoadout, again.selectedLoadout);
+            Assert.AreEqual("", save.selectedPet);
+            UnityEngine.Debug.Log($"CHECK save loadout={string.Join(",", save.selectedLoadout)} armes={save.selectedWeapon}");
+        }
+
+        [Test]
         public void RoundTrip_PreservesData()
         {
             var save = new SaveData { money = 777, bestWave = 9, prestige = 2 };

@@ -36,7 +36,8 @@ namespace Game.Runtime
         {
             float ksMult = Time.time < ksShieldUntil ? 0.5f : 1f;               // web: ksShieldActive ×0.5
             float powerUpMult = powerups != null ? powerups.IncomingMult : 1f;   // web: kevlar ×0.7
-            health.incomingMult = ksMult * powerUpMult;                         // composition, jamais un écrasement
+            health.incomingMult = powerups != null && powerups.Transformed ? Mathf.Min(ksMult, powerUpMult) // transformé : la meilleure protection, sans cumul
+                : ksMult * powerUpMult;                         // composition, jamais un écrasement
             waves.bonusMoneyMult = Time.time < moneyMultUntil ? 2f : 1f;
         }
     }
