@@ -39,6 +39,8 @@ namespace Game.Runtime.Editor
             (-21f, -39f, 1), (-21f, -13f, 1), (-21f, 13f, 1), (-21f, 39f, 1), (21f, -39f, -1), (21f, -13f, -1), (21f, 13f, -1), (21f, 39f, -1)
         };
 
+        const float IndoorEnd = 0.34f; // meubles invisibles au-delà de cette taille à l'écran
+
         /// Points à joindre dans chaque bâtiment (repère du bâtiment) et sur la map.
         static readonly (string name, Vector3 at)[] Inside =
         {
@@ -76,6 +78,7 @@ namespace Game.Runtime.Editor
             var map = (GameObject)PrefabUtility.InstantiatePrefab(mapPrefab);
             map.name = "Map_Utopia";
             int colliders = Dress(map, BuildMaterials(map));
+            LightShadowsUp(sun);
             BuildLamps(map);
             BuildBounds();
 
@@ -142,7 +145,7 @@ namespace Game.Runtime.Editor
                 filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
                 colliders++;
             }
-            // Meubles invisibles au-delà de 60 m environ, petits massifs au-delà de 110 m.
+            // Meubles invisibles au-delà de 45 m environ, petits massifs au-delà de 110 m.
             var root = new GameObject("Distances").transform;
             var light = new Dictionary<Mesh, Mesh>();
             AssetDatabase.DeleteAsset(Art + "utopia-plantes-loin.asset");
@@ -151,7 +154,7 @@ namespace Game.Runtime.Editor
                 var lod = new GameObject(key).AddComponent<LODGroup>();
                 lod.transform.SetParent(root);
                 lod.transform.position = list[0].transform.position;
-                float end = key.StartsWith("int") ? 0.26f : key.StartsWith("jardin") ? 0.055f : 0.004f;
+                float end = key.StartsWith("int") ? IndoorEnd : key.StartsWith("jardin") ? 0.055f : 0.004f;
                 lod.SetLODs(new[] { new LOD(end, list.ToArray()) });
                 lod.RecalculateBounds();
                 if (key.StartsWith("int")) continue;
@@ -181,6 +184,50 @@ namespace Game.Runtime.Editor
             }
             AssetDatabase.SaveAssets();
             return colliders;
+        }
+
+        /// Feuilles : même couleur, sans le calcul complet de métal, de relief et de reflets (le premier coût de la place).
+        static void LightLeaves(Material material)
+        {
+            material.shader = AssetDatabase.LoadAssetAtPath<Shader>(Art + "UtopiaFoliage.shader");
+            material.renderQueue = (int)RenderQueue.AlphaTest;
+            material.SetShaderPassEnabled("DepthNormals", false); // pas de premier passage pour l'occlusion ambiante, invisible sur des feuilles
+            EditorUtility.SetDirty(material);
+        }
+
+        /// Ombres : bord adouci en 4 lectures au lieu de 49 ; les petits objets et les plantes au-delà de 30 m n'en projettent plus.
+        static void LightShadowsUp(Light sun)
+        {
+            sun.GetUniversalAdditionalLightData().softShadowQuality = SoftShadowQuality.Low;
+            int cut = 0;
+            foreach (var renderer in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
+            {
+                if (renderer.shadowCastingMode == ShadowCastingMode.Off || !(renderer.name.StartsWith("CITY_") || renderer.name.StartsWith("VEG_"))) continue;
+                if (!renderer.name.EndsWith("_leger") && renderer.bounds.size.magnitude > (renderer.name.Contains("arbre") ? 1.6f : 3.2f)) continue;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
+                EditorUtility.SetDirty(renderer);
+                cut++;
+            }
+            Debug.Log($"UtopiaSceneBuilder: {cut} ombres retirees");
+        }
+
+        /// Allège la scène installée sans recalculer la lumière.
+        public static void Lighten()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+            LightLeaves(AssetDatabase.LoadAssetAtPath<Material>(Art + "Materials/uplantes.mat"));
+            LightShadowsUp(RenderSettings.sun);
+            foreach (var group in UnityEngine.Object.FindObjectsByType<LODGroup>(FindObjectsInactive.Include))
+            {
+                if (!group.name.StartsWith("int")) continue;
+                var lods = group.GetLODs();
+                lods[lods.Length - 1].screenRelativeTransitionHeight = IndoorEnd;
+                group.SetLODs(lods);
+                EditorUtility.SetDirty(group);
+            }
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("UtopiaSceneBuilder: scene allegee");
         }
 
         /// Garde 4 touffes sur 10 et les élargit de moitié. Une touffe = les cartes qui partagent le même centre.
@@ -321,6 +368,7 @@ namespace Game.Runtime.Editor
                         material.SetFloat("roughnessFactor", 1f);
                         material.doubleSidedGI = false;
                         material.DisableKeyword("_DOUBLESIDED_ON");
+                        LightLeaves(material);
                     }
                     EditorUtility.SetDirty(material);
                     result[source.name] = material;
