@@ -1,0 +1,51 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="PacksPage.uss" />
+
+    <!-- Page du rayon : placée dans l'onglet par ShopPacksTab. -->
+    <ui:VisualElement name="packs-page" class="packs-fill" picking-mode="Ignore">
+        <ui:VisualElement name="packs-view" class="packs-fill" />
+        <ui:VisualElement name="packs-panel" class="packs-panel">
+            <ui:Label text="PACKS MYSTÈRE" class="packs-title" picking-mode="Ignore" />
+            <ui:Label text="3 cadeaux par pack, payés avec les crédits gagnés en jouant." class="packs-text packs-intro" picking-mode="Ignore" />
+            <ui:ScrollView name="packs-scroll" class="packs-scroll" horizontal-scroller-visibility="Hidden">
+                <ui:VisualElement name="packs-list" />
+            </ui:ScrollView>
+            <ui:Label name="packs-pity" class="packs-pity" picking-mode="Ignore" />
+            <ui:VisualElement class="packs-track" picking-mode="Ignore">
+                <ui:VisualElement name="packs-pity-fill" class="packs-track-fill" />
+            </ui:VisualElement>
+            <ui:Button name="packs-odds-button" class="packs-button packs-odds-button">
+                <ui:Label text="VOIR LES CHANCES" class="packs-button-label" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="packs-open" class="packs-button packs-open">
+                <ui:Label name="packs-open-label" class="packs-gold-label" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Fenêtre des chances. -->
+    <ui:VisualElement name="packs-odds" class="packs-fill packs-odds">
+        <ui:VisualElement name="packs-odds-card" class="packs-odds-card">
+            <ui:Label text="LES CHANCES DE TON PROCHAIN PACK" class="packs-title" picking-mode="Ignore" />
+            <ui:VisualElement name="packs-odds-table" class="packs-odds-table" />
+            <ui:Button name="packs-odds-close" class="packs-button packs-odds-close">
+                <ui:Label text="FERMER" class="packs-button-label" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+
+    <!-- Ouverture : la caisse et les cadeaux sont en 3D derrière (PackStage). -->
+    <ui:VisualElement name="packs-opening" class="packs-fill packs-opening">
+        <ui:Label name="packs-opening-title" class="packs-opening-title" picking-mode="Ignore" />
+        <ui:Label name="packs-opening-credits" class="packs-opening-credits" picking-mode="Ignore" />
+        <ui:VisualElement name="packs-gifts" class="packs-gifts" picking-mode="Ignore" />
+        <ui:VisualElement class="packs-opening-foot" picking-mode="Ignore">
+            <ui:Button name="packs-finish" class="packs-button packs-finish">
+                <ui:Label text="TERMINER" class="packs-button-label" picking-mode="Ignore" />
+            </ui:Button>
+            <ui:Button name="packs-again" class="packs-button packs-again">
+                <ui:Label name="packs-again-label" class="packs-gold-label" picking-mode="Ignore" />
+            </ui:Button>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

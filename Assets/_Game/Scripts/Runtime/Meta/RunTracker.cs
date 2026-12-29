@@ -34,13 +34,17 @@ namespace Game.Runtime
         float distance;
         int lastLevel;
         float waveStartTime;
+        bool training;
+        int paidWave; // dernière vague payée : la rejouer ne paie pas deux fois
+        readonly System.Collections.Generic.HashSet<EnemyHealth> paidBosses = new System.Collections.Generic.HashSet<EnemyHealth>();
 
         /// Snapshot en lecture seule des stats de la run en cours — consommé par GameOverScreen
         /// (Phase 5.1, 2026-07-09). `run` reste un champ privé, ceci n'expose qu'une copie (struct).
         public RunStats CurrentStats => run;
 
-        public void Init(MetaProgress meta, GameDatabase db, WaveManager waves, WeaponController weapon, PlayerMelee melee = null, PlayerHealth health = null)
+        public void Init(MetaProgress meta, GameDatabase db, WaveManager waves, WeaponController weapon, PlayerMelee melee = null, PlayerHealth health = null, bool training = false)
         {
+            this.training = training;
             this.meta = meta;
             this.db = db;
             this.waves = waves;
@@ -92,12 +96,32 @@ namespace Game.Runtime
             bool head = enemy != null && enemy.LastHitHead;
             if (head) run.runHeadshots++;
             AdvanceContract("kills", 1);
+            if (!training && enemy != null && enemy.Data != null && enemy.Data.id == "boss" && paidBosses.Add(enemy)) BossBeaten();
             if (head) AdvanceContract("headshots", 1);
             run.combo = Mathf.Max(run.combo, waves.BestComboThisRun);
             feats.Killed(ref run, waves.AliveCount == 0, health != null && health.MaxHealth > 0f ? health.Health / health.MaxHealth : 1f);
             run.score = waves.Money; // simplification déjà en place (voir doc RunStats.score)
             CheckAchievements();
             CheckLevelUp();
+        }
+
+        /// Boss battu hors entraînement : son bonus, et un pack par jour.
+        void BossBeaten()
+        {
+            Pay(db.economyConfig != null ? db.economyConfig.bossKillBonus : 0, "BOSS VAINCU");
+            if (PackCatalog.Config == null || !PackRules.BossBeaten(meta.Data, PackCatalog.Config, PackCatalog.Today)) return;
+            meta.Persist();
+            Toast?.Invoke("PACK COMMANDO GAGNÉ ! OUVRE-LE DANS LA BOUTIQUE");
+        }
+
+        void Pay(int amount, string reason)
+        {
+            if (amount <= 0) return;
+            meta.Data.money += amount;
+            meta.Data.lifetime.moneyEarned += amount;
+            waves.AddBonusMoney(amount); // compté dans les gains de la partie
+            meta.Persist();
+            Toast?.Invoke($"{reason} +{amount} CR");
         }
 
         /// Coup de mêlée fatal (web #45) : distinct de OnKill (déjà déclenché en cascade
@@ -149,6 +173,11 @@ namespace Game.Runtime
         void OnWaveCleared(int wave)
         {
             run.wave = wave;
+            if (!training && wave > paidWave && db.economyConfig != null)
+            {
+                paidWave = wave;
+                Pay(EconomyRules.WaveBonus(db.economyConfig.perWaveMoney, wave, GameContext.Instance != null ? GameContext.Instance.Difficulty.moneyMult : 1f), $"VAGUE {wave} TERMINÉE");
+            }
             float duration = Time.time - waveStartTime;
             if (duration > 0f && (run.fastestWaveSeconds <= 0f || duration < run.fastestWaveSeconds))
                 run.fastestWaveSeconds = duration;

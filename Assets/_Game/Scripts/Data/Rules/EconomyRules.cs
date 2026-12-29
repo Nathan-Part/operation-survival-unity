@@ -15,6 +15,10 @@ namespace Game.Data.Rules
             return (int)Math.Round(perKill * comboMultiplier * difficultyMoneyMult * vipFactor, MidpointRounding.AwayFromZero);
         }
 
+        /// Bonus de fin de vague (unity-spec/economy.json, perWaveBonus).
+        public static int WaveBonus(int perWave, int wave, float difficultyMoneyMult) =>
+            (int)Math.Round(perWave * wave * difficultyMoneyMult, MidpointRounding.AwayFromZero);
+
         public static long XpForLevel(int level) => 100L * level * (level + 1) / 2;
     }
 }

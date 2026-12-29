@@ -31,7 +31,7 @@ namespace Game.Runtime
 
         // web: WCATS de tabs (main.js:1197 shopTab, valeurs 'weapons'|'player'|'accessories'|'boost'|
         // 'consumables') — ordre du rail latéral, Task 11 ne construit que "weapons".
-        static readonly string[] TabOrder = { "weapons", "player", "accessories", "boost", "consumables", ShopPetsTab.Id };
+        static readonly string[] TabOrder = { "weapons", "player", "accessories", "boost", "consumables", ShopPetsTab.Id, ShopPacksTab.Id };
 
         bool wired;
         VisualElement shopPanel;
@@ -56,6 +56,8 @@ namespace Game.Runtime
         ShopConsumablesTab consumablesTab;
         ShopPetsTab petsTab;
         public ShopPetsTab Pets => petsTab;
+        ShopPacksTab packsTab;
+        public ShopPacksTab Packs => packsTab;
 
 
         /// N'assigne QUE les références (pas de câblage ici) — même raison que sur les autres
@@ -89,6 +91,7 @@ namespace Game.Runtime
             shopPanel.Clear();
             panelAsset.CloneTree(shopPanel);
             ShopPetsTab.Build(shopPanel);
+            ShopPacksTab.Build(shopPanel);
 
             creditsLabel = shopPanel.Q<Label>("shop-credits");
             navRow = shopPanel.Q<VisualElement>("shop-nav");
@@ -153,6 +156,14 @@ namespace Game.Runtime
             petsTab = new ShopPetsTab(db, meta);
             petsTab.Changed += Render;
             if (tabContents.TryGetValue(ShopPetsTab.Id, out var petsPane)) petsTab.Wire(shopPanel, petsPane);
+
+            if (tabContents.TryGetValue(ShopPacksTab.Id, out var packsPane))
+            {
+                packsTab = new ShopPacksTab(db, meta);
+                packsTab.Changed += Render;
+                packsTab.Equipped += DressStage;
+                packsTab.Wire(shopPanel, packsPane);
+            }
 
             SwitchTab("weapons");
         }
@@ -261,10 +272,24 @@ namespace Game.Runtime
             bool shopOpen = shopPanel != null && !shopPanel.ClassListContains("hidden");
             // Armes, boosts et consommables : l'article seul en vitrine. Le perso revient sur les autres onglets.
             bool showItem = shopOpen && activeTab != "player" && activeTab != "accessories";
-            bool showPet = shopOpen && activeTab == ShopPetsTab.Id;
-            if (showcase != null) showcase.Visible = showItem && !showPet;
+            bool showPet = shopOpen && activeTab == ShopPetsTab.Id, showPacks = shopOpen && activeTab == ShopPacksTab.Id;
+            if (showcase != null) showcase.Visible = showItem && !showPet && !showPacks;
             petsTab?.SetActive(showPet);
+            packsTab?.SetActive(showPacks);
             stage?.SetVisible(!showItem);
+        }
+
+        /// Un cadeau équipé depuis un pack se voit aussitôt sur le personnage.
+        void DressStage()
+        {
+            var save = meta.Data;
+            stage?.SetPaints(save);
+            save.equipped.TryGetValue("helmet", out string helmet);
+            save.equipped.TryGetValue("costume", out string costume);
+            stage?.SetEquippedHelmet(helmet);
+            stage?.SetEquippedCostume(costume);
+            RevertStageToEquippedCharacter();
+            UpdateHeroVisualVisibility();
         }
 
         void UpdateFraming() => stage?.SetFraming(
@@ -283,6 +308,8 @@ namespace Game.Runtime
             else if (activeTab == "boost") boostTab?.Render();
             else if (activeTab == "consumables") consumablesTab?.Render();
             else if (activeTab == ShopPetsTab.Id) petsTab?.Render();
+            else if (activeTab == ShopPacksTab.Id) packsTab?.Render();
+            packsTab?.RenderBadge();
         }
 
         // web: main.js:5450 — rotation du modèle héros uniquement pendant que la boutique est
@@ -291,6 +318,7 @@ namespace Game.Runtime
         {
             showcase?.Tick(Time.deltaTime);
             petsTab?.Tick();
+            packsTab?.Tick();
         }
     }
 }

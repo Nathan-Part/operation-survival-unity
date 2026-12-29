@@ -46,6 +46,7 @@ namespace Game.Data.Save
                 if (save.consumables == null) save.consumables = new SaveData().consumables;
                 if (save.ownedPaints == null) save.ownedPaints = new Dictionary<string, List<string>>();
                 if (save.selectedPaints == null) save.selectedPaints = new Dictionary<string, string>();
+                if (save.packs == null) save.packs = new PackProgress();
                 if (save.daily == null) save.daily = new SaveDaily();
                 if (save.daily.contracts == null) save.daily.contracts = new List<SaveContract>();
                 if (!save.ownedWeapons.Contains("knife")) save.ownedWeapons.Add("knife");       // web #50

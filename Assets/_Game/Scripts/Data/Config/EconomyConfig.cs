@@ -51,6 +51,7 @@ namespace Game.Data
         public int perKillMoney;
         public int vipMoneyMult;
         public int bossKillBonus;
+        public int perWaveMoney = 25; // × n° de vague × difficulté
         public int maxLevel;
         public int leaderboardMaxEntries;
         public DifficultySettings[] difficulties = Array.Empty<DifficultySettings>();
@@ -69,7 +70,15 @@ namespace Game.Data
             new PaintColor("pink", "Rose", "#f0569f"),
         };
 
+        [Header("Couleurs données seulement par les packs mystère")]
+        public PaintColor[] packPaints =
+        {
+            new PaintColor("gold", "Or", "#d39a1c"), new PaintColor("neon", "Néon", "#35ff5a"), new PaintColor("lava", "Lave", "#ff3a0a"),
+        };
+
+        public PaintColor FindPaint(string id) => string.IsNullOrEmpty(id) ? null : Array.Find(paints, p => p.id == id) ?? Array.Find(packPaints, p => p.id == id);
+
         /// null = couleur d'origine (choix vide ou couleur retirée du catalogue).
-        public string PaintHex(string id) => string.IsNullOrEmpty(id) ? null : Array.Find(paints, p => p.id == id)?.colorHex;
+        public string PaintHex(string id) => FindPaint(id)?.colorHex;
     }
 }

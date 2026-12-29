@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1e0a7d94b24f3c8a6d2e71f0b35a11, type: 3}
+  m_Name: PackConfig
+  m_EditorClassIdentifier: Game.Data::Game.Data.PackConfig
+  packs:
+  - id: recrue
+    displayName: "Recrue"
+    price: 300
+    guaranteed: 0
+    legendaryChance: 0.01
+    common: 80
+    rare: 17
+    epic: 3
+  - id: commando
+    displayName: "Commando"
+    price: 800
+    guaranteed: 1
+    legendaryChance: 0.04
+    common: 55
+    rare: 38
+    epic: 7
+  - id: elite
+    displayName: "\u00c9lite"
+    price: 1500
+    guaranteed: 2
+    legendaryChance: 0.12
+    common: 30
+    rare: 50
+    epic: 20
+  - id: legende
+    displayName: "L\u00e9gende"
+    price: 2500
+    guaranteed: 3
+    legendaryChance: 1
+    common: 15
+    rare: 50
+    epic: 35
+  sources:
+  - rarity: 0
+    kind: 0
+    weight: 40
+  - rarity: 0
+    kind: 1
+    weight: 45
+  - rarity: 0
+    kind: 3
+    weight: 15
+  - rarity: 1
+    kind: 3
+    weight: 55
+  - rarity: 1
+    kind: 2
+    weight: 15
+  - rarity: 1
+    kind: 4
+    weight: 30
+  - rarity: 2
+    kind: 3
+    weight: 85
+  - rarity: 2
+    kind: 2
+    weight: 15
+  - rarity: 3
+    kind: 3
+    weight: 64
+  - rarity: 3
+    kind: 2
+    weight: 6
+  - rarity: 3
+    kind: 5
+    weight: 24
+  - rarity: 3
+    kind: 6
+    weight: 3
+  - rarity: 3
+    kind: 7
+    weight: 3
+  giftsPerPack: 3
+  pityPacks: 20
+  creditGifts:
+  - 40
+  - 60
+  - 100
+  completeCredits:
+  - 60
+  - 150
+  - 500
+  - 1500
+  consumableValue: 150
+  dailyPack: recrue
+  bossPack: commando
+  bossPacksPerDay: 1
+  jackpotWeapons:
+  - aeterna
+  excluded: []

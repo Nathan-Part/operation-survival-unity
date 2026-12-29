@@ -76,8 +76,10 @@ namespace Game.Runtime
             swatches.Clear();
             AddSwatch("", db.paintLibrary.OriginalHex(target), worn);
             foreach (var paint in db.economyConfig.paints) AddSwatch(paint.id, paint.colorHex, worn);
+            foreach (var paint in db.economyConfig.packPaints) // seulement celles déjà gagnées
+                if (ShopRules.OwnsPaint(save, target, paint.id)) AddSwatch(paint.id, paint.colorHex, worn);
 
-            var current = Array.Find(db.economyConfig.paints, p => p.id == focus);
+            var current = db.economyConfig.FindPaint(focus);
             title.text = "COULEUR · " + (current != null ? current.displayName.ToUpperInvariant() : "D'ORIGINE");
 
             bool owned = ShopRules.OwnsPaint(save, target, focus);

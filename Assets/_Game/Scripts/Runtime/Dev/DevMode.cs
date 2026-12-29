@@ -63,7 +63,7 @@ namespace Game.Runtime
             save.ownedBoosts = save.ownedBoosts.Union(db.boosts.Where(b => b != null).Select(b => b.id)).ToList();
             if (db.economyConfig != null)
                 foreach (var target in save.ownedWeapons.Concat(save.ownedCharacters))
-                    save.ownedPaints[target] = db.economyConfig.paints.Select(p => p.id).ToList();
+                    save.ownedPaints[target] = db.economyConfig.paints.Concat(db.economyConfig.packPaints).Select(p => p.id).ToList();
             FillStock(save, db);
         }
 

@@ -220,7 +220,7 @@ namespace Game.Runtime
 
             // Suivi de partie (Lot 6, T23) : succès/contrats quotidiens/level-up, toasts HUD.
             var tracker = motor.gameObject.AddComponent<RunTracker>();
-            tracker.Init(meta, db, waveManager, weapon, melee, health);
+            tracker.Init(meta, db, waveManager, weapon, melee, health, training);
 
             // Deplace apres la creation de tracker (Phase 5.1) : le leaderboard/game-over riche a
             // besoin de kills/headshots/precision de la run, qui ne sont connus que via RunTracker.

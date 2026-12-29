@@ -179,7 +179,7 @@ namespace Game.Runtime.PlayTests
 
         [TearDown] public void Reset() => Time.captureDeltaTime = 0f;
 
-        static Color[] Read(RenderTexture rt)
+        internal static Color[] Read(RenderTexture rt)
         {
             RenderTexture.active = rt;
             var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGBA32, false);
@@ -189,7 +189,7 @@ namespace Game.Runtime.PlayTests
             return pixels;
         }
 
-        static void Write(Color[] pixels, int w, int h, string path, TextureFormat format)
+        internal static void Write(Color[] pixels, int w, int h, string path, TextureFormat format)
         {
             var tex = new Texture2D(w, h, format, false);
             tex.SetPixels(pixels); tex.Apply();

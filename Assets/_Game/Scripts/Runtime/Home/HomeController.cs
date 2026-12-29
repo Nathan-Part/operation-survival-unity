@@ -96,6 +96,10 @@ namespace Game.Runtime
             new HubCard { Inset = Corners(2, 0, 0, 12, 6, 0, 0, 16) }.Replace<HubCard>(root, "tile-contracts");
             new HubPlayButton().Replace<HubPlayButton>(root, "deploy-button");
 
+            var packs = new Label { name = "packs-badge", pickingMode = PickingMode.Ignore }; // un pack gratuit attend
+            packs.AddToClassList("hub-badge"); packs.AddToClassList("hidden");
+            root.Q("tile-shop").Add(packs);
+
             // Icônes vectorielles (les emojis ne se rendent pas avec Barlow).
             var gold = new Color(1f, 0.80f, 0.30f);
             TacticalIcon.Mount(root, "rank-icon", TacticalIconType.Chevrons, gold);
@@ -426,6 +430,7 @@ namespace Game.Runtime
             int newContracts = HomeSeen.Get("contracts") == HomeBoards.Seed ? 0 : total - done;
             Badge("contracts-badge", newContracts);
             Badge("quests-badge", newContracts);
+            Badge("packs-badge", PackCatalog.Config != null ? PackRules.FreeCount(save, PackCatalog.Config, PackCatalog.Today) : 0);
             Badge("trophies-badge", save.unlockedAchievements.Count - (int)HomeSeen.Get("achievements"));
 
             difficultyValue.text = save.settings.difficulty switch { "facile" => "FACILE", "difficile" => "DIFFICILE", _ => "NORMAL" };
