@@ -184,8 +184,14 @@ namespace Game.Runtime
             loadout.SetTrigger("turret", () => Turret.Deploy(GroundInFront(motor, 1.5f), waveManager, props != null ? props.turretModel : null));
             loadout.SetTrigger("airstrike", () => Airstrike.CallOnAim(this, weapon.aimCamera, waveManager));
             loadout.SetTrigger("carepackage", () => CarePackage.Spawn(GroundInFront(motor, 2f), motor.transform, meta, health, Time.frameCount, props != null ? props.carePackageModel : null));
-            loadout.SetTrigger("dog", () => PetController.Summon(GroundInFront(motor, 1.2f), motor.transform, waveManager,
-                props != null ? props.ResolvePet(save.selectedPet) : null));
+            var pets = PetSession.Install(motor.gameObject, meta, props, waveManager, health); // niveaux, formes et pouvoirs du familier
+            if (pets != null) pets.LeveledUp += CalloutEvents.Raise;
+            loadout.SetTrigger("dog", () =>
+            {
+                var at = GroundInFront(motor, 1.2f);
+                if (pets != null) pets.Summon(at);
+                else PetController.Summon(at, motor.transform, waveManager, props != null ? props.ResolvePet(save.selectedPet) : null);
+            });
             if (view.inputBridge != null) view.inputBridge.loadout = loadout;
 
             // Raptor monture (une fois par vague) et bonus « Forme bestiale » : jamais les deux à la fois.

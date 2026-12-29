@@ -31,7 +31,7 @@ namespace Game.Runtime
 
         // web: WCATS de tabs (main.js:1197 shopTab, valeurs 'weapons'|'player'|'accessories'|'boost'|
         // 'consumables') — ordre du rail latéral, Task 11 ne construit que "weapons".
-        static readonly string[] TabOrder = { "weapons", "player", "accessories", "boost", "consumables" };
+        static readonly string[] TabOrder = { "weapons", "player", "accessories", "boost", "consumables", ShopPetsTab.Id };
 
         bool wired;
         VisualElement shopPanel;
@@ -54,6 +54,8 @@ namespace Game.Runtime
         ShopAccessoriesTab accessoriesTab;
         ShopBoostTab boostTab;
         ShopConsumablesTab consumablesTab;
+        ShopPetsTab petsTab;
+        public ShopPetsTab Pets => petsTab;
 
 
         /// N'assigne QUE les références (pas de câblage ici) — même raison que sur les autres
@@ -86,6 +88,7 @@ namespace Game.Runtime
 
             shopPanel.Clear();
             panelAsset.CloneTree(shopPanel);
+            ShopPetsTab.Build(shopPanel);
 
             creditsLabel = shopPanel.Q<Label>("shop-credits");
             navRow = shopPanel.Q<VisualElement>("shop-nav");
@@ -146,6 +149,10 @@ namespace Game.Runtime
             consumablesTab = new ShopConsumablesTab(db, meta, showcase);
             consumablesTab.Changed += Render;
             if (tabContents.TryGetValue("consumables", out var consumablesPane)) consumablesTab.Wire(consumablesPane);
+
+            petsTab = new ShopPetsTab(db, meta);
+            petsTab.Changed += Render;
+            if (tabContents.TryGetValue(ShopPetsTab.Id, out var petsPane)) petsTab.Wire(shopPanel, petsPane);
 
             SwitchTab("weapons");
         }
@@ -254,7 +261,9 @@ namespace Game.Runtime
             bool shopOpen = shopPanel != null && !shopPanel.ClassListContains("hidden");
             // Armes, boosts et consommables : l'article seul en vitrine. Le perso revient sur les autres onglets.
             bool showItem = shopOpen && activeTab != "player" && activeTab != "accessories";
-            if (showcase != null) showcase.Visible = showItem;
+            bool showPet = shopOpen && activeTab == ShopPetsTab.Id;
+            if (showcase != null) showcase.Visible = showItem && !showPet;
+            petsTab?.SetActive(showPet);
             stage?.SetVisible(!showItem);
         }
 
@@ -273,6 +282,7 @@ namespace Game.Runtime
             else if (activeTab == "accessories") accessoriesTab?.Render();
             else if (activeTab == "boost") boostTab?.Render();
             else if (activeTab == "consumables") consumablesTab?.Render();
+            else if (activeTab == ShopPetsTab.Id) petsTab?.Render();
         }
 
         // web: main.js:5450 — rotation du modèle héros uniquement pendant que la boutique est
@@ -280,6 +290,7 @@ namespace Game.Runtime
         void Update()
         {
             showcase?.Tick(Time.deltaTime);
+            petsTab?.Tick();
         }
     }
 }

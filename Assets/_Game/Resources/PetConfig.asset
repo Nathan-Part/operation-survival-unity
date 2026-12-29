@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1285d972881a5916a48f9891d91ad85e, type: 3}
+  m_Name: PetConfig
+  m_EditorClassIdentifier: Game.Data::Game.Data.PetConfig
+  maxLevel: 10
+  xpPerLevel: 100
+  xpKillByPet: 10
+  xpKillWithPet: 5
+  xpWave: 15
+  bitePerLevel: 0.05
+  healthPerLevel: 10
+  glowPerLevel: 0.04
+  durations:
+  - level: 1
+    seconds: 30
+  - level: 5
+    seconds: 35
+  - level: 10
+    seconds: 40
+  lightningEvery: 3
+  lightningTargets: 2
+  lightningRange: 6
+  lightningShare: 1
+  howlRange: 6
+  howlSeconds: 4
+  howlSpeed: 0.5
+  trackerRange: 25
+  guardRange: 5
+  guardMult: 0.8
+  pets:
+  - id: 
+    displayName: "Cr\u00e9ature"
+    description: "Un fauve charg\u00e9 d\u2019\u00e9clairs. Il mord et fait le vide autour de toi."
+    price: 0
+    glowColor: {r: 0.62, g: 0.32, b: 1, a: 1}
+    model: {fileID: 0}
+    animations: {fileID: 0}
+    strideSpeed: 0
+    forms:
+    - displayName: "Cr\u00e9ature"
+      power: 0
+      powerText: "Forme de d\u00e9part"
+      level: 1
+      mission: 0
+      missionCount: 0
+      price: 0
+      model: {fileID: 0}
+      animations: {fileID: 0}
+      strideSpeed: 0
+      scale: 1
+      glow: 0.1
+    - displayName: "Cr\u00e9ature Alpha"
+      power: 1
+      powerText: "Une attaque sur trois lance un \u00e9clair sur 2 ennemis"
+      level: 5
+      mission: 1
+      missionCount: 50
+      price: 1500
+      model: {fileID: 0}
+      animations: {fileID: 0}
+      strideSpeed: 0
+      scale: 1.1
+      glow: 0.45
+    - displayName: "Cr\u00e9ature Temp\u00eate"
+      power: 2
+      powerText: "Son cri d\u2019arriv\u00e9e ralentit les ennemis proches"
+      level: 10
+      mission: 3
+      missionCount: 20
+      price: 4000
+      model: {fileID: 0}
+      animations: {fileID: 0}
+      strideSpeed: 0
+      scale: 1.2
+      glow: 0.85
+  - id: robot
+    displayName: Chien robot
+    description: "Un gardien de m\u00e9tal. Il rep\u00e8re et prot\u00e8ge."
+    price: 0
+    glowColor: {r: 0.25, g: 0.75, b: 1, a: 1}
+    model: {fileID: 0}
+    animations: {fileID: 0}
+    strideSpeed: 0
+    forms:
+    - displayName: Chien robot
+      power: 0
+      powerText: "Forme de d\u00e9part"
+      level: 1
+      mission: 0
+      missionCount: 0
+      price: 0
+      model: {fileID: 0}
+      animations: {fileID: 0}
+      strideSpeed: 0
+      scale: 1
+      glow: 0.1
+    - displayName: Traqueur
+      power: 3
+      powerText: "Montre les ennemis proches, m\u00eame derri\u00e8re un mur"
+      level: 5
+      mission: 2
+      missionCount: 75
+      price: 1500
+      model: {fileID: 0}
+      animations: {fileID: 0}
+      strideSpeed: 0
+      scale: 1.1
+      glow: 0.45
+    - displayName: Rempart
+      power: 4
+      powerText: "20 % de d\u00e9g\u00e2ts en moins pr\u00e8s de lui"
+      level: 10
+      mission: 4
+      missionCount: 5
+      price: 4000
+      model: {fileID: 0}
+      animations: {fileID: 0}
+      strideSpeed: 0
+      scale: 1.2
+      glow: 0.85

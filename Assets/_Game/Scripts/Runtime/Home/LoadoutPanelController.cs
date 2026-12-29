@@ -134,7 +134,7 @@ namespace Game.Runtime
         void NextPet()
         {
             if (meta == null || meta.Data == null || db == null || db.placeholders == null) return;
-            meta.Data.selectedPet = db.placeholders.NextPet(meta.Data.selectedPet);
+            meta.Data.selectedPet = PetCatalog.NextOwned(meta.Data, db.placeholders);
             meta.Persist();
             Render(meta.Data);
         }
@@ -149,7 +149,10 @@ namespace Game.Runtime
 
             var thresholds = db.economyConfig.loadoutThresholds;
             if (petButton != null && db.placeholders != null)
-                petButton.text = $"{db.placeholders.ResolvePet(save.selectedPet).displayName} ▶";
+            {
+                var pet = PetCatalog.Selected(save, db.placeholders);
+                petButton.text = pet == null ? "" : $"{PetCatalog.Variant(db.placeholders, pet, PetRules.Look(save, pet)).displayName} · niv. {PetRules.Level(PetCatalog.Config, PetRules.Of(save, pet.id).xp)} ▶";
+            }
 
             foreach (var tile in Tiles)
             {

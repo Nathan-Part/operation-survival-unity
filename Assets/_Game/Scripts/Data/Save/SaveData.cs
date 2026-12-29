@@ -43,6 +43,7 @@ namespace Game.Data.Save
         // Couleurs achetées et couleur portée, par personnage ou arme (absent du web). Pas d'entrée = couleur d'origine.
         public Dictionary<string, List<string>> ownedPaints = new Dictionary<string, List<string>>();
         public Dictionary<string, string> selectedPaints = new Dictionary<string, string>();
+        public Dictionary<string, PetProgress> pets = new Dictionary<string, PetProgress>(); // niveaux et formes des familiers (absent du web)
         public string selectedPet = ""; // compagnon choisi, vide = créature (absent du web)
         public List<LeaderboardEntry> leaderboard = new List<LeaderboardEntry>();
         public int prestige;

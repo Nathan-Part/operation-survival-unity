@@ -41,6 +41,11 @@ namespace Game.Runtime
         /// Multiplicateur posé par EnemySpecials (frénésie du berserker).
         [NonSerialized] public float specialSpeedMult = 1f;
 
+        float slowMult = 1f, slowUntil;
+        /// Ralentissement passager (cri de la Créature Tempête).
+        public float SlowMult => Time.time < slowUntil ? slowMult : 1f;
+        public void Slow(float mult, float seconds) { slowMult = mult; slowUntil = Time.time + seconds; }
+
         public EnemyState State => brain != null ? brain.State : EnemyState.Idle;
 
         /// Pour l'animation : vitesse réelle au sol, vitesses de référence de ce type, mêlée ou tir.
@@ -184,7 +189,7 @@ namespace Game.Runtime
             attackTimer -= dt;
 
             // Vitesse selon l'état (web : marche en patrouille, course en chasse), la frénésie et le slow-mo.
-            agent.speed = (state == EnemyState.Idle ? stats.walkSpeed : stats.runSpeed) * data.speedMult * specialSpeedMult * TimeScale;
+            agent.speed = (state == EnemyState.Idle ? stats.walkSpeed : stats.runSpeed) * data.speedMult * specialSpeedMult * SlowMult * TimeScale;
 
             switch (state)
             {

@@ -46,7 +46,7 @@ namespace Game.Runtime
             if (!panel.activeSelf) panel.SetActive(true);
             float frac = pet.MaxHp > 0f ? Mathf.Clamp01(pet.Hp / pet.MaxHp) : 0f;
             fill.anchorMax = new Vector2(frac, 1f);
-            label.text = $"{pet.DisplayName.ToUpperInvariant()} — {Mathf.CeilToInt(pet.TimeLeft)} s";
+            label.text = $"{pet.DisplayName.ToUpperInvariant()} · NIV. {pet.Level} — {Mathf.CeilToInt(pet.TimeLeft)} s";
         }
     }
 }

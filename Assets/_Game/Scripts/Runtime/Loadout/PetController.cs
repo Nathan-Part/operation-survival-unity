@@ -8,16 +8,37 @@ namespace Game.Runtime
     /// despawn après 30 s ou à 0 PV. Riposte des ennemis encaissée uniquement sur morsure réussie.
     public class PetController : MonoBehaviour
     {
-        const float Despawn = 30f, AtkCd = 1.4f, HitRange = 1.9f, Retaliate = 10f, SpeedFollow = 3.4f, SpeedChase = 4.6f; // web: pet.js
+        const float Despawn = 30f, LeaveSeconds = 1f, AtkCd = 1.4f, HitRange = 1.9f, Retaliate = 10f, SpeedFollow = 3.4f, SpeedChase = 4.6f; // web: pet.js
         public const float TargetHeight = 0.9f;
         const float AttackAnimSeconds = 22f / 24f, Fade = 0.12f; // web: PET_TARGET_H, ATTACK_DURATION
 
         const float MovingSpeed = 0.15f, IdleFade = 0.25f;
 
-        public float Hp { get; private set; }
-        public float MaxHp { get; private set; }
+        public float Hp { get; internal set; }
+        public float MaxHp { get; internal set; }
         public string DisplayName { get; private set; } = "Chien";
         public float TimeLeft => Mathf.Max(0f, diesAt - Time.time);
+
+        // Posés par PetSession d'après le niveau du familier.
+        public int Level { get; internal set; } = 1;
+        public float BiteMult { get; internal set; } = 1f;
+        /// Après chaque morsure réussie.
+        public event System.Action<EnemyHealth> Bitten;
+        /// Vrai pendant que le familier inflige des dégâts : l'élimination est à lui.
+        public static bool Striking { get; private set; }
+        /// Temps fini ou plus de vie : il se couche, puis disparaît.
+        public bool Leaving { get; private set; }
+        float leaveAt;
+
+        /// Temps restant à partir de maintenant.
+        public void Extend(float seconds) => diesAt = Time.time + seconds;
+
+        public void Strike(EnemyHealth enemy, float share = 1f)
+        {
+            Striking = true;
+            try { enemy.ApplyDamage(Mathf.Max(1, Mathf.RoundToInt(StreakRules.Damage(enemy, StreakRules.Power.petShare, StreakRules.Power.petMin) * BiteMult * share))); }
+            finally { Striking = false; }
+        }
 
         /// Dernier chien invoqué, pour que le HUD retrouve l'instance active sans câblage supplémentaire.
         public static PetController Current { get; private set; }
@@ -116,7 +137,16 @@ namespace Game.Runtime
 
         void Update()
         {
-            if (Time.time >= diesAt || Hp <= 0f) { Destroy(gameObject); return; }
+            if (Leaving) { Leave(); return; }
+            if (Time.time >= diesAt || Hp <= 0f)
+            {
+                Leaving = true; leaveAt = Time.time;
+                if (Current == this) Current = null;
+                agent.enabled = false;
+                if (driver != null && driver.HasClip(AnimRole.Dead)) driver.Play(AnimRole.Dead, Fade, loop: false);
+                else if (driver != null) driver.SetRate(0f);
+                return;
+            }
             var target = Nearest(out float dt);
             bool has = target != null && dt <= PetBrain.DetectR;
             float dp = player != null ? Vector3.Distance(transform.position, player.position) : 0f;
@@ -135,12 +165,13 @@ namespace Game.Runtime
                     agent.ResetPath();
                     if (target != null && Time.time >= nextAtk && dt <= HitRange)
                     {
-                        target.ApplyDamage(StreakRules.Damage(target, StreakRules.Power.petShare, StreakRules.Power.petMin));
+                        Strike(target);
                         nextAtk = Time.time + AtkCd;
                         Vector3 toTarget = target.transform.position - transform.position; toTarget.y = 0f;
                         if (toTarget.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toTarget);
                         if (driver != null) { driver.Play(AnimRole.Attack, Fade, loop: false); attackAnimEnd = Time.time + AttackAnimSeconds; }
                         if (!target.IsDead) Hp -= Retaliate; // riposte web
+                        Bitten?.Invoke(target);
                     }
                     break;
                 default:
@@ -148,6 +179,17 @@ namespace Game.Runtime
                     break;
             }
             Animate();
+        }
+
+        /// Il se couche sur le côté, puis s'enfonce doucement.
+        void Leave()
+        {
+            float t = (Time.time - leaveAt) / LeaveSeconds;
+            if (t >= 1f) { Destroy(gameObject); return; }
+            if (transform.childCount == 0) return;
+            var body = transform.GetChild(0);
+            if (driver == null || !driver.HasClip(AnimRole.Dead)) body.localRotation = Quaternion.Slerp(body.localRotation, Quaternion.Euler(0f, 0f, 80f), Time.deltaTime * 8f);
+            if (t > 0.6f) transform.position += Vector3.down * (Time.deltaTime * 1.5f);
         }
 
         void OnDestroy()

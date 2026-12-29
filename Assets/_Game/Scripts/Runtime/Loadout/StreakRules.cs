@@ -12,10 +12,13 @@ namespace Game.Runtime
         {
             get
             {
-                var db = GameContext.Instance != null ? GameContext.Instance.database : null;
-                return db != null && db.economyConfig != null && db.economyConfig.streakPower != null ? db.economyConfig.streakPower : fallback;
+                return PowerOf(GameContext.Instance != null ? GameContext.Instance.database : null);
             }
         }
+
+        /// Hors partie (boutique) : la base est donnée.
+        public static StreakPower PowerOf(GameDatabase db) =>
+            db != null && db.economyConfig != null && db.economyConfig.streakPower != null ? db.economyConfig.streakPower : fallback;
 
         /// Le plus grand entre `min` et une part des PV d'un ennemi ordinaire de la vague ; réduit contre le Boss.
         public static int Damage(EnemyHealth enemy, float share, int min = 1)
