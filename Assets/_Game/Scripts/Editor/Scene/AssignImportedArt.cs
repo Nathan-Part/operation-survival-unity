@@ -171,7 +171,7 @@ namespace Game.Runtime.Editor
                 EditorUtility.SetDirty(dance);
             }
 
-            // 4. Modèle de l'arme de départ (Viper-AR / AR-15)
+            // 4. Modèle de l'arme de départ (AR-15)
             var weaponModel = AssetDatabase.LoadAssetAtPath<GameObject>(DefaultWeaponModelPath);
             if (weaponModel == null) Debug.LogWarning($"AssignImportedArt: GLB manquant {DefaultWeaponModelPath}");
             else foreach (var weapon in db.weapons)

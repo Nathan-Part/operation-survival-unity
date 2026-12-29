@@ -17,7 +17,7 @@ MonoBehaviour:
   - target: default
     baseMap: {fileID: -8989489118105358035, guid: 3b9b4ffbd66567c4888a702198a99ae1, type: 3}
     mask: ar-15
-    reference: 0.3486
+    reference: 0.349
     contrast: 1
     originalHex: '#58533d'
   - target: default

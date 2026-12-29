@@ -12,7 +12,7 @@
     "mag":      { "name": "Chargeur", "max": 5, "baseCost": 250, "effect": "mag = round(mag × (1 + 0.2 × l))" }
   },
   "weapons": [
-    { "id": "default", "name": "Viper-AR", "category": "assault", "rarity": "commun", "price": 0,
+    { "id": "default", "name": "AR-15", "category": "assault", "rarity": "commun", "price": 0,
       "desc": "Fusil d'assaut polyvalent. Équilibré pour toutes les situations.",
       "stats": { "mag": 12, "cooldown": 0.12, "reload": 1.2, "dmgMult": 1.0, "recoil": 1.0, "range": 60 },
       "assets": { "model": "artefact/AR-15/", "icon": null } },

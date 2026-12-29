@@ -50,7 +50,7 @@
                 <ui:Label text="• T bascule auto/rafale, P bascule le mode semi-auto sur une arme automatique." class="howto-bullet" />
 
                 <ui:Label text="Fusils d'assaut" class="howto-group-title" />
-                <ui:Label text="Viper-AR — gratuit, arme de départ équilibrée." class="howto-item" />
+                <ui:Label text="AR-15 — gratuit, arme de départ équilibrée." class="howto-item" />
                 <ui:Label text="Raptor X5 — 900$, rare, un peu plus de dégâts et de cadence." class="howto-item" />
                 <ui:Label text="Cyclone MK3 — 2000$, épique, gros chargeur (30) et bons dégâts." class="howto-item" />
 

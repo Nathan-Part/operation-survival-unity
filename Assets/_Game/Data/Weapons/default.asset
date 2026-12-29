@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: default
   m_EditorClassIdentifier: Game.Data::Game.Data.WeaponData
   id: default
-  displayName: Viper-AR
+  displayName: AR-15
   category: 0
   rarity: 0
   price: 0

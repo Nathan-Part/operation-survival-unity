@@ -115,10 +115,10 @@
   {
    "name": "ar-15",
    "glb": "Assets/_Game/Art/Weapons/ar-15.glb",
-   "reference": 0.3486,
+   "reference": 0.349,
    "contrast": 1.0,
    "original": "#58533d",
-   "textureSha1": "a4c8564397da8099eaa14ac45c6ae2e6a711ac1d"
+   "textureSha1": "4fd13d773a132212fc7f908838d3e3466a22379d"
   },
   {
    "name": "ar-15-light",
