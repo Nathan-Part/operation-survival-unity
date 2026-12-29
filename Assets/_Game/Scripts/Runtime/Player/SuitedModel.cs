@@ -21,7 +21,7 @@ namespace Game.Runtime
             {
                 var suit = Object.Instantiate(costume.modelPrefab, parent);
                 var head = HeadAccessory.Attach(suit.transform, character.headModel, headScale: 1f);
-                if (head != null) { head.name = HeadName; return suit; }
+                if (head != null) { head.name = HeadName; SuitFit.Add(suit, costume.rigidNeck, costume.chestDepth); return suit; }
                 Debug.LogWarning($"SuitedModel: '{costume.id}' n'a pas d'os de tête — costume non porté.");
                 suit.SetActive(false);
                 Object.Destroy(suit);
@@ -40,6 +40,8 @@ namespace Game.Runtime
             var go = HeadAccessory.Attach(visual, mask.modelPrefab, mask.fitScale, mask.fitOffset,
                 mask.coversHead && heroHead == null ? MaskedHead.CoveredScale : MaskedHead.Scale);
             if (go == null || heroHead == null) return go;
+            var fit = visual.GetComponentInChildren<SuitFit>(true);
+            if (fit != null) fit.rigidHelmet = mask.rigidNeck ? go : null;
 
             var under = !mask.coversHead && character != null ? HeadAccessory.Attach(visual, character.maskedHeadModel, headScale: 1f) : null;
             if (under != null) under.name = MaskedHeadName;

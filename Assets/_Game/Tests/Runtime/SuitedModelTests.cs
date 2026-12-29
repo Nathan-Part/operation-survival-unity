@@ -83,6 +83,36 @@ namespace Game.Runtime.Tests
             Assert.IsNull(SuitedModel.Spawn(null, null, null, null));
         }
 
+        /// Tête trop baissée ou trop tournée par l'animation : ramenée dans ce que permet un col. Scaphandre complet : tête fixe.
+        [Test]
+        public void Suit_LimitsTheHead_AndTheDivingHelmetStaysLocked()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            AccessoryData Item(string id) => System.Array.Find(db.accessories, a => a.id == id);
+            var hero = System.Array.Find(db.characters, c => c.id == "perso:croa");
+            foreach (var (suit, mask, tilt, turn) in new[] { ("cost:camo", "helm:none", SuitFit.MaxTilt, SuitFit.MaxTurn), ("cost:abysse", "helm:lion", SuitFit.MaxTilt, SuitFit.MaxTurn), ("cost:abysse", "helm:abysse", 0f, 0f) })
+            {
+                var go = SuitedModel.Spawn(hero.modelPrefab, hero, Item(suit), null);
+                try
+                {
+                    SuitedModel.AttachMask(go.transform, Item(mask), hero);
+                    var fit = go.GetComponent<SuitFit>();
+                    var head = Named(go, "Head");
+                    fit.Apply(); // pose de repos : tête droite
+                    var rest = head.rotation;
+                    head.rotation = Quaternion.Euler(0f, 50f, 0f) * Quaternion.Euler(30f, 0f, 0f) * rest;
+                    fit.Apply();
+                    var moved = head.rotation * Quaternion.Inverse(rest);
+                    Assert.AreEqual(tilt, Vector3.Angle(Vector3.up, moved * Vector3.up), 0.5f, suit + mask);
+                    Assert.AreEqual(turn, Mathf.Abs(Mathf.DeltaAngle(0f, (Quaternion.FromToRotation(moved * Vector3.up, Vector3.up) * moved).eulerAngles.y)), 0.5f, suit + mask);
+                }
+                finally { Object.DestroyImmediate(go); }
+            }
+            var bare = SuitedModel.Spawn(hero.modelPrefab, hero, null, null);
+            Assert.IsNull(bare.GetComponent<SuitFit>(), "héros nu : animation intacte");
+            Object.DestroyImmediate(bare);
+        }
+
         [Test]
         public void Viewmodel_LongWeaponMovesForward_ShortOneStays()
         {

@@ -79,6 +79,7 @@ namespace Game.Runtime.Editor
                 var data = Array.Find(db.accessories, a => a != null && a.id == item.id);
                 if (data == null) continue;
                 data.displayName = item.displayName; data.price = item.price; data.rarity = item.rarity; data.coversHead = item.coversHead;
+                data.rigidNeck = item.rigidNeck; data.chestDepth = item.chestDepth;
                 if (!string.IsNullOrEmpty(item.desc)) data.desc = item.desc;
                 if (data.fitScale <= 0f) data.fitScale = 1f;
                 EditorUtility.SetDirty(data);

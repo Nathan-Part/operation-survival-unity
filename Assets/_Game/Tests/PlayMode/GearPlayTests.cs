@@ -49,12 +49,12 @@ namespace Game.Runtime.PlayTests
             }
             Assert.AreEqual(1.25f, jumps[1] / jumps[0], 0.06f, "hauteur de saut de Croâ");
 
-            // Titane en Chevalier complet : 15 + 10 + 4 % de résistance, recharge et visée du masque Lion ensuite.
+            // Titane en Chevalier complet : 20 + 10 + 4 % de résistance, ramenés au plafond de 30 % ; recharge et visée du masque Lion ensuite.
             yield return PetShopPlayTests.Load("Slice", Dressed("perso:titane", "helm:chevalier", "cost:chevalier"));
             Object.FindAnyObjectByType<WaveManager>().StopWaves();
             var health = Object.FindAnyObjectByType<PlayerHealth>();
             var total = GearRules.Total(GearCatalog.Config, "perso:titane", "helm:chevalier", "cost:chevalier");
-            Assert.AreEqual(0.29f, total.resistance, 1e-4f);
+            Assert.AreEqual(0.30f, total.resistance, 1e-4f);
             Assert.AreEqual(120f, health.MaxHealth, 0.01f);
             yield return new WaitForSeconds(0.2f);
             health.shield = null; health.incomingMult = 1f; // sans bouclier de départ ni difficulté : seule la résistance compte

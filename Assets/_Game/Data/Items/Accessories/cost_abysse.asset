@@ -24,3 +24,5 @@ MonoBehaviour:
   fitScale: 1
   fitOffset: {x: 0, y: 0, z: 0}
   coversHead: 0
+  rigidNeck: 1
+  chestDepth: 0.12

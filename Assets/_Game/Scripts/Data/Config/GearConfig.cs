@@ -46,6 +46,10 @@ namespace Game.Data
         public string file;
         [Tooltip("Masque fermé : la tête du porteur disparaît dessous")]
         public bool coversHead;
+        [Tooltip("Scaphandre : casque et costume rigides, la tête ne bouge plus quand on porte les deux")]
+        public bool rigidNeck;
+        [Tooltip("Costume au buste épais : l'arme est tenue plus loin, en mètres")]
+        public float chestDepth;
         public GearStats stats = new GearStats();
     }
 

@@ -63,7 +63,7 @@ MonoBehaviour:
       health: 0
       regen: 0
       speed: 0
-      resistance: 0.15
+      resistance: 0.2
       jump: 0
       reload: 0
       precision: 0
@@ -92,6 +92,8 @@ MonoBehaviour:
     rarity: 1
     file: insecte
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 1
@@ -107,6 +109,8 @@ MonoBehaviour:
     rarity: 2
     file: squelette
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 1
@@ -122,6 +126,8 @@ MonoBehaviour:
     rarity: 3
     file: 
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 2
@@ -137,6 +143,8 @@ MonoBehaviour:
     rarity: 1
     file: dino
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 2
@@ -152,6 +160,8 @@ MonoBehaviour:
     rarity: 1
     file: sentinel
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 0
@@ -167,6 +177,8 @@ MonoBehaviour:
     rarity: 1
     file: tele
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 0
@@ -182,6 +194,8 @@ MonoBehaviour:
     rarity: 2
     file: requin
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 1
@@ -197,6 +211,8 @@ MonoBehaviour:
     rarity: 2
     file: abysse
     coversHead: 1
+    rigidNeck: 1
+    chestDepth: 0
     stats:
       health: 0
       regen: 3
@@ -212,6 +228,8 @@ MonoBehaviour:
     rarity: 2
     file: orbita
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 2
@@ -227,6 +245,8 @@ MonoBehaviour:
     rarity: 2
     file: akemi
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 0
@@ -242,6 +262,8 @@ MonoBehaviour:
     rarity: 2
     file: chevalier
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 3
@@ -257,6 +279,8 @@ MonoBehaviour:
     rarity: 3
     file: lion
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 2
@@ -272,6 +296,8 @@ MonoBehaviour:
     rarity: 3
     file: garde
     coversHead: 1
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 2
@@ -288,6 +314,8 @@ MonoBehaviour:
     rarity: 0
     file: camo
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 5
       regen: 0
@@ -303,6 +331,8 @@ MonoBehaviour:
     rarity: 2
     file: insecte
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 5
       regen: 0
@@ -318,6 +348,8 @@ MonoBehaviour:
     rarity: 3
     file: 
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 15
       regen: 0
@@ -333,6 +365,8 @@ MonoBehaviour:
     rarity: 1
     file: dino
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 15
       regen: 0
@@ -348,6 +382,8 @@ MonoBehaviour:
     rarity: 1
     file: tele
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 10
       regen: 0
@@ -363,6 +399,8 @@ MonoBehaviour:
     rarity: 1
     file: sentinel
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 10
       regen: 0
@@ -378,6 +416,8 @@ MonoBehaviour:
     rarity: 2
     file: requin
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 5
       regen: 0
@@ -393,6 +433,8 @@ MonoBehaviour:
     rarity: 2
     file: squelette
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 10
       regen: 0
@@ -408,6 +450,8 @@ MonoBehaviour:
     rarity: 2
     file: abysse
     coversHead: 0
+    rigidNeck: 1
+    chestDepth: 0.12
     stats:
       health: 20
       regen: 0
@@ -423,6 +467,8 @@ MonoBehaviour:
     rarity: 2
     file: akemi
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 0
@@ -438,6 +484,8 @@ MonoBehaviour:
     rarity: 2
     file: orbita
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 10
       regen: 0
@@ -453,6 +501,8 @@ MonoBehaviour:
     rarity: 2
     file: chevalier
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 0
       regen: 0
@@ -468,6 +518,8 @@ MonoBehaviour:
     rarity: 3
     file: lion
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 15
       regen: 0
@@ -483,6 +535,8 @@ MonoBehaviour:
     rarity: 3
     file: garde
     coversHead: 0
+    rigidNeck: 0
+    chestDepth: 0
     stats:
       health: 10
       regen: 0

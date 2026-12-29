@@ -29,7 +29,7 @@ namespace Game.Runtime
 
         Transform rightArm, rightForeArm, rightHand, leftArm, leftForeArm, leftHand;
         bool twoHanded, pistol;
-        float armLength, foregrip, aim;
+        float armLength, foregrip, aim, chestDepth;
         float underside = -0.005f; // hauteur du dessous du garde-main, repère de l'arme
         Vector3 leftFingers; // direction des doigts dans le repère de la main (prolonge l'avant-bras en pose de repos)
 
@@ -57,6 +57,8 @@ namespace Game.Runtime
             rightForeArm = hand.parent;
             rightArm = rightForeArm != null ? rightForeArm.parent : null;
             leftArm = FindBone("LeftArm"); leftForeArm = FindBone("LeftForeArm"); leftHand = FindBone("LeftHand");
+            var fit = GetComponent<SuitFit>();
+            chestDepth = fit != null ? fit.chestDepth : 0f; // costume épais : l'arme ne traverse plus le plastron
             bool melee = weapon != null && (weapon.melee || weapon.category == WeaponCategory.Melee);
             pistol = weapon != null && weapon.category == WeaponCategory.Pistol;
             twoHanded = !melee && rightArm != null && leftArm != null && leftForeArm != null && leftHand != null;
@@ -165,7 +167,7 @@ namespace Game.Runtime
             // Prise de l'arme : en travers du buste au repos, à l'épaule en visée (bras tendus pour un pistolet).
             Vector3 low = Offset(0.24f, -0.52f, 0.42f);
             Vector3 high = pistol ? Offset(0.10f, -0.02f, 0.86f) : Offset(0.20f, -0.18f, 0.52f);
-            Vector3 grip = Vector3.Lerp(low, high, t);
+            Vector3 grip = Vector3.Lerp(low, high, t) + forward * chestDepth;
 
             Quaternion lowRotation = Quaternion.LookRotation(forward, up) * Quaternion.Euler(pistol ? 38f : 16f, pistol ? -8f : -42f, 0f);
             Vector3 aimDirection = AimPoint != null ? AimPoint() - grip : forward;

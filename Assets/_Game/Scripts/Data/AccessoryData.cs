@@ -34,6 +34,10 @@ namespace Game.Data
 
         [Tooltip("Masque fermé : la tête du porteur disparaît dessous. Recopié de GearConfig")]
         public bool coversHead;
+        [Tooltip("Scaphandre : casque et costume rigides, la tête ne bouge plus quand on porte les deux. Recopié de GearConfig")]
+        public bool rigidNeck;
+        [Tooltip("Costume au buste épais : l'arme est tenue plus loin, en mètres. Recopié de GearConfig")]
+        public float chestDepth;
 
         // Miroir de WeaponData.ResolveIcon/CharacterData.ResolveIcon (Task 13) : repli sur l'icône
         // générique si aucune image n'est assignée — la logique n'exige jamais un asset.

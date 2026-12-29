@@ -26,6 +26,7 @@ namespace Game.Runtime.PlayTests
             "robot|chevalier|chevalier", "titane|none|camo", "croa|abysse|abysse", "blue-soldier|garde|garde", "robot|sentinel|sentinel",
             "croa|garde|none", "titane|skull-ram|camo", "croa|none|camo", "blue-soldier|none|chevalier", "titane|lion|none", "robot|insect|insect",
             "blue-soldier|skull-soldier|skull-soldier", "robot|dino|dino", "titane|orbita|orbita", "croa|none|orbita",
+            "croa|lion|camo", "robot|dino|camo", "croa|none|dino", "blue-soldier|akemi|dino", "robot|dino|none", "croa|none|abysse", "blue-soldier|none|camo", "robot|none|camo", "robot|abysse|akemi", "croa|requin|none",
         };
 
         [UnityTest, Timeout(900000)]
