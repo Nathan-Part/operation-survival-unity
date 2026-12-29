@@ -11,6 +11,9 @@ namespace Game.Runtime
         MovementConfig config;
         StaminaModel stamina;
         DashModel dash;
+        SlideModel slide;
+        Vector3 slideDirection, center;
+        float height;
         float speedMult = 1f;
 
         Vector2 moveInput;
@@ -25,6 +28,9 @@ namespace Game.Runtime
 
         public bool IsRunning { get; private set; }
         public bool IsMoving => moveInput.sqrMagnitude > 0.01f;
+        /// Pour l'animation : direction demandée (x côté, y avant), et temps passé en l'air.
+        public Vector2 MoveInput => moveInput;
+        public float AirTime { get; private set; }
 
         /// Multiplicateur de vitesse externe (stun/gel — web #121/#146), posé par PlayerStatusEffects.
         [NonSerialized] public float ExternalSpeedMult = 1f;
@@ -42,6 +48,8 @@ namespace Game.Runtime
             dash = new DashModel(config.dash);
             controller = GetComponent<CharacterController>();
             controller.stepOffset = config.stepUpMax;
+            slide = new SlideModel(config.slide);
+            if (height <= 0f) { height = controller.height; center = controller.center; }
         }
 
         public void SetMoveInput(Vector2 input, bool run)
@@ -57,22 +65,66 @@ namespace Game.Runtime
 
         public void RequestDash()
         {
-            if (config == null || !dash.TryStart(Time.time)) return;
+            if (config == null || IsLow || !dash.TryStart(Time.time)) return;
             Vector3 dir = transform.TransformDirection(new Vector3(moveInput.x, 0f, moveInput.y));
             dashDirection = dir.sqrMagnitude > 0.01f ? dir.normalized : transform.forward;
         }
+
+        /// En glissade, puis accroupi tant qu'un obstacle empêche de se relever.
+        public bool IsLow { get; private set; }
+        public bool IsSliding => slide != null && slide.IsActive(Time.time);
+        /// Vitesse au sol demandée (m/s), pour caler les pas.
+        public float GroundSpeed { get; private set; }
+        public float SlideSeconds => config != null ? config.slide.seconds : 0f;
+        /// Baisse de la vue, 0 debout.
+        public float CameraDrop { get; private set; }
+
+        public bool RequestSlide()
+        {
+            if (config == null || dash.IsActive(Time.time) || IsLow || !slide.TryStart(Time.time, IsRunning, controller.isGrounded)) return false;
+            slideDirection = transform.TransformDirection(new Vector3(moveInput.x, 0f, moveInput.y)).normalized;
+            SetLow(true);
+            return true;
+        }
+
+        void SetLow(bool low)
+        {
+            if (IsLow == low || controller == null) return;
+            IsLow = low;
+            float size = low ? Mathf.Clamp(config.slide.height, controller.radius * 2f + 0.05f, height) : height;
+            controller.height = size;
+            controller.center = center - Vector3.up * ((height - size) * 0.5f); // les pieds ne bougent pas
+        }
+
+        /// Place libre au-dessus de la tête pour se redresser.
+        bool HasHeadroom()
+        {
+            float radius = controller.radius * 0.95f;
+            var feet = transform.position + center - Vector3.up * (height * 0.5f);
+            foreach (var other in Physics.OverlapCapsule(feet + Vector3.up * (controller.height - radius), feet + Vector3.up * (height - radius), radius, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (!other.transform.IsChildOf(transform) && other.GetComponentInParent<EnemyHealth>() == null) return false;
+            return true;
+        }
+
+        /// Monté à bord, mort... : debout tout de suite.
+        void OnDisable() { if (slide != null) slide.Stop(); SetLow(false); CameraDrop = 0f; }
 
         void Update()
         {
             if (config == null) return;
             float dt = Time.deltaTime;
+            if (IsLow && !IsSliding && HasHeadroom()) SetLow(false);
+            CameraDrop = Mathf.MoveTowards(CameraDrop, IsLow ? config.slide.cameraDrop : 0f, dt * config.slide.cameraDrop / 0.15f);
 
             bool moving = moveInput.sqrMagnitude > 0.01f;
             IsRunning = stamina.Tick(dt, wantsRun && moving);
             float speed = (IsRunning ? config.runSpeed : config.walkSpeed) * speedMult * ExternalSpeedMult
                 * (powerups != null ? powerups.MoveMult : 1f); // web: speed_boost ×2
             Vector3 horizontal = transform.TransformDirection(new Vector3(moveInput.x, 0f, moveInput.y)) * speed;
-            if (dash.IsActive(Time.time)) horizontal = dashDirection * dash.Speed;
+            if (IsSliding) horizontal = slideDirection * slide.Speed(Time.time);
+            else if (IsLow) horizontal = Vector3.ClampMagnitude(horizontal, config.walkSpeed * 0.6f); // coincé dessous : il en sort accroupi
+            else if (dash.IsActive(Time.time)) horizontal = dashDirection * dash.Speed;
+            GroundSpeed = horizontal.magnitude;
 
             if (controller.isGrounded)
             {
@@ -83,7 +135,7 @@ namespace Game.Runtime
                     isAirborne = false;
                 }
                 verticalVelocity = -2f; // colle au sol (stepDownSnap approximé par le CharacterController)
-                if (jumpRequested) verticalVelocity = config.jumpSpeed;
+                if (jumpRequested && !IsLow) verticalVelocity = config.jumpSpeed;
             }
             else
             {
@@ -92,6 +144,7 @@ namespace Game.Runtime
                 verticalVelocity -= config.gravity * dt;
             }
             jumpRequested = false;
+            AirTime = isAirborne ? AirTime + dt : 0f;
 
             Vector3 velocity = horizontal;
             velocity.y = verticalVelocity;

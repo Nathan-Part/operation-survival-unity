@@ -36,13 +36,56 @@ namespace Game.Runtime
 
         public void AddBonusMoney(int n) => Money += n;
 
+        Coroutine loop;
+        public bool Running => loop != null;
+
         public void Begin()
         {
             byId = new Dictionary<string, EnemyData>();
             foreach (var e in context.database.enemies)
                 if (e != null && !string.IsNullOrEmpty(e.id))
                     byId[e.id] = e;
-            StartCoroutine(RunWaves());
+            loop = StartCoroutine(RunWaves());
+        }
+
+        /// Plus aucune vague ne vient ; les ennemis présents restent.
+        public void StopWaves()
+        {
+            if (loop != null) StopCoroutine(loop);
+            loop = null;
+        }
+
+        /// Repart à la vague demandée, terrain vidé sans récompense.
+        public void JumpTo(int wave)
+        {
+            StopWaves();
+            foreach (var enemy in alive)
+            {
+                if (enemy == null) continue;
+                enemy.Died -= OnEnemyDied;
+                Destroy(enemy.gameObject);
+            }
+            alive.Clear();
+            AliveCountChanged?.Invoke(0);
+            CurrentWave = Mathf.Max(1, wave) - 1;
+            Begin();
+        }
+
+        /// Ennemi hors vague, au niveau de la vague en cours. Null si le point n'est pas praticable.
+        public EnemyHealth SpawnExtra(EnemyData data, Vector3 position)
+        {
+            var enemy = Add(data, position, Mathf.Max(1, CurrentWave));
+            if (enemy != null) AliveCountChanged?.Invoke(alive.Count);
+            return enemy;
+        }
+
+        EnemyHealth Add(EnemyData data, Vector3 position, int wave)
+        {
+            var enemy = spawner.Spawn(data, position, wave);
+            if (enemy == null) return null;
+            alive.Add(enemy);
+            enemy.Died += OnEnemyDied;
+            return enemy;
         }
 
         IEnumerator RunWaves()
@@ -85,10 +128,7 @@ namespace Game.Runtime
                     Debug.LogWarning($"WaveManager: unknown enemy type '{plan[i]}' - falling back to shooter.");
                     if (!byId.TryGetValue("shooter", out data)) continue;
                 }
-                var enemy = spawner.Spawn(data, spawnPoints[i % spawnPoints.Length].position, wave);
-                if (enemy == null) continue;
-                alive.Add(enemy);
-                enemy.Died += OnEnemyDied;
+                Add(data, spawnPoints[i % spawnPoints.Length].position, wave);
             }
             if (SpecialRules.VipAllowedOnWave(wave) && alive.Count > 0) // cible VIP dorée (web #140)
                 alive[UnityEngine.Random.Range(0, alive.Count)].MarkVip();

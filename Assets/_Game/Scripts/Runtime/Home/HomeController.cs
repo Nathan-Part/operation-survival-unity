@@ -175,8 +175,36 @@ namespace Game.Runtime
             tileTraining.clicked += () => launcher?.Deploy(meta, training: true);
             deployButton.clicked += TryDeploy;
 
+            AddDevButton();
             BuildInputMap();
             RenderLobby();
+        }
+
+        /// Sous les cartes en haut à droite. Absent de la version publiée.
+        void AddDevButton()
+        {
+            var corner = root.Q<VisualElement>("hub-status");
+            if (!DevMode.Available || corner == null) return;
+            var button = new Button { name = "dev-button" };
+            button.AddToClassList("icon-button");
+            var s = button.style;
+            s.position = Position.Absolute; s.right = 0; s.top = 104; s.width = 310; s.height = 52;
+            s.fontSize = 20; s.unityFontStyleAndWeight = FontStyle.Bold;
+            void Show()
+            {
+                button.text = DevMode.Active ? "MODE DÉVELOPPEUR : ACTIVÉ" : "MODE DÉVELOPPEUR";
+                s.backgroundColor = DevMode.Active ? new StyleColor(new Color(0.486f, 0.302f, 1f)) : new StyleColor(StyleKeyword.Null);
+                s.color = DevMode.Active ? new StyleColor(Color.white) : new StyleColor(StyleKeyword.Null);
+            }
+            button.clicked += () =>
+            {
+                if (DevMode.Active) DevMode.Exit(); else DevMode.Enter(db);
+                meta.LoadOrCreate();
+                Show();
+                RenderLobby();
+            };
+            corner.Add(button);
+            Show();
         }
 
         void BuildInputMap()
@@ -265,6 +293,22 @@ namespace Game.Runtime
             RenderLobby(); // arme, masque, costume et crédits ont pu changer dans la boutique
         }
 
+        LobbyBackdrop backdrop;
+        string heroSubtitle;
+
+        /// Le décor suit la carte choisie ; sur un fond sombre, les textes posés dessus passent en clair.
+        public void RefreshBackdrop()
+        {
+            if (backdrop == null) backdrop = FindAnyObjectByType<LobbyBackdrop>();
+            if (backdrop == null || meta == null || meta.Data == null || root == null) return;
+            backdrop.Show(meta.Data.settings.mapId);
+            root.Q<VisualElement>("home-root")?.EnableInClassList("dark-backdrop", backdrop.Dark);
+            var subtitle = root.Q<Label>(className: "subtitle-hero");
+            if (subtitle == null) return;
+            heroSubtitle ??= subtitle.text;
+            subtitle.text = backdrop.Dark ? heroSubtitle.Replace("#7c4dff", "#c9b3ff") : heroSubtitle;
+        }
+
         /// Re-render idempotent de tout le lobby depuis SaveData/GameDatabase — aucune mutation ici.
         public void RenderLobby()
         {
@@ -295,6 +339,8 @@ namespace Game.Runtime
             equipHelmet.text = FindAccessoryName(save.equipped.TryGetValue("helmet", out var helmet) ? helmet : null).ToUpperInvariant();
             equipCostume.text = FindAccessoryName(save.equipped.TryGetValue("costume", out var costume) ? costume : null).ToUpperInvariant();
 
+            RefreshBackdrop();
+            stage?.SetPaints(save);
             stage?.SetEquippedHelmet(helmet);
             stage?.SetEquippedCostume(costume);
             RenderCharacterSelector(save);

@@ -20,7 +20,8 @@ MonoBehaviour:
   melee: 0
   damageMult: 2.5
   burst: 1
-  weapon: {fileID: 0}
+  weapon: {fileID: 11400000, guid: 09f03eb50af1e1247a6d3cb4c3833dec, type: 2}
+  bareHands: 0
   radarColor: 
   glow: 0xcc0033
   armor: 0

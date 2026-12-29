@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Game.Runtime
 {
@@ -31,6 +32,17 @@ namespace Game.Runtime
             vehicle.area = area;
             root.SetActive(true);
             return vehicle;
+        }
+
+        const float Ceiling = 20f; // m au-dessus du départ : les tireurs (30 m en vol) gardent une chance
+
+        /// Zone praticable de la carte, plafond de vol compris.
+        public static Bounds PlayArea(Vector3 at)
+        {
+            var area = new Bounds(at, Vector3.zero);
+            foreach (var v in NavMesh.CalculateTriangulation().vertices) area.Encapsulate(v);
+            area.SetMinMax(area.min, new Vector3(area.max.x, at.y + Ceiling, area.max.z));
+            return area;
         }
 
         /// Une boîte par tranche de la carrosserie : suit la forme sans collision au triangle près.

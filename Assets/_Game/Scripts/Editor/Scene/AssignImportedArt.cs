@@ -156,7 +156,8 @@ namespace Game.Runtime.Editor
                     case "lobby": if (animLib.lobby == null || animLib.lobby == raw) { animLib.lobby = clip; clips++; } break;
                 }
             }
-            if (clips > 0) EditorUtility.SetDirty(animLib);
+            animLib.motions = Motions();
+            EditorUtility.SetDirty(animLib);
             if (db.animationLibrary == null) { db.animationLibrary = animLib; EditorUtility.SetDirty(db); }
 
             // 3 bis. Danses de la boutique : squelette + animation seuls (tools/strip_anim_glb.py)
@@ -231,7 +232,11 @@ namespace Game.Runtime.Editor
             int count = 0;
             foreach (var (id, file) in WeaponModels)
                 foreach (var w in db.weapons)
-                    if (w != null && w.id == id) Fill(w, ref w.modelPrefab, $"Assets/_Game/Art/Weapons/{file}.glb", ref count);
+                    if (w != null && w.id == id)
+                    {
+                        Fill(w, ref w.modelPrefab, $"Assets/_Game/Art/Weapons/{file}.prefab", ref count); // arme animée (orbe) : emballée
+                        Fill(w, ref w.modelPrefab, $"Assets/_Game/Art/Weapons/{file}.glb", ref count);
+                    }
             // Icônes de profil rendues depuis les modèles (tools/weapon_icons.py).
             foreach (var w in db.weapons)
                 if (w != null && w.modelPrefab != null) Fill(w, ref w.icon, $"Assets/_Game/Art/UI/Weapons/{w.modelPrefab.name}.png", ref count);
@@ -280,6 +285,8 @@ namespace Game.Runtime.Editor
                 if (pet != null && pet.id == "robot") pet.animations = PetClips(pet.animations, RobotPetAnimationsPath, RobotPetPath);
             AssignRaptor(library, ref count);
             Fill(library, ref library.exosuitModel, "Assets/_Game/Art/Vehicles/exosuit-mk2.glb", ref count);
+            Fill(library, ref library.carModel, "Assets/_Game/Art/Vehicles/r-79.glb", ref count);
+            Fill(library, ref library.helicopterModel, "Assets/_Game/Art/Vehicles/hx-47.glb", ref count);
             EditorUtility.SetDirty(library);
             return count;
         }
@@ -382,6 +389,57 @@ namespace Game.Runtime.Editor
                 count++;
             }
             return count;
+        }
+
+        const string MotionsPath = "Assets/_Game/Data/Config/MotionLibrary.asset";
+        const string MotionsModel = "Assets/_Game/Art/Animations/motions.glb"; // squelette + tous les clips (tools/motions.py)
+        const string MotionsTable = "Assets/_Game/Art/Animations/motions.json";
+
+        [System.Serializable] class MotionRow { public string key = ""; public float speed = 0f, x = 0f, z = 0f; public bool loop = false; }
+        [System.Serializable] class MotionRows { public MotionRow[] rows = System.Array.Empty<MotionRow>(); }
+
+        const string OnceClips = "Assets/_Game/Art/Animations/motions-once.asset";
+
+        /// L'import des .glb met tout en boucle : un clip joué une fois est copié ici, boucle coupée. Les copies existantes sont mises à jour (références gardées).
+        static AnimationClip Once(AnimationClip source)
+        {
+            var box = AssetDatabase.LoadAssetAtPath<MotionClips>(OnceClips);
+            if (box == null) AssetDatabase.CreateAsset(box = ScriptableObject.CreateInstance<MotionClips>(), OnceClips);
+            AnimationClip copy = null;
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(OnceClips)) if (asset is AnimationClip c && c.name == source.name) copy = c;
+            bool isNew = copy == null;
+            if (isNew) copy = new AnimationClip();
+            EditorUtility.CopySerialized(source, copy);
+            copy.name = source.name; copy.wrapMode = WrapMode.ClampForever; copy.hideFlags = HideFlags.None;
+            var settings = AnimationUtility.GetAnimationClipSettings(copy);
+            settings.loopTime = false; settings.loopBlend = false;
+            AnimationUtility.SetAnimationClipSettings(copy, settings);
+            if (isNew) AssetDatabase.AddObjectToAsset(copy, box);
+            EditorUtility.SetDirty(copy); EditorUtility.SetDirty(box);
+            return copy;
+        }
+
+        /// Mouvements en plus : les clips en boucle sont lus dans le GLB, les autres dans une seule boîte binaire (voir Once).
+        static MotionLibrary Motions()
+        {
+            var library = AssetDatabase.LoadAssetAtPath<MotionLibrary>(MotionsPath);
+            var table = AssetDatabase.LoadAssetAtPath<TextAsset>(MotionsTable);
+            if (table == null) return library;
+            if (library == null)
+            {
+                library = ScriptableObject.CreateInstance<MotionLibrary>();
+                AssetDatabase.CreateAsset(library, MotionsPath);
+            }
+            var clips = new System.Collections.Generic.Dictionary<string, AnimationClip>();
+            foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(MotionsModel))
+                if (asset is AnimationClip clip && !clip.name.StartsWith("__")) clips[clip.name] = clip;
+            library.motions = System.Array.ConvertAll(JsonUtility.FromJson<MotionRows>(table.text).rows, row =>
+            {
+                if (!clips.TryGetValue(row.key, out var clip)) Debug.LogWarning($"AssignImportedArt: mouvement manquant {row.key}");
+                return new MotionClip { key = row.key, clip = clip != null && !row.loop ? Once(clip) : clip, loop = row.loop, speed = row.speed, reach = new Vector2(row.x, row.z) };
+            });
+            EditorUtility.SetDirty(library);
+            return library;
         }
 
         static AnimationClip FirstClipAt(string assetPath)

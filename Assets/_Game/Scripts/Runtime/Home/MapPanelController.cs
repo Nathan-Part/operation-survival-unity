@@ -105,6 +105,7 @@ namespace Game.Runtime
             if (meta == null || meta.Data == null || !MapRules.IsAvailable(mapId)) return;
             meta.Data.settings.mapId = mapId;
             meta.Persist();
+            home?.RefreshBackdrop();
             Render(meta.Data);
         }
 

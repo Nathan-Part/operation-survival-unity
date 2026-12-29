@@ -60,12 +60,15 @@ namespace Game.Runtime
 
         /// Percute un ennemi : cible, tué.
         public event Action<EnemyHealth, bool> Rammed;
+        /// Choc contre un ennemi, de 0 à 1 : bruit et secousse.
+        public event Action<float> Bumped;
 
         Transform[] wheels, frontWheels;
         Quaternion[] wheelRest;
         Transform steeringWheel, rotorMain, rotorTail;
         Quaternion steeringRest;
         Light[] headlights = new Light[0];
+        Light[] glows = new Light[0];
         AudioSource engine;
         NavMeshObstacle obstacle;
         float wheelbase = 2.7f, track = 1.6f, wheelRadius = 0.36f, wheelSpin, bodyHalfLength = 2f;
@@ -76,7 +79,7 @@ namespace Game.Runtime
         float volume = 1f;
         readonly Dictionary<EnemyHealth, float> ramAgain = new Dictionary<EnemyHealth, float>();
         readonly HashSet<Collider> ignored = new HashSet<Collider>();
-        static readonly Collider[] near = new Collider[48];
+        static readonly Collider[] near = new Collider[128];
 
         void Awake()
         {
@@ -122,11 +125,15 @@ namespace Game.Runtime
             {
                 Car = new CarModel(wheelbase);
                 BuildHeadlights();
+                BuildGlows();
+                ContactShadow.Create(transform, new Vector2(1.25f, 2.6f), Array.ConvertAll(wheels, w => new Vector2(Local(w).x, Local(w).z)), 0.7f, 0.85f, 1.5f);
             }
             else
             {
                 Heli = new HelicopterModel();
                 Weapons = gameObject.AddComponent<HelicopterWeapons>();
+                BuildGlows();
+                ContactShadow.Create(transform, new Vector2(0.95f, 3.4f), new[] { new Vector2(1.42f, 1.6f), new Vector2(1.42f, 0f), new Vector2(1.42f, -1.4f), new Vector2(-1.42f, 1.6f), new Vector2(-1.42f, 0f), new Vector2(-1.42f, -1.4f) }, 0.75f, 0.7f, 5f);
                 Weapons.Init(this, Node("Muzzle_Gun"), Node("Muzzle_RocketL"), Node("Muzzle_RocketR"));
             }
             BuildEngineSound();
@@ -260,6 +267,7 @@ namespace Game.Runtime
             if (Occupied == this) Vacate();
             Park();
             foreach (var l in headlights) l.enabled = false;
+            foreach (var l in glows) l.enabled = false;
             wreckGone = Time.time + WreckSeconds;
             sinking = kind == VehicleKind.Helicopter;
             sinkSpeed = 0f;
@@ -270,6 +278,7 @@ namespace Game.Runtime
             foreach (var r in GetComponentsInChildren<MeshRenderer>(true)) r.enabled = on;
             foreach (var c in Colliders) c.enabled = on;
             obstacle.enabled = on;
+            foreach (var l in glows) l.enabled = on;
             if (!on) Wreck.HideSmoke();
         }
 
@@ -459,17 +468,55 @@ namespace Game.Runtime
                 if (enemy == null) continue;
                 if (ignored.Add(near[i])) foreach (var mine in Colliders) Physics.IgnoreCollision(mine, near[i]);
                 if (kind != VehicleKind.Car || enemy.IsDead || Occupied != this) continue;
-                int damage = VehicleRules.RamDamage(Car.Speed);
                 var to = enemy.transform.position - Body.position;
-                if (damage == 0 || !VehicleRules.IsInTheWay(to, Heading * Car.Speed)) continue;
                 var side = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * to;
                 if (Mathf.Abs(side.x) > BodyHalfWidth + 0.45f || Mathf.Abs(side.z) > bodyHalfLength + 0.6f || Mathf.Abs(side.y) > 1.8f) continue;
-                if (ramAgain.TryGetValue(enemy, out float at) && Time.time < at) continue;
-                ramAgain[enemy] = Time.time + VehicleRules.RamCooldown;
-                enemy.ApplyDamage(damage);
-                Car.LoseSpeed(0.12f);
-                Rammed?.Invoke(enemy, enemy.IsDead);
+                Ram(enemy, to, side);
+                if (!enemy.IsDead) PushAside(enemy);
             }
+        }
+
+        void Ram(EnemyHealth enemy, Vector3 to, Vector3 side)
+        {
+            int damage = VehicleRules.RamDamage(Car.Speed);
+            if (damage == 0 || !VehicleRules.IsInTheWay(to, Heading * Car.Speed)) return;
+            if (ramAgain.TryGetValue(enemy, out float at) && Time.time < at) return;
+            ramAgain[enemy] = Time.time + VehicleRules.RamCooldown;
+            enemy.ApplyDamage(damage);
+            float weight = ImpactRules.Weight(enemy.Data != null ? enemy.Data.scale : 1f), speed = Car.Speed, way = Mathf.Sign(speed);
+            float offset = side.x * way / BodyHalfWidth; // droite du sens de marche
+            EnemyThrow.On(enemy).Launch(ImpactRules.Launch(Heading * way, speed, offset, weight, !enemy.IsDead),
+                ImpactRules.DownSeconds(speed), weight, transform, area);
+            Car.LoseSpeed(ImpactRules.SpeedLost(weight));
+            Rammed?.Invoke(enemy, enemy.IsDead);
+            Bumped?.Invoke(ImpactRules.Force(speed, weight));
+        }
+
+        readonly Dictionary<EnemyHealth, float> pushSide = new Dictionary<EnemyHealth, float>();
+
+        /// Un vivant n'est jamais traversé : gardé devant le capot et écarté vers le côté le plus proche (l'autre si un mur bloque).
+        void PushAside(EnemyHealth enemy)
+        {
+            var thrown = EnemyThrow.On(enemy);
+            if (thrown.Phase == ThrowPhase.Air) return;
+            var agent = enemy.GetComponent<NavMeshAgent>();
+            bool walks = agent != null && agent.enabled;
+            var flat = Quaternion.Euler(0f, yaw, 0f);
+            var to = (walks ? agent.nextPosition : enemy.transform.position) - Body.position;
+            float speed = Mathf.Abs(Car.Speed);
+            bool rolling = speed > 0.3f && VehicleRules.IsInTheWay(to, Heading * Car.Speed);
+            if (!rolling && !thrown.IsDown) return; // il peut frapper la portière d'une voiture arrêtée
+            var side = Quaternion.Inverse(flat) * to;
+            float aside = BodyHalfWidth + 0.45f - Mathf.Abs(side.x), ahead = bodyHalfLength + 0.45f - Mathf.Abs(side.z);
+            if (aside <= 0f || ahead <= 0f) return;
+
+            if (rolling) Car.LimitSpeed(ImpactRules.PushSpeed(ImpactRules.Weight(enemy.Data != null ? enemy.Data.scale : 1f)));
+            float dt = Time.fixedDeltaTime, own = walks ? agent.velocity.magnitude : 0f;
+            if (!pushSide.TryGetValue(enemy, out float way) || way * side.x < -0.3f) pushSide[enemy] = way = side.x < 0f ? -1f : 1f;
+            var push = Vector3.right * (way * Mathf.Min((Mathf.Max(3f, speed * 0.5f) + own) * dt, aside));
+            if (rolling && ahead < 1.2f) push.z = Mathf.Sign(Car.Speed) * Mathf.Min((speed + 2f + own) * dt, ahead);
+            var done = Quaternion.Inverse(flat) * thrown.Shift(flat * push);
+            if (done.x * way < Mathf.Abs(push.x) * 0.2f) pushSide[enemy] = -way;
         }
 
         float BodyHalfWidth => obstacle.size.x * 0.5f;
@@ -503,15 +550,44 @@ namespace Game.Runtime
                 if (node == null) continue;
                 var light = new GameObject("Beam").AddComponent<Light>();
                 light.transform.SetParent(node, false);
-                light.transform.rotation = transform.rotation * Quaternion.Euler(6f, 0f, 0f);
+                light.transform.rotation = transform.rotation * Quaternion.Euler(9f, 0f, 0f);
                 light.type = LightType.Spot;
-                light.range = 28f; light.spotAngle = 55f; light.innerSpotAngle = 25f; light.intensity = 60f;
+                light.range = 34f; light.spotAngle = 58f; light.innerSpotAngle = 22f; light.intensity = 150f;
                 light.color = new Color(0.86f, 0.93f, 1f);
                 light.shadows = LightShadows.None;
                 light.enabled = false;
                 list.Add(light);
             }
             headlights = list.ToArray();
+        }
+
+        /// Lueur des feux au sol : petits faisceaux sans ombre, tournés vers l'extérieur pour ne pas éclairer l'habitacle. Éteints sur l'épave.
+        void BuildGlows()
+        {
+            var list = new List<Light>();
+            foreach (var (name, color, power) in new[]
+            {
+                ("Light_Rear", new Color(1f, 0.20f, 0.03f), 14f),
+                ("Light_SideL", new Color(1f, 0.38f, 0.06f), 8f),
+                ("Light_SideR", new Color(1f, 0.38f, 0.06f), 8f),
+                ("Light_Belly", new Color(1f, 0.30f, 0.05f), 7f) // ventre de l'hélicoptère
+            })
+            {
+                var node = Node(name);
+                if (node == null) continue;
+                var light = new GameObject("Glow").AddComponent<Light>();
+                light.transform.SetParent(node, false);
+                var at = Local(node);
+                var outward = name == "Light_Belly" ? Vector3.zero : name == "Light_Rear" ? Vector3.back : new Vector3(Mathf.Sign(at.x), 0f, 0f);
+                light.transform.position = node.position + transform.TransformDirection(outward) * 0.12f;
+                light.transform.rotation = transform.rotation * Quaternion.LookRotation(outward + Vector3.down * 1.3f, outward == Vector3.zero ? Vector3.forward : Vector3.up);
+                light.type = LightType.Spot;
+                light.spotAngle = 105f; light.innerSpotAngle = 30f;
+                light.range = 4f; light.intensity = power; light.color = color;
+                light.shadows = LightShadows.None;
+                list.Add(light);
+            }
+            glows = list.ToArray();
         }
 
         /// Un bruit très court joué en boucle fait un moteur ou des pales : pas de nouveau fichier son.

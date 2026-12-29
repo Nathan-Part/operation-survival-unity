@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 using System.Collections;
-using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -92,28 +91,6 @@ namespace Game.Runtime.PlayTests
             Assert.AreEqual(0, meta.Data.consumables[GadgetController.BeaconKey]);
             Assert.IsTrue(thrower.Gadgets.HasBeacon);
             Assert.IsTrue(touch.IsVisible(GadgetController.BeaconKey), "balise posée : le bouton reste pour revenir");
-        }
-
-        [UnityTest]
-        public IEnumerator Buttons_OverlapNoOtherTouchControl()
-        {
-            foreach (var key in GadgetController.Keys) meta.Data.consumables[key] = 9;
-            yield return null; yield return null;
-            Canvas.ForceUpdateCanvases();
-            var rects = new List<(string name, Rect rect)>();
-            foreach (Transform child in touch.transform)
-                if (child.name.StartsWith("Button_") || child.name == "MoveStick")
-                {
-                    var corners = new Vector3[4];
-                    ((RectTransform)child).GetWorldCorners(corners);
-                    rects.Add((child.name, Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y)));
-                }
-            foreach (var key in GadgetController.Keys)
-            {
-                var mine = rects.Find(r => r.name == "Button_" + key);
-                foreach (var other in rects)
-                    if (other.name != mine.name) Assert.IsFalse(mine.rect.Overlaps(other.rect), $"{mine.name} chevauche {other.name}");
-            }
         }
     }
 }

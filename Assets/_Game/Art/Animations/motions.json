@@ -1,0 +1,326 @@
+{
+"rows": [
+{
+"key": "death_blown",
+"speed": 0.0,
+"x": -0.05,
+"z": -2.92,
+"loop": false
+},
+{
+"key": "death_back",
+"speed": 0.0,
+"x": 0.35,
+"z": -1.52,
+"loop": false
+},
+{
+"key": "death_front",
+"speed": 0.0,
+"x": 0.36,
+"z": 1.29,
+"loop": false
+},
+{
+"key": "death_belly",
+"speed": 0.0,
+"x": 0.18,
+"z": 1.47,
+"loop": false
+},
+{
+"key": "death_drop",
+"speed": 0.0,
+"x": 0.1,
+"z": -1.29,
+"loop": false
+},
+{
+"key": "death_slow",
+"speed": 0.0,
+"x": 0.35,
+"z": -1.39,
+"loop": false
+},
+{
+"key": "death_shock",
+"speed": 0.0,
+"x": 0.65,
+"z": 1.52,
+"loop": false
+},
+{
+"key": "death_blast",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "hit_chest",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "hit_waist",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "hit_face",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "shock",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "dazed",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "rise_front",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "rise_back",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "reload",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "back_fire",
+"speed": 0.79,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "strafe_left",
+"speed": 1.28,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "strafe_right",
+"speed": 1.06,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "airborne",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "rifle_run",
+"speed": 4.33,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "rifle_walk",
+"speed": 0.74,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "lean_run",
+"speed": 4.0,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "fast_run",
+"speed": 4.77,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "mad_run",
+"speed": 6.0,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "heavy_walk",
+"speed": 0.38,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "sneak",
+"speed": 0.38,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "strut",
+"speed": 0.72,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "kneel_aim",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "kick",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "hook",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "uppercut",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "hammer",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "guard",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": true
+},
+{
+"key": "parry",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "pitch",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "heal",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "order",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "roar",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "pose_guard",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "pose_robot",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "pose_blue",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "roll",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "slam",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "slide",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+},
+{
+"key": "prone_reload",
+"speed": 0.0,
+"x": 0.0,
+"z": 0.0,
+"loop": false
+}
+]
+}

@@ -1,0 +1,248 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 883e130d6bf11bc44b16623258f06336, type: 3}
+  m_Name: MotionLibrary
+  m_EditorClassIdentifier: Game.Data::Game.Data.MotionLibrary
+  carThrows: 1
+  blastThrows: 1
+  blastNear: 0.5
+  motions:
+  - key: death_blown
+    clip: {fileID: 1297369320485111203, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: -0.05, y: -2.92}
+    loop: 0
+  - key: death_back
+    clip: {fileID: 1064857202870579003, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0.35, y: -1.52}
+    loop: 0
+  - key: death_front
+    clip: {fileID: -2716174022669840207, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0.36, y: 1.29}
+    loop: 0
+  - key: death_belly
+    clip: {fileID: 6638852976139587620, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0.18, y: 1.47}
+    loop: 0
+  - key: death_drop
+    clip: {fileID: 104029474635555168, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0.1, y: -1.29}
+    loop: 0
+  - key: death_slow
+    clip: {fileID: -5535477160489658825, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0.35, y: -1.39}
+    loop: 0
+  - key: death_shock
+    clip: {fileID: -2022652354100363176, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0.65, y: 1.52}
+    loop: 0
+  - key: death_blast
+    clip: {fileID: -6550061471131664403, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: hit_chest
+    clip: {fileID: 4522311537262559116, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: hit_waist
+    clip: {fileID: 6876809154819411874, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: hit_face
+    clip: {fileID: 7406775540294275649, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: shock
+    clip: {fileID: 3428179173177946155, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: dazed
+    clip: {fileID: 1529449791700756343, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: rise_front
+    clip: {fileID: 3012912781666078045, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: rise_back
+    clip: {fileID: 6588868380270465808, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: reload
+    clip: {fileID: 4767283668619097334, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: back_fire
+    clip: {fileID: 6248690964644334999, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0.79
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: strafe_left
+    clip: {fileID: 8945797703978953326, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 1.28
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: strafe_right
+    clip: {fileID: 4692387436983681698, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 1.06
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: airborne
+    clip: {fileID: 3886794173853709016, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: rifle_run
+    clip: {fileID: 8889582660855641335, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 4.33
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: rifle_walk
+    clip: {fileID: 7801445375391197863, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0.74
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: lean_run
+    clip: {fileID: 6254440528204451920, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 4
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: fast_run
+    clip: {fileID: -6229429773854319013, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 4.77
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: mad_run
+    clip: {fileID: 3959274010846533601, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 6
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: heavy_walk
+    clip: {fileID: -5152634680737887342, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0.38
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: sneak
+    clip: {fileID: -4872545370688639821, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0.38
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: strut
+    clip: {fileID: 6198564722032758173, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0.72
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: kneel_aim
+    clip: {fileID: 777920953323255406, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: kick
+    clip: {fileID: -335372105624472042, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: hook
+    clip: {fileID: -7581582052597604924, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: uppercut
+    clip: {fileID: -6937979077368941890, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: hammer
+    clip: {fileID: -173923081627898453, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: guard
+    clip: {fileID: 8330973910690464119, guid: 4d5226c7000045c28df913afea227517, type: 3}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 1
+  - key: parry
+    clip: {fileID: -112202901747680491, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: pitch
+    clip: {fileID: -3477004307630821946, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: heal
+    clip: {fileID: -2669390076891506388, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: order
+    clip: {fileID: 1239892301873093580, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: roar
+    clip: {fileID: 9138647042905187731, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: pose_guard
+    clip: {fileID: 4536698912332462408, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: pose_robot
+    clip: {fileID: 9130781386562317411, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: pose_blue
+    clip: {fileID: 1973288209655750096, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: roll
+    clip: {fileID: 935924235040077308, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: slam
+    clip: {fileID: -1083772458192840141, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: slide
+    clip: {fileID: 6999470438880610247, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0
+  - key: prone_reload
+    clip: {fileID: -6355303786260529960, guid: 1b93cfbbb6831db48ac5f806dc852af7, type: 2}
+    speed: 0
+    reach: {x: 0, y: 0}
+    loop: 0

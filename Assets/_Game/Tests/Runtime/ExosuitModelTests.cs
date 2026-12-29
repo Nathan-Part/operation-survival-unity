@@ -55,9 +55,6 @@ namespace Game.Runtime.Tests
         }
 
         [Test]
-        public void Boss_Resists() { Assert.Less(ExosuitModel.Against("boss"), ExosuitModel.Against("shooter")); }
-
-        [Test]
         public void Armor_TakesTheHits_AndStopsHealing()
         {
             var go = new GameObject("p");

@@ -19,9 +19,12 @@ namespace Game.Runtime
 
         public IReadOnlyList<string> Selected => selected;
         public void OnKill() { foreach (var k in selected) points[k] = points[k] + PointsPerKill; }
+        /// Remplit d'un coup les jauges choisies (mode développeur).
+        public void FillAll() { foreach (var k in selected) { points[k] = Mathf.Max(points[k], Threshold(k)); Unlock(k); } }
         int Threshold(string k) => thresholds.TryGetValue(k, out int t) ? t : int.MaxValue;
         public bool IsReady(string k) => !IsLocked(k) && points.TryGetValue(k, out int p) && p >= Threshold(k);
         public float Fill(string k) => points.TryGetValue(k, out int p) ? Mathf.Clamp01((float)p / Threshold(k)) : 0f;
+        public int Missing(string k) => points.TryGetValue(k, out int p) ? Mathf.Max(0, Threshold(k) - p) : 0;
         /// Déjà servi pour cette vague : la jauge continue de se remplir, le bonus attend la vague suivante.
         public bool IsLocked(string k) => locked.Contains(k);
         public void Lock(string k) => locked.Add(k);

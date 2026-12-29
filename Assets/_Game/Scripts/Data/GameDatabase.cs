@@ -25,5 +25,6 @@ namespace Game.Data
         public PowerUpConfig powerUpConfig;
         public PlaceholderLibrary placeholders;
         public AnimationLibrary animationLibrary;
+        public PaintLibrary paintLibrary;
     }
 }

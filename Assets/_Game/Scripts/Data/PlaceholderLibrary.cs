@@ -37,6 +37,7 @@ namespace Game.Data
         public GameObject petModel;
         public AnimationLibrary petAnimations;
         public GameObject exosuitModel; // robot à piloter (Série de points)
+        public GameObject carModel, helicopterModel; // R-79 et HX-47, amenés par le mode développeur sur les cartes sans véhicule
         /// Raptor monture (Série de points) : modèle avec un os « Seat », clips, et vitesses auxquelles les pattes ne glissent pas.
         public GameObject raptorModel;
         public AnimationLibrary raptorAnimations;

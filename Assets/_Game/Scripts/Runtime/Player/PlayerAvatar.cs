@@ -10,6 +10,9 @@ namespace Game.Runtime
         GameObject visual;
         AnimationDriver driver;
         PlayerMotor motor;
+        AnimationLibrary library;
+        MotionClip slide, walkBack, strafeLeft, strafeRight, airborne;
+        string special;
         AnimRole current = AnimRole.Idle;
         bool dying;
         bool dancing;
@@ -25,6 +28,7 @@ namespace Game.Runtime
             if (modelPrefab == null) return;
 
             visual = SuitedModel.Spawn(modelPrefab, character, costume, transform);
+            if (character != null) Painter?.Invoke(visual, character.id);
             visual.transform.localPosition = Vector3.zero; // pivot GLB aux pieds (hypothèse — corrigée ci-dessous si fausse)
             visual.transform.localRotation = Quaternion.identity;
 
@@ -46,6 +50,12 @@ namespace Game.Runtime
                 if (animator == null) animator = visual.AddComponent<Animator>();
                 driver = visual.AddComponent<AnimationDriver>();
                 driver.Bind(animator, library);
+                this.library = library;
+                walkBack = library.Motion("back_fire");
+                strafeLeft = library.Motion("strafe_left");
+                strafeRight = library.Motion("strafe_right");
+                airborne = library.Motion("airborne");
+                slide = library.Motion("slide");
             }
 
             HoldWeapon(weaponModel, weapon);
@@ -61,9 +71,12 @@ namespace Game.Runtime
                 Destroy(Holder);
             }
             Holder = WeaponHolder.Attach(visual, weaponModel, weapon);
+            if (Holder != null && weapon != null) Painter?.Invoke(Holder.Weapon, weapon.id);
         }
 
         public WeaponHolder Holder { get; private set; }
+        /// Couleurs du joueur (modèle, identifiant) : à poser avant Init.
+        [System.NonSerialized] public System.Action<GameObject, string> Painter;
         /// Racine du modèle affiché (null sans modèle).
         public Transform VisualRoot => visual != null ? visual.transform : null;
 
@@ -84,6 +97,34 @@ namespace Game.Runtime
             driver.CancelOneShot();
             started = false; // la locomotion reprend à la prochaine frame
             if (Holder != null) Holder.Stowed = false;
+        }
+
+        /// Rechargement vu de l'extérieur : le buste seul, en la durée de l'arme.
+        public void PlayReload(float seconds)
+        {
+            var reload = library != null ? library.Motion("reload") : null;
+            if (reload == null || driver == null || dying || dancing) return;
+            driver.PlayGesture(reload.clip, seconds);
+        }
+
+        public void StopReload() { if (driver != null) driver.StopGesture(); }
+
+        /// Mouvement propre à la situation (en l'air, pas arrière, pas de côté), null = marche et course communes.
+        MotionClip Situation()
+        {
+            if (motor.IsSliding) return slide;
+            if (motor.AirTime > 0.25f) return airborne;
+            if (!motor.IsMoving || motor.IsRunning) return null;
+            var way = motor.MoveInput;
+            if (Mathf.Abs(way.x) > Mathf.Abs(way.y) * 1.5f) return way.x < 0f ? strafeLeft : strafeRight;
+            return way.y < -0.3f ? walkBack : null;
+        }
+
+        /// Les pieds suivent la vitesse réelle ; la glissade dure ce que dure le déplacement.
+        void Pace(MotionClip motion)
+        {
+            if (motion == slide) driver.SetRate(motion.clip.length / Mathf.Max(0.1f, motor.SlideSeconds));
+            else if (motion.speed > 0f) driver.SetRate(Mathf.Clamp(motor.GroundSpeed / motion.speed, 0.6f, 2.2f));
         }
 
         /// Masque équipé (save.equipped["helmet"]) : suit la tête, et la visibilité du visuel (1ʳᵉ personne).
@@ -142,6 +183,9 @@ namespace Game.Runtime
             dying = true;
             if (Holder != null) Holder.Stowed = true;
             if (driver == null) return;
+            driver.StopGesture();
+            var death = library.Motion("death_drop");
+            if (death != null && Random.value < 0.5f) driver.SetClip(AnimRole.Dead, death.clip);
             driver.Play(AnimRole.Dead, DeathFade, loop: false);
             driver.IgnorePause();
         }
@@ -149,6 +193,17 @@ namespace Game.Runtime
         void Update()
         {
             if (driver == null || motor == null || dying || dancing) return;
+            if (Holder != null) Holder.FreeArms = driver.IsGesturing;
+            var motion = Situation();
+            if (motion != null)
+            {
+                if (started && current == AnimRole.Special && special == motion.key) { Pace(motion); return; }
+                driver.SetClip(AnimRole.Special, motion.clip);
+                driver.Replay(AnimRole.Special, motion == slide ? 0.1f : LocoFade, loop: motion.loop);
+                current = AnimRole.Special; special = motion.key; started = true;
+                Pace(motion);
+                return;
+            }
             var role = !motor.IsMoving ? AnimRole.Idle : motor.IsRunning ? AnimRole.Run : AnimRole.Walk;
             if (!started || role != current)
             {

@@ -28,7 +28,16 @@ namespace Game.Runtime
             banks["playerHit"] = new[] { ProceduralAudio.Tone(110f, 0.18f, ProceduralAudio.Waveform.Sine, 0.6f, 70f) };
             banks["gameover"] = new[] { ProceduralAudio.Tone(440f, 0.9f, ProceduralAudio.Waveform.Sine, 0.5f, 90f) };
             banks["reload"] = new[] { ProceduralAudio.Noise(0.03f, 0.3f, 2500f), ProceduralAudio.Noise(0.03f, 0.3f, 2500f) };
+            banks["ram"] = new[] { ProceduralAudio.Noise(0.2f, 0.9f, 1100f), ProceduralAudio.Tone(95f, 0.24f, ProceduralAudio.Waveform.Sine, 0.9f, 38f) }; // tôle et masse sourde
+            banks["streakReady"] = new[] { ProceduralAudio.Tone(784f, 0.35f, ProceduralAudio.Waveform.Sine, 0.4f, 784f), ProceduralAudio.Tone(1175f, 0.6f, ProceduralAudio.Waveform.Triangle, 0.3f, 1175f) }; // série de points prête
             banks["melee"] = new[] { ProceduralAudio.Noise(0.09f, 0.10f, 5000f), ProceduralAudio.Tone(90f, 0.12f, ProceduralAudio.Waveform.Sawtooth, 0.35f, 180f) };
+        }
+
+        /// Même banque, plus ou moins fort (choc de voiture selon la vitesse).
+        public void Play(string name, float volume)
+        {
+            if (muted || !banks.TryGetValue(name, out var clips)) return;
+            foreach (var c in clips) src.PlayOneShot(c, Mathf.Clamp01(volume));
         }
 
         void OnDestroy()

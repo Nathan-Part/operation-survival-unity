@@ -22,6 +22,8 @@ MonoBehaviour:
   petModel: {fileID: 8771091787928289351, guid: 96a6a9487fdf4d74bbe3dee9742e564f, type: 3}
   petAnimations: {fileID: 11400000, guid: df4506f1590a108419dbc0d69086550e, type: 2}
   exosuitModel: {fileID: -7981514964708312862, guid: eead09283241a1846919289b70ff94c5, type: 3}
+  carModel: {fileID: 8771091787928289351, guid: b5e22b90f7d553f4e813fdf85b01c5c0, type: 3}
+  helicopterModel: {fileID: 8771091787928289351, guid: b6c02948db3a20040913da0c87d26169, type: 3}
   raptorModel: {fileID: 8771091787928289351, guid: 45eceac60d0d494d9f2ad6bf289729d5, type: 3}
   raptorAnimations: {fileID: 11400000, guid: 5885433df92540d46a55408e9363bf18, type: 2}
   raptorArrive: {fileID: -6013888773314968688, guid: 45eceac60d0d494d9f2ad6bf289729d5, type: 3}

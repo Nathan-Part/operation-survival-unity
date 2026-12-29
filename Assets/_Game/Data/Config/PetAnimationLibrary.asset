@@ -18,3 +18,4 @@ MonoBehaviour:
   attack: {fileID: -1651242626913205045, guid: 96a6a9487fdf4d74bbe3dee9742e564f, type: 3}
   dead: {fileID: 0}
   lobby: {fileID: 0}
+  motions: {fileID: 0}

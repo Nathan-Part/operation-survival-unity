@@ -42,6 +42,15 @@ namespace Game.Data.Tests
         }
 
         [Test]
+        public void Vibration_OldSaveHasItOn_AndTheChoiceSurvives()
+        {
+            var save = SaveMigration.FromJson("{\"settings\":{\"volume\":0.8}}");
+            Assert.IsTrue(save.settings.vibration);
+            Game.Data.Rules.SettingsRules.ToggleVibration(save);
+            Assert.IsFalse(SaveMigration.FromJson(SaveMigration.ToJson(save)).settings.vibration);
+        }
+
+        [Test]
         public void FromJson_OldSaveWithoutKnife_GetsKnifeBack()
         {
             var save = SaveMigration.FromJson("{\"ownedWeapons\":[\"default\",\"raptor\"]}");

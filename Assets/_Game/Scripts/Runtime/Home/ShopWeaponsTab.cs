@@ -53,6 +53,7 @@ namespace Game.Runtime
         Button ameliorerButton, buyButton, equipButton;
         Label equippedBadge;
         ScrollView carousel;
+        ShopPaintBar paintBar;
 
         WeaponCategory? activeCategory; // null = "Tout"
         string heroWeaponId;
@@ -115,8 +116,21 @@ namespace Game.Runtime
                 if (ShopRules.EquipWeapon(meta.Data, heroWeaponId)) { meta.Persist(); Render(); }
             };
 
+            paintBar = new ShopPaintBar(db, meta, db.economyConfig != null ? db.economyConfig.weaponPaintPrice : 0, "OBTIENS D'ABORD L'ARME", TryPaint);
+            paintBar.Changed += () => Changed?.Invoke();
+            paintBar.Wire(content.Q<VisualElement>("shop-paint"));
+
             SelectWeaponByHero();
         }
+
+        /// Achat ou équipement d'une couleur : la boutique redessine aussi les crédits.
+        public event System.Action Changed;
+
+        /// Oublie une couleur seulement essayée.
+        public void ResetPaint() => paintBar?.Reset();
+
+        void TryPaint(string paintId) =>
+            ModelPainter.Paint(showcase?.Shown, db.paintLibrary, heroWeaponId, db.economyConfig.PaintHex(paintId));
 
         static string CatKey(WeaponCategory? cat) => cat == null ? "all" : cat.Value.ToString().ToLowerInvariant();
 
@@ -226,6 +240,8 @@ namespace Game.Runtime
 
             RenderCarousel(fw, w.id);
             UpdateHeroVisual(w);
+            paintBar?.Show(w.id);
+            if (upgradesVisible) paintBar?.Hide();
         }
 
         static void SetBar(VisualElement fill, Label value, float normalized, string text)

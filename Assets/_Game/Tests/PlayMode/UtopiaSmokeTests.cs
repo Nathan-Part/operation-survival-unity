@@ -55,6 +55,39 @@ namespace Game.Runtime.PlayTests
             }
         }
 
+        /// Entrée, deux étages et toit de chacun des huit bâtiments, passerelles, pont et rive est.
+        static readonly Vector3[] Places =
+        {
+            new(15.5f, 0.12f, 33.4f), new(17.1f, 4.12f, 40.8f), new(16.8f, 8.12f, 40.8f), new(19.6f, 12.9f, 39f),
+            new(15.5f, 0.12f, 7.4f), new(17.1f, 4.12f, 14.8f), new(16.8f, 8.12f, 14.8f), new(19.6f, 12.9f, 13f),
+            new(15.5f, 0.12f, -18.6f), new(17.1f, 4.12f, -11.2f), new(16.8f, 8.12f, -11.2f), new(19.6f, 12.9f, -13f),
+            new(15.5f, 0.12f, -44.6f), new(17.1f, 4.12f, -37.2f), new(16.8f, 8.12f, -37.2f), new(19.6f, 12.9f, -39f),
+            new(-15.5f, 0.12f, 44.6f), new(-17.1f, 4.12f, 37.2f), new(-16.8f, 8.12f, 37.2f), new(-19.6f, 12.9f, 39f),
+            new(-15.5f, 0.12f, 18.6f), new(-17.1f, 4.12f, 11.2f), new(-16.8f, 8.12f, 11.2f), new(-19.6f, 12.9f, 13f),
+            new(-15.5f, 0.12f, -7.4f), new(-17.1f, 4.12f, -14.8f), new(-16.8f, 8.12f, -14.8f), new(-19.6f, 12.9f, -13f),
+            new(-15.5f, 0.12f, -33.4f), new(-17.1f, 4.12f, -40.8f), new(-16.8f, 8.12f, -40.8f), new(-19.6f, 12.9f, -39f),
+            new(20.8f, 12.88f, 0f), new(-20.8f, 12.88f, 0f), new(-5f, 12.88f, -13f), new(-5f, 12.88f, 13f),
+            new(-56.7f, 1f, 0f), new(-75f, 0f, -3f),
+            new(42f, 5.2f, -3f), new(-45f, 0.03f, 0f), new(0f, 0f, 64f), new(0f, 0f, -76f)
+        };
+
+        [UnityTest]
+        [Timeout(120000)]
+        public IEnumerator Utopia_EveryFloorAndRoof_IsReachable()
+        {
+            yield return LoadUtopiaAndStartFirstWave();
+            var player = Object.FindAnyObjectByType<PlayerHealth>().transform.position;
+            foreach (var place in Places)
+            {
+                var path = new UnityEngine.AI.NavMeshPath();
+                bool ok = UnityEngine.AI.NavMesh.SamplePosition(player, out var from, 2f, UnityEngine.AI.NavMesh.AllAreas)
+                    && UnityEngine.AI.NavMesh.SamplePosition(place, out var hit, 1.2f, UnityEngine.AI.NavMesh.AllAreas)
+                    && UnityEngine.AI.NavMesh.CalculatePath(from.position, hit.position, UnityEngine.AI.NavMesh.AllAreas, path)
+                    && path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+                Assert.IsTrue(ok, $"lieu injoignable : {place}");
+            }
+        }
+
         /// Une vague où personne n'a pu apparaître n'est pas gagnée : le compteur montait seul (« vague 69 », 1 kill).
         [UnityTest]
         [Timeout(120000)]

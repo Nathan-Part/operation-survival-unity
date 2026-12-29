@@ -45,7 +45,9 @@ namespace Game.Data.Editor.Import
                 var burst = entry.Burst ?? (int)WarnDefault(report, id, nameof(entry.Burst), 1f);
                 Set(ref enemy.burst, burst, ref changed);
 
-                var weapon = entry.Weapon != null ? AssetImportUtil.FindById<WeaponData>(weaponsFolder, entry.Weapon) : null;
+                bool bareHands = entry.Weapon == "none";
+                Set(ref enemy.bareHands, bareHands, ref changed);
+                var weapon = entry.Weapon != null && !bareHands ? AssetImportUtil.FindById<WeaponData>(weaponsFolder, entry.Weapon) : null;
                 Set(ref enemy.weapon, weapon, ref changed);
 
                 Set(ref enemy.radarColor, entry.RadarColor, ref changed);

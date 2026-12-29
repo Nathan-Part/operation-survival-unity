@@ -26,6 +26,10 @@ namespace Game.Runtime
 
         public Exosuit Suit { get; private set; }
         public bool IsPiloting { get; private set; }
+        /// Dernier refus, tant qu'il est affiché.
+        public string Notice => Time.time < noticeUntil ? notice : null;
+        /// Mode développeur : lève la limite d'un robot par vague.
+        public void Rearm() => lastWave = -1;
         /// Fin du robot, quelle qu'en soit la cause : la jauge de points repart alors de zéro.
         public event Action Finished;
 
@@ -52,7 +56,6 @@ namespace Game.Runtime
             });
             waves.WaveStarted += _ => loadout.Model.Unlock("exosuit");
             Finished += () => loadout.Model.Reset("exosuit");
-            touch?.OfferSuit(() => loadout.Model.IsReady("exosuit") && Suit == null && PlayerMount.Carrier == null);
         }
 
         void Awake()

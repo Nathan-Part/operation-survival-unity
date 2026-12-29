@@ -38,6 +38,7 @@ namespace Game.Runtime
                 foreach (var t in hud.GetComponentsInChildren<Transform>(true))
                     if (t.name == "Crosshair") self.crosshair = t.gameObject;
             }
+            if (UnityEngine.InputSystem.Touchscreen.current != null) TouchHudLayout.Apply(go.transform);
             self.Show(null, null, null);
             return self;
         }

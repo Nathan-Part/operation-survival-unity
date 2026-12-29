@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Game.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,7 +12,7 @@ namespace Game.Runtime
     public class RaptorRide : MonoBehaviour
     {
         public const float Duration = 30f, Speed = 7.5f, Acceleration = 14f, TurnRate = 200f, JumpSpeed = 7.5f, Gravity = 18f;
-        public const float BiteReach = 3f, BiteCooldown = 1f, BiteHpShare = 0.5f;
+        public const float BiteReach = 3f, BiteCooldown = 1f;
         const float BodyRadius = 0.5f, BodyHeight = 2.1f, BiteHitDelay = 0.24f, ArriveSeconds = 0.55f, BiteCone = 0.35f;
         const int IgnoreRaycastLayer = 2; // les tirs et la vue des ennemis traversent le raptor et atteignent le cavalier
 
@@ -210,13 +211,22 @@ namespace Game.Runtime
             if (audioKit != null) audioKit.Play("melee");
         }
 
-        /// Un seul ennemi, le plus proche devant : la moitié des PV d'un ennemi de base de la vague.
+        /// Les ennemis les plus proches devant, chacun une part des PV d'un ennemi ordinaire de la vague (StreakPower).
         void BiteHit()
         {
-            var best = MeleeArc.Nearest(waves, raptor.transform, BiteReach, BiteCone);
-            if (best == null) return;
-            best.ApplyDamage(MeleeArc.ShareOfBaseHp(best, BiteHpShare));
-            weapon.ReportVehicleHit(HitZone.Torso, best.IsDead, best);
+            var power = StreakRules.Power;
+            var bitten = new List<EnemyHealth>();
+            while (bitten.Count < power.raptorTargets)
+            {
+                var next = MeleeArc.Nearest(waves, raptor.transform, BiteReach, BiteCone, bitten);
+                if (next == null) break;
+                bitten.Add(next);
+            }
+            foreach (var enemy in bitten)
+            {
+                enemy.ApplyDamage(StreakRules.Damage(enemy, power.raptorShare));
+                weapon.ReportVehicleHit(HitZone.Torso, enemy.IsDead, enemy);
+            }
         }
 
         void LateUpdate()
@@ -260,12 +270,12 @@ namespace Game.Runtime
     /// Coups au corps à corps de la monture et de la transformation, à l'échelle des PV de la vague.
     public static class MeleeArc
     {
-        public static EnemyHealth Nearest(WaveManager waves, Transform from, float reach, float cone)
+        public static EnemyHealth Nearest(WaveManager waves, Transform from, float reach, float cone, List<EnemyHealth> except = null)
         {
             EnemyHealth best = null;
             float bestDistance = reach;
             foreach (var e in waves.Alive)
-                if (InArc(e, from, reach, cone, out float d) && d < bestDistance) { best = e; bestDistance = d; }
+                if (InArc(e, from, reach, cone, out float d) && d < bestDistance && (except == null || !except.Contains(e))) { best = e; bestDistance = d; }
             return best;
         }
 
@@ -286,7 +296,7 @@ namespace Game.Runtime
         public static int ShareOfBaseHp(EnemyHealth enemy, float share)
         {
             float hpMult = enemy.Data != null ? Mathf.Max(1f, enemy.Data.hpMult) : 1f;
-            return Mathf.Max(1, Mathf.CeilToInt(enemy.MaxHealth / hpMult * share));
+            return Mathf.Max(1, Mathf.CeilToInt(enemy.MaxHealth / hpMult * share - 0.001f)); // 15,000001 reste 15
         }
     }
 }

@@ -4,7 +4,7 @@ using UnityEngine.UI;
 namespace Game.Runtime
 {
     /// Jauges de la série de points loadout (web #156) : une par bonus sélectionné,
-    /// touche + libellé + remplissage, « PRÊT » affiché quand la jauge est pleine.
+    /// icône dans son anneau, nom, état et touche.
     public class HudLoadout : MonoBehaviour
     {
         static readonly (string key, string label, string keyLabel)[] AllSlots =
@@ -14,79 +14,87 @@ namespace Game.Runtime
             ("exosuit", "Exosuit", "6"),
         };
 
-        LoadoutController loadout;
-        RectTransform[] fills;
-        Text[] labels;
-        string[] keys;
-        string[] displayLabels;
+        /// Nom affiché d'un bonus (sa clé s'il est inconnu).
+        public static string LabelOf(string key)
+        {
+            foreach (var s in AllSlots) if (s.key == key) return s.label;
+            return key;
+        }
 
-        // Playtest Phase 5.1 (2026-07-09) : jauges deplacees bas-droite (parite hud.png, au-dessus de
-        // "ennemis restants"/munitions) — l'ancien affichage "L Tourelle"/"Y Mine" en bas-gauche etait
-        // releve comme un libelle de debug par Nathan. Le libelle garde juste le nom du bonus (la
-        // touche assignee n'est plus prefixee dans le texte, deja visible dans le manuel Comment jouer).
+        LoadoutController loadout;
+        GameObject container;
+        string[] keys;
+        StreakGauge[] gauges;
+        Text[] status;
+        int[] shownMissing;
+        StreakState[] shownState;
+
+        public StreakGauge Gauge(string key) => gauges[System.Array.IndexOf(keys, key)];
+        public string StatusOf(string key) => status[System.Array.IndexOf(keys, key)].text;
+
+        /// Une ligne par bonus, bas droite au-dessus du bandeau des ennemis : nom et état, anneau, touche.
+        /// Sur téléphone, TouchHudLayout masque le bloc : les jauges sont les boutons (TouchStreaks).
         public void Init(RectTransform root, LoadoutController loadout)
         {
             this.loadout = loadout;
-            var selected = loadout.Model.Selected;
-            fills = new RectTransform[selected.Count];
-            labels = new Text[selected.Count];
-            keys = new string[selected.Count];
-            displayLabels = new string[selected.Count];
-
-            // Parité hud2.png (point 12) : par jauge, ligne « NOM DU BONUS …… TOUCHE » au-dessus
-            // d'une barre violette fine — empilées bas-droite au-dessus du bandeau rouge ennemis.
-            const float barWidth = 268f, barHeight = 8f, rowGap = 48f;
-            float startY = 172f;
-            for (int i = 0; i < selected.Count; i++)
+            var model = loadout.Model;
+            int count = model.Selected.Count;
+            keys = new string[count]; gauges = new StreakGauge[count]; status = new Text[count]; shownMissing = new int[count]; shownState = new StreakState[count];
+            const float ringSize = 46f, rowGap = 54f, startY = 172f, width = 278f;
+            var box = HudBuild.MakeCentered(root, "LoadoutGauges");
+            container = box.gameObject;
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(1f, 0f);
+            box.anchoredPosition = new Vector2(-10f, startY);
+            box.sizeDelta = new Vector2(width, rowGap * count);
+            for (int i = 0; i < count; i++)
             {
-                string key = selected[i];
-                keys[i] = key;
-                string label = key;
+                string key = keys[i] = model.Selected[i];
                 string keyLabel = "";
-                foreach (var s in AllSlots) if (s.key == key) { label = s.label; keyLabel = s.keyLabel; break; }
-                displayLabels[i] = label.ToUpperInvariant();
+                foreach (var s in AllSlots) if (s.key == key) keyLabel = s.keyLabel;
+                float middle = i * rowGap + rowGap * 0.5f;
 
-                float y = startY + i * rowGap;
+                var badge = HudBuild.MakeCartouche(box, "Key_" + key, new Vector2(1f, 0f), new Vector2(1f, 0.5f), new Vector2(0f, middle), new Vector2(28f, 30f));
+                HudBuild.MakeText(badge.rectTransform, keyLabel, 19, TextAnchor.MiddleCenter).rectTransform.sizeDelta = badge.rectTransform.sizeDelta;
 
-                var back = HudBuild.MakeImage(root, HudBuild.Track, $"LoadoutBack_{key}");
-                var br = back.rectTransform;
-                br.anchorMin = br.anchorMax = br.pivot = new Vector2(1f, 0f);
-                br.anchoredPosition = new Vector2(-10f, y);
-                br.sizeDelta = new Vector2(barWidth, barHeight);
+                gauges[i] = new StreakGauge(box, key, ringSize, model);
+                gauges[i].Root.anchorMin = gauges[i].Root.anchorMax = new Vector2(1f, 0f);
+                gauges[i].Root.anchoredPosition = new Vector2(-36f - ringSize * 0.5f, middle);
 
-                var f = HudBuild.MakeImage(back.rectTransform, HudBuild.Violet, $"LoadoutFill_{key}");
-                f.rectTransform.anchorMin = Vector2.zero;
-                f.rectTransform.anchorMax = Vector2.one;
-                f.rectTransform.sizeDelta = Vector2.zero;
-                f.rectTransform.pivot = new Vector2(0f, 0.5f);
-                fills[i] = f.rectTransform;
-
-                var text = HudBuild.MakeText(root, displayLabels[i], 17, TextAnchor.LowerLeft, $"LoadoutLabel_{key}");
-                var tr = text.rectTransform;
-                tr.anchorMin = tr.anchorMax = tr.pivot = new Vector2(1f, 0f);
-                tr.anchoredPosition = new Vector2(-10f, y + barHeight + 2f);
-                tr.sizeDelta = new Vector2(barWidth, 22f);
-                labels[i] = text;
-
-                var keyText = HudBuild.MakeText(root, keyLabel, 17, TextAnchor.LowerRight, $"LoadoutKey_{key}");
-                var kr = keyText.rectTransform;
-                kr.anchorMin = kr.anchorMax = kr.pivot = new Vector2(1f, 0f);
-                kr.anchoredPosition = new Vector2(-10f, y + barHeight + 2f);
-                kr.sizeDelta = new Vector2(barWidth, 22f);
-                keyText.color = HudBuild.Muted;
+                Row(HudBuild.MakeText(box, LabelOf(key).ToUpperInvariant(), 18, TextAnchor.MiddleRight, "Name_" + key), middle + 10f, width - ringSize - 46f);
+                status[i] = HudBuild.MakeText(box, "", 16, TextAnchor.MiddleRight, "Status_" + key);
+                Row(status[i], middle - 11f, width - ringSize - 46f);
+                Write(i, model);
             }
+        }
+
+        static void Row(Text text, float y, float width)
+        {
+            var r = text.rectTransform;
+            r.anchorMin = r.anchorMax = Vector2.zero; r.pivot = new Vector2(0f, 0.5f);
+            r.anchoredPosition = new Vector2(0f, y); r.sizeDelta = new Vector2(width, 22f);
+        }
+
+        /// Texte d'état d'une série : points qui manquent, « PRÊT » ou « VAGUE SUIVANTE ».
+        public static string StatusText(LoadoutModel model, string key)
+        {
+            var state = StreakGauge.StateOf(model, key);
+            return state == StreakState.Ready ? "PRÊT" : state == StreakState.NextWave ? "VAGUE SUIVANTE" : $"ENCORE {model.Missing(key)}";
+        }
+
+        void Write(int i, LoadoutModel model)
+        {
+            shownState[i] = gauges[i].State; shownMissing[i] = model.Missing(keys[i]);
+            status[i].text = StatusText(model, keys[i]);
+            status[i].color = shownState[i] == StreakState.Ready ? new Color(0.78f, 0.67f, 1f) : HudBuild.Muted;
         }
 
         void Update()
         {
-            if (loadout?.Model == null) return;
+            if (loadout?.Model == null || !container.activeInHierarchy) return; // à bord ou sur téléphone
             for (int i = 0; i < keys.Length; i++)
             {
-                string key = keys[i];
-                fills[i].anchorMax = new Vector2(loadout.Model.Fill(key), 1f);
-                bool ready = loadout.Model.IsReady(key);
-                bool waiting = loadout.Model.IsLocked(key) && loadout.Model.Fill(key) >= 1f;
-                labels[i].text = ready ? $"{displayLabels[i]} — PRÊT" : waiting ? $"{displayLabels[i]} — VAGUE SUIVANTE" : displayLabels[i];
+                gauges[i].Tick(loadout.Model);
+                if (shownState[i] != gauges[i].State || shownMissing[i] != loadout.Model.Missing(keys[i])) Write(i, loadout.Model);
             }
         }
     }

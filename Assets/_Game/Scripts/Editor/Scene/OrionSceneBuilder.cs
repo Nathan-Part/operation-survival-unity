@@ -28,13 +28,13 @@ namespace Game.Runtime.Editor
         {
             new(12, -42), new(12, -34.5f), new(30, -34.5f), new(37, -27), new(46, -18), new(48.5f, -5), new(50, 0), new(59, -0.5f), new(65.5f, 5), new(65.5f, 14), new(60, 18.5f), new(50, 18.5f), new(46, 24), new(30, 34), new(8, 35.5f), new(-34, 35.5f), new(-40, 23), new(-54, 17.5f), new(-55, -4), new(-50.5f, -9), new(-50.5f, -26), new(-40, -31), new(-16, -34.5f), new(-12, -34.5f), new(-12, -42)
         };
-        static readonly string[] NoCollider = { "VEG_", "CITY_omark", "CITY_oblue", "CITY_owarm", "CITY_owhite_", "CITY_ored", "CITY_oholo", "CITY_osign", "CITY_oscreen", "CITY_ocity", "CITY_osea" };
+        static readonly string[] NoCollider = { "VEG_", "CITY_omark", "CITY_oblue", "CITY_owarm", "CITY_owhite_", "CITY_ored", "CITY_oholo", "CITY_osign", "CITY_oscreen", "CITY_ocity", "CITY_osea", "CITY_opeint", "CITY_orayon", "CITY_oambre", "CITY_oviolet", "CITY_oglace", "CITY_oambre2", "CITY_ofroid", "CITY_otache" };
 
         /// Lueur des néons, écrans et panneaux (HDR : au-dessus de 1, le halo du post-traitement se déclenche).
         static readonly Dictionary<string, Color> Glow = new()
         {
-            ["oblue"] = new(0.08f, 0.42f, 3.4f), ["owarm"] = new(1.9f, 0.42f, 0.09f), ["owhite"] = new(4.6f, 5.1f, 5.8f), ["ored"] = new(3f, 0.18f, 0.1f), ["oholo"] = new(0.22f, 0.72f, 2.8f),
-            ["osign"] = new(1.25f, 1.25f, 1.3f), ["oscreen"] = new(1.7f, 1.7f, 1.8f), ["ocity"] = new(1.5f, 1.35f, 1.25f), ["ocrystal"] = new(0.05f, 0.28f, 1.1f),
+            ["oblue"] = new(0.06f, 0.30f, 3.4f), ["owarm"] = new(1.9f, 0.42f, 0.09f), ["owhite"] = new(4.6f, 5.1f, 5.8f), ["ored"] = new(3f, 0.18f, 0.1f), ["oholo"] = new(0.12f, 0.42f, 2.6f),
+            ["osign"] = new(1.25f, 1.25f, 1.3f), ["oscreen"] = new(1.7f, 1.7f, 1.8f), ["ocity"] = new(1.5f, 1.35f, 1.25f), ["ocrystal"] = new(0.05f, 0.28f, 1.1f), ["otache"] = new(0.11f, 0.06f, 0.022f), ["oglace"] = new(0.32f, 0.47f, 1.7f), ["ofroid"] = new(2.6f, 4.0f, 6.6f), ["oambre2"] = new(1.3f, 0.30f, 0.03f), ["oscreenmur"] = new(1.5f, 1.5f, 1.6f), ["oambre"] = new(1.1f, 0.42f, 0.05f), ["oviolet"] = new(0.5f, 0.12f, 1.1f),
         };
 
         /// Portes (repère Blender) : centre au seuil et direction vers l'intérieur. Au moins deux par bâtiment.
@@ -54,14 +54,14 @@ namespace Game.Runtime.Editor
         public static readonly (string name, Vector3 at)[] HighGround =
         {
             ("toit A-01", new(-39.4f, -11f, RoofLevel)), ("toit A-02", new(-39.4f, 5f, RoofLevel)), ("toit A-03", new(-25.4f, 20f, RoofLevel)), ("toit annexe", new(16.5f, 22f, RoofLevel)),
-            ("toit B-01", new(34.5f, -9f, RoofLevel)), ("toit B-02", new(33f, 13f, RoofLevel)), ("passerelle nord", new(5f, 24f, RoofLevel)), ("mezzanine C-02", new(25f, -24.4f, 3.2f)), ("héliport", new(57.4f, 9.2f, 1.2f)),
+            ("toit B-01", new(34.5f, -9f, RoofLevel)), ("toit B-02", new(33f, 13f, RoofLevel)), ("passerelle nord", new(5f, 24f, RoofLevel)), ("mezzanine C-02", new(15f, -26.8f, 3.2f)), ("héliport", new(57.4f, 9.2f, 1.2f)),
         };
 
         /// Boîtes de reflets : une par bâtiment (repère Blender : xMin, yMin, xMax, yMax, hauteur).
         static readonly (string name, float x0, float y0, float x1, float y1, float h)[] Rooms =
         {
             ("a01", -46f, -23.6f, -29f, -8f, 4.38f), ("a02", -50f, 1f, -30f, 14.4f, 4.38f), ("a03", -29f, 17f, -7f, 30.5f, 9.58f), ("annexe", 12f, 18.6f, 21f, 30.5f, 4.38f),
-            ("b01", 30f, -13.6f, 43.5f, -1f, 4.38f), ("b02", 24.5f, 7f, 40f, 20.6f, 4.38f), ("c01", -8.5f, -30.4f, 8.5f, -18f, 5.38f), ("c02", 12.5f, -31.5f, 28.5f, -17f, 7.18f),
+            ("b01", 30f, -13.6f, 43.5f, -1f, 4.38f), ("b02", 24.5f, 7f, 40f, 20.6f, 4.38f), ("c01", -8.5f, -30.4f, 8.5f, -18f, 5.38f), ("c02", 12.5f, -31.5f, 28.5f, -17f, 10.98f),
         };
 
         /// Blender (x, y, z) → Unity, via l'export glTF.
@@ -128,7 +128,9 @@ namespace Game.Runtime.Editor
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             BuildProbes();
+            var masks = MaskSun();
             BakeLight();
+            UnityEngine.Object.DestroyImmediate(masks);
             BakeReflections();
             StaticOcclusionCulling.smallestOccluder = 2.5f;
             StaticOcclusionCulling.smallestHole = 0.4f;
@@ -167,7 +169,7 @@ namespace Game.Runtime.Editor
                     importer.textureType = TextureImporterType.Default; // relief compris : le shader glTFast lit du RVB brut, pas le format « Normal map »
                     importer.sRGBTexture = !normal && !data;
                     bool atlas = name.StartsWith("osign") || name.StartsWith("oscreen"); // panneaux et écrans : du texte à lire de près
-                    importer.maxTextureSize = atlas ? 2048 : 1024;
+                    importer.maxTextureSize = name.StartsWith("oscreenmur") ? 4096 : atlas ? 2048 : 1024;
                     importer.anisoLevel = normal || data ? 2 : 6;
                     importer.wrapMode = TextureWrapMode.Repeat;
                     if (cutout) { importer.alphaIsTransparency = true; importer.mipMapsPreserveCoverage = true; importer.alphaTestReferenceValue = 0.45f; }
@@ -209,6 +211,11 @@ namespace Game.Runtime.Editor
                         Texture2D full = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}Textures/{thumb.name}.jpg") ?? AssetDatabase.LoadAssetAtPath<Texture2D>($"{Art}Textures/{thumb.name}.png");
                         if (full != null) material.SetTexture(slot, full); else missing.Add(thumb.name);
                     }
+                    if (source.name.EndsWith("osolpoli")) material.SetColor("baseColorFactor", new Color(0.5f, 0.52f, 0.56f));
+                    if (source.name.EndsWith("oambre2")) material.SetColor("baseColorFactor", new Color(0.2f, 0.05f, 0.005f));
+                    if (source.name.EndsWith("osolabo")) material.SetColor("baseColorFactor", new Color(0.34f, 0.35f, 0.38f));
+                    if (source.name.EndsWith("osolabo")) material.SetFloat("roughnessFactor", 1.15f);
+                    if (source.name.EndsWith("otache")) material.SetColor("baseColorFactor", new Color(0.62f, 0.40f, 0.18f, 0.07f));
                     if (Glow.TryGetValue(source.name, out Color glow)) material.SetColor("emissiveFactor", glow);
                     material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
                     EditorUtility.SetDirty(material);
@@ -220,6 +227,32 @@ namespace Game.Runtime.Editor
         }
 
         /// Lampadaires et cristal restent dynamiques (reflets sur le sol mouillé) ; tout le reste est précalculé.
+        /// Le faux soleil de C-02 ne doit passer que par les verrières et la grande porte : devant chaque lampe, un cadre percé
+        /// à la forme de l'ouverture, présent seulement pendant le calcul de la lumière. Sans lui, toute la façade était blanche.
+        static GameObject MaskSun()
+        {
+            var root = new GameObject("Masques_soleil");
+            var ray = new Vector3(-0.35f, -0.62f, -0.70f).normalized;
+            foreach (var (x, z, w, h) in new[] { (16.3f, 8.25f, 1.9f, 1.25f), (20.3f, 8.25f, 1.9f, 1.25f), (24.3f, 8.25f, 1.9f, 1.25f), (19.1f, 2.4f, 3.7f, 2.4f) })
+            {
+                var center = new Vector3(x, -17f, z) - ray * 7f; // à 1 m de la lampe, qui est à 8 m de l'ouverture
+                float hw = w / 8f, hh = h / 8f; const float rim = 1.2f;
+                void Panel(float dx, float dz, float sx, float sz)
+                {
+                    var panel = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    UnityEngine.Object.DestroyImmediate(panel.GetComponent<Collider>());
+                    panel.transform.SetParent(root.transform);
+                    panel.transform.position = FromBlender(center.x + dx, center.y, center.z + dz);
+                    panel.transform.localScale = new Vector3(sx, sz, 0.01f);
+                    panel.GetComponent<MeshRenderer>().receiveGI = ReceiveGI.LightProbes;
+                    GameObjectUtility.SetStaticEditorFlags(panel, StaticEditorFlags.ContributeGI);
+                }
+                Panel(-hw - rim / 2f, 0f, rim, 2f * rim); Panel(hw + rim / 2f, 0f, rim, 2f * rim);
+                Panel(0f, hh + rim / 2f, 2f * hw, rim); Panel(0f, -hh - rim / 2f, 2f * hw, rim);
+            }
+            return root;
+        }
+
         static void BuildLamps(GameObject map)
         {
             foreach (var point in map.GetComponentsInChildren<Transform>())
@@ -233,13 +266,24 @@ namespace Game.Runtime.Editor
                 if (street) { lamp.transform.rotation = Quaternion.Euler(90f, 0f, 0f); lamp.spotAngle = 130f; lamp.innerSpotAngle = 50f; }
                 (lamp.range, lamp.intensity, lamp.color) = kind switch
                 {
-                    "rue" => (12f, 14f, new Color(1f, 0.68f, 0.42f)),
+                    "rue" => (12f, 14f, new Color(1f, 0.77f, 0.56f)),
                     "int" => (11f, 17f, new Color(0.86f, 0.93f, 1f)),
                     "haut" => (16f, 21f, new Color(0.88f, 0.94f, 1f)),
+                    "labo" => (9f, 3.3f, new Color(1f, 0.975f, 0.88f)),
+                    "hall" => (18f, 12f, new Color(0.90f, 0.95f, 1f)),
+                    "soleil" => (30f, 1100f, new Color(1f, 0.78f, 0.56f)),
+                    "ecran" => (6f, 3f, new Color(0.14f, 0.45f, 1f)),
+                    "salle" => (8f, 1.6f, new Color(0.8f, 0.9f, 1f)),
+                    "veille" => (4f, 1.6f, new Color(1f, 0.6f, 0.3f)),
+                    "chaud" => (5f, 4f, new Color(1f, 0.62f, 0.32f)),
+                    "galerie" => (9f, 4.2f, new Color(0.74f, 0.85f, 1f)),
+                    "camion" => (12f, 55f, new Color(1f, 0.86f, 0.74f)),
+                    "adn" => (7f, 6f, new Color(0.10f, 0.52f, 1f)),
                     "bleu" => (8f, 7f, new Color(0.2f, 0.5f, 1f)),
                     "rouge" => (4f, 1.5f, new Color(1f, 0.1f, 0.06f)),
-                    _ => (7f, 5f, new Color(1f, 0.64f, 0.36f)),
+                    _ => (7f, 5f, new Color(1f, 0.71f, 0.46f)),
                 };
+                if (kind == "soleil") { lamp.type = LightType.Spot; lamp.spotAngle = 40f; lamp.innerSpotAngle = 38f; lamp.transform.rotation = Quaternion.LookRotation(FromBlender(-0.35f, -0.62f, -0.70f)); }
                 lamp.shadows = LightShadows.Soft;
                 lamp.lightmapBakeType = LightmapBakeType.Baked; // en temps réel et sans ombre, les lampadaires éclairaient les sols à travers les murs
             }
@@ -472,14 +516,14 @@ namespace Game.Runtime.Editor
                 ("place", new Vector3(-24f, -20f, 8.2f), new Vector3(6f, 6f, 2.2f), 45.8f),
                 ("facade", new Vector3(-18f, 6.9f, 1.6f), new Vector3(-18f, 20f, 5.4f), 72f),
                 ("rue", new Vector3(-12f, -16f, 1.7f), new Vector3(12f, 8f, 2.6f), 49.4f),
-                ("a03", new Vector3(-24.2f, 18.4f, 1.8f), new Vector3(-15f, 25f, 2.2f), 58.7f),
-                ("a02", new Vector3(-31.2f, 3.4f, 1.8f), new Vector3(-44f, 9.6f, 1.6f), 58.7f),
+                ("a03", new Vector3(-18f, 23.1f, 1.6f), new Vector3(-18f, 27f, 1.75f), 62f),
+                ("a02", new Vector3(-30.9f, 5.5f, 1.65f), new Vector3(-42.5f, 5f, 1.75f), 56f),
                 ("a01", new Vector3(-30.4f, -21.8f, 1.8f), new Vector3(-42f, -11.4f, 1.4f), 58.7f),
-                ("b02", new Vector3(25.9f, 9.9f, 1.75f), new Vector3(33.6f, 14.9f, 1.2f), 58.7f),
-                ("b01", new Vector3(31f, -9.2f, 1.9f), new Vector3(41f, -6.4f, 1.7f), 58.7f),
-                ("c01", new Vector3(-3.4f, -29.4f, 1.8f), new Vector3(3.2f, -18f, 1.8f), 58.7f),
-                ("c02", new Vector3(18.4f, -29.4f, 1.9f), new Vector3(16.6f, -17f, 2.8f), 64f),
-                ("anx", new Vector3(15f, 19.3f, 1.8f), new Vector3(17.2f, 29f, 1.7f), 62f),
+                ("b02", new Vector3(38.6f, 9.2f, 1.6f), new Vector3(28.6f, 14.4f, 1.55f), 60f),
+                ("b01", new Vector3(30.6f, -7.3f, 1.75f), new Vector3(42f, -7.3f, 1.95f), 52f),
+                ("c01", new Vector3(0.3f, -31.1f, 1.6f), new Vector3(0f, -18f, 1.8f), 58f),
+                ("c02", new Vector3(27.7f, -26.5f, 1.75f), new Vector3(17f, -24.2f, 3f), 61f),
+                ("anx", new Vector3(18.3f, 19.6f, 1.75f), new Vector3(15.8f, 29f, 1.7f), 62f),
                 ("porte", new Vector3(-8f, -39.8f, 1.8f), new Vector3(3f, -30f, 3f), 53.7f),
                 ("heliport", new Vector3(46.4f, 1.8f, 2.6f), new Vector3(60f, 12f, 1.6f), 49.4f),
                 ("toits", new Vector3(-31.4f, 4.7f, 6.1f), new Vector3(14f, 12f, 4.2f), 49.4f),

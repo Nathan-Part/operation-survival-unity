@@ -38,9 +38,84 @@ namespace Game.Runtime.PlayTests
             InputSystem.RemoveDevice(screen);
         }
 
-        static IEnumerator Shot(string name)
+        /// Grenades et trousse de soin : à pied en trois formats, choix du type ouvert, puis en voiture, hélicoptère, raptor et robot.
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Grenades()
         {
-            const int width = 2340, height = 1080; // 19,5:9
+            Directory.CreateDirectory(Out);
+            Assert.IsNotNull(MetaProgress.PathOverride, "sauvegarde du joueur protégée");
+            Time.timeScale = 1f;
+            var screen = InputSystem.AddDevice<Touchscreen>();
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/_Game/Scenes/Utopia.unity",
+                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            yield return null; yield return null;
+            var meta = Object.FindAnyObjectByType<MetaProgress>();
+            foreach (var key in GadgetController.Keys) meta.Data.consumables[key] = 1;
+            meta.Data.consumables[GadgetController.EnergyCellKey] = 3;
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("grenades-telephone-apres");
+            yield return Shot("grenades-telephone-apres-16-9", 1920);
+            yield return Shot("grenades-telephone-apres-20-9", 2400);
+            Open();
+            yield return null; yield return null;
+            yield return Shot("grenades-telephone-choix");
+            yield return Shot("grenades-telephone-choix-16-9", 1920);
+
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/_Game/Scenes/Orion.unity",
+                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            yield return null; yield return null;
+            var driver = Object.FindAnyObjectByType<VehicleDriver>();
+            var health = driver.GetComponent<PlayerHealth>();
+            health.incomingMult = 0f;
+            var ride = driver.GetComponent<RaptorRide>();
+            Assert.IsTrue(ride.TrySummon());
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("grenades-telephone-raptor", 2400);
+            ride.End();
+            yield return new WaitForSeconds(0.3f);
+            var motor = driver.GetComponent<PlayerMotor>();
+            var weapon = Object.FindAnyObjectByType<WeaponController>();
+            var pilot = motor.GetComponent<ExosuitPilot>();
+            if (pilot == null)
+                pilot = ExosuitPilot.Install(motor, health, weapon, PlayerMount.For(motor, motor.GetComponent<PlayerLook>(), health, weapon,
+                    motor.GetComponent<PlayerViewController>(), motor.GetComponent<PlayerDance>(), motor.GetComponentInChildren<PlayerAvatar>()),
+                    Object.FindAnyObjectByType<WaveManager>(), Object.FindAnyObjectByType<HudController>(),
+                    UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Vehicles/exosuit-mk2.glb"));
+            Assert.IsTrue(pilot.TryCall(), "pas de place pour le robot");
+            yield return new WaitForSeconds(2.2f);
+            pilot.Board();
+            Assert.IsTrue(pilot.IsPiloting);
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("grenades-telephone-robot", 2400);
+
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/_Game/Scenes/Orion.unity",
+                new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+            yield return null; yield return null;
+            driver = Object.FindAnyObjectByType<VehicleDriver>();
+            driver.GetComponent<PlayerHealth>().incomingMult = 0f;
+            Vehicle car = null, heli = null;
+            foreach (var v in Object.FindObjectsByType<Vehicle>(FindObjectsInactive.Exclude)) if (v.kind == VehicleKind.Car) car = v; else heli = v;
+            driver.Enter(car);
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("grenades-telephone-voiture", 2400);
+            Assert.IsTrue(driver.TryLeave());
+            yield return new WaitForSeconds(0.3f);
+            driver.Enter(heli);
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("grenades-telephone-helico", 2400);
+            InputSystem.RemoveDevice(screen);
+        }
+
+        static void Open()
+        {
+            var button = Object.FindAnyObjectByType<TouchGrenades>().transform.Find("Button_grenade-type").gameObject;
+            UnityEngine.EventSystems.ExecuteEvents.Execute(button, new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current),
+                UnityEngine.EventSystems.ExecuteEvents.pointerDownHandler);
+        }
+
+        static IEnumerator Shot(string name, int width = 2340)
+        {
+            const int height = 1080; // 2340 : 19,5:9
             float speed = Time.timeScale;
             Time.timeScale = 0.0001f;
             var cam = Camera.main;

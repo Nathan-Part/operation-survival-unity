@@ -14,6 +14,8 @@ namespace Game.Data
         public float damageMult;
         public int burst;
         public WeaponData weapon;
+        /// Mains nues voulues (« weapon » : « none ») : rien en main, rien à ramasser. Sans arme ni ce choix : arme par défaut.
+        public bool bareHands;
         public string radarColor;
         public string glow;
         public ArmorType armor;

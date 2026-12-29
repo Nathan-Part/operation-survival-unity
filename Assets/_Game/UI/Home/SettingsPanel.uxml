@@ -45,6 +45,14 @@
             <ui:Button name="set-rain" text="Désactivé" class="set-toggle" />
         </ui:VisualElement>
 
+        <ui:VisualElement class="set-row">
+            <ui:VisualElement class="set-label-group">
+                <ui:Label text="Vibration" class="set-label" />
+                <ui:Label text="(téléphone, série prête)" class="set-label-sub" />
+            </ui:VisualElement>
+            <ui:Button name="set-vibration" text="Activé" class="set-toggle" />
+        </ui:VisualElement>
+
         <ui:Button name="settings-back" text="◀ Retour" class="panel-back" />
     </ui:VisualElement>
 </ui:UXML>

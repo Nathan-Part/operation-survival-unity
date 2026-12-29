@@ -10,6 +10,12 @@ namespace Game.Runtime
     /// boutons saut/dash/recharge -> boutons gamepad. Créé seulement si un écran tactile est présent.
     public static class TouchControlsRoot
     {
+        /// Grille des boutons du pouce droit, depuis le coin bas droit : colonne 0 contre l'encoche, rangée 0 en bas.
+        /// Au plus près du pouce (colonnes 0 à 2, rangées 0 et 1) : sauter, dash, recharger, lancer, choisir le type, se soigner ou tirer à bord.
+        public static Vector2 Cell(int column, int row) =>
+            new Vector2(-TouchHudLayout.Side - ButtonSize.x * 0.5f - column * (ButtonSize.x + 12f), TouchHudLayout.Bottom + ButtonSize.y * 0.5f + row * (ButtonSize.y + 12f));
+        public static readonly Vector2 ButtonSize = new Vector2(120f, 92f);
+
         public static GameObject CreateIfNeeded(PlayerLook look)
         {
             if (Touchscreen.current == null) return null;
@@ -45,7 +51,7 @@ namespace Game.Runtime
             var backRect = (RectTransform)stickBack.transform;
             backRect.anchorMin = backRect.anchorMax = new Vector2(0f, 0f);
             backRect.pivot = new Vector2(0.5f, 0.5f);
-            backRect.anchoredPosition = new Vector2(240f, 240f);
+            backRect.anchoredPosition = new Vector2(275f, 206f); // hors encoche, sous les informations
             backRect.sizeDelta = new Vector2(260f, 260f);
 
             var knob = new GameObject("Knob");
@@ -58,10 +64,11 @@ namespace Game.Runtime
             stick.movementRange = 90f;
             SetControlPath(stick, "<Gamepad>/leftStick");
 
-            AddButton(rootRect, "Saut", new Vector2(-140f, 340f), "<Gamepad>/buttonSouth");
-            AddButton(rootRect, "Dash", new Vector2(-320f, 220f), "<Gamepad>/buttonEast");
-            AddButton(rootRect, "Recharge", new Vector2(-140f, 220f), "<Gamepad>/buttonWest");
-            AddButton(rootRect, "Danse", new Vector2(-320f, 340f), "<Gamepad>/dpad/up");
+            AddButton(rootRect, "Saut", Cell(0, 1), "<Gamepad>/buttonSouth");
+            AddButton(rootRect, "Dash", Cell(0, 0), "<Gamepad>/buttonEast");
+            AddButton(rootRect, "Glissade", Cell(0, 3), "<Gamepad>/rightStickPress");
+            AddButton(rootRect, "Recharge", Cell(1, 0), "<Gamepad>/buttonWest");
+            AddButton(rootRect, "Danse", Cell(0, 4), "<Gamepad>/dpad/up");
 
             return root;
         }
@@ -76,7 +83,7 @@ namespace Game.Runtime
             rect.anchorMin = rect.anchorMax = new Vector2(1f, 0f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = position;
-            rect.sizeDelta = new Vector2(140f, 100f);
+            rect.sizeDelta = ButtonSize;
             var button = go.AddComponent<OnScreenButton>();
             SetControlPath(button, controlPath);
 
@@ -90,7 +97,8 @@ namespace Game.Runtime
             text.alignment = TextAnchor.MiddleCenter;
             text.text = label;
             text.raycastTarget = false;
-            ((RectTransform)textGo.transform).sizeDelta = new Vector2(140f, 100f);
+            text.resizeTextForBestFit = true; text.resizeTextMinSize = 20; text.resizeTextMaxSize = 28; // « Altitude + » tient dans le bouton
+            ((RectTransform)textGo.transform).sizeDelta = ButtonSize - new Vector2(12f, 0f);
             return go;
         }
 

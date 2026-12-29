@@ -8,14 +8,14 @@ namespace Game.Runtime
     /// despawn après 30 s ou à 0 PV. Riposte des ennemis encaissée uniquement sur morsure réussie.
     public class PetController : MonoBehaviour
     {
-        const float Hp0 = 150f, Despawn = 30f, AtkDmg = 12f, AtkCd = 1.4f, HitRange = 1.9f, Retaliate = 10f, SpeedFollow = 3.4f, SpeedChase = 4.6f; // web: pet.js
+        const float Despawn = 30f, AtkCd = 1.4f, HitRange = 1.9f, Retaliate = 10f, SpeedFollow = 3.4f, SpeedChase = 4.6f; // web: pet.js
         public const float TargetHeight = 0.9f;
         const float AttackAnimSeconds = 22f / 24f, Fade = 0.12f; // web: PET_TARGET_H, ATTACK_DURATION
 
         const float MovingSpeed = 0.15f, IdleFade = 0.25f;
 
-        public float Hp { get; private set; } = Hp0;
-        public float MaxHp => Hp0;
+        public float Hp { get; private set; }
+        public float MaxHp { get; private set; }
         public string DisplayName { get; private set; } = "Chien";
         public float TimeLeft => Mathf.Max(0f, diesAt - Time.time);
 
@@ -64,6 +64,7 @@ namespace Game.Runtime
             p.waves = waves;
             p.agent = agent;
             p.diesAt = Time.time + Despawn;
+            p.Hp = p.MaxHp = StreakRules.Power.petHealth;
             Current = p;
             return p;
         }
@@ -134,7 +135,7 @@ namespace Game.Runtime
                     agent.ResetPath();
                     if (target != null && Time.time >= nextAtk && dt <= HitRange)
                     {
-                        target.ApplyDamage(Mathf.RoundToInt(AtkDmg));
+                        target.ApplyDamage(StreakRules.Damage(target, StreakRules.Power.petShare, StreakRules.Power.petMin));
                         nextAtk = Time.time + AtkCd;
                         Vector3 toTarget = target.transform.position - transform.position; toTarget.y = 0f;
                         if (toTarget.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(toTarget);

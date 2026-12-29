@@ -17,10 +17,11 @@ MonoBehaviour:
   hpMult: 2.6
   speedMult: 0.55
   scale: 1.34
-  melee: 0
+  melee: 1
   damageMult: 1.8
   burst: 2
-  weapon: {fileID: 11400000, guid: 4ab466104acc1ea44830dba3a33d1a33, type: 2}
+  weapon: {fileID: 0}
+  bareHands: 1
   radarColor: '#c07bff'
   glow: 0x3a1250
   armor: 1
@@ -28,5 +29,5 @@ MonoBehaviour:
   hasShootOverride: 0
   shootCdOverride: 0
   shootRangeOverride: 0
-  behavior: Lourd et lent, armure de torse.
+  behavior: Lourd et lent, armure de torse, frappe avec ses poings.
   modelPrefab: {fileID: 8771091787928289351, guid: 99bd88799e27dc844bbdc0e8fc21a30c, type: 3}

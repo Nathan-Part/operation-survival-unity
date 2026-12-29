@@ -99,6 +99,9 @@
                         </ui:VisualElement>
                     </ui:VisualElement>
 
+                    <!-- Rangée « Couleur » : remplie par ShopPaintBar. -->
+                    <ui:VisualElement name="shop-paint" class="paint-bar" />
+
                     <ui:VisualElement name="shop-bottombar" class="shop-bottombar">
                         <ui:VisualElement name="shop-wcats" class="shop-wcats">
                             <ui:Button name="shop-wcat-all" text="TOUT" class="subtab on" />
@@ -159,6 +162,8 @@
                                 <ui:Label name="shop-cequipped-badge" text="✓ ÉQUIPÉ" class="shop-badge" />
                             </ui:VisualElement>
                     </ui:VisualElement>
+
+                    <ui:VisualElement name="shop-cpaint" class="paint-bar" />
 
                     <ui:VisualElement name="shop-char-bottombar" class="shop-bottombar">
                         <ui:ScrollView name="shop-char-carousel" horizontal-scroller-visibility="Hidden" mode="Horizontal" class="shop-carousel" />

@@ -38,6 +38,7 @@ namespace Game.Runtime
         Button ameliorerButton, buyButton, equipButton;
         Label equippedBadge;
         ScrollView carousel;
+        ShopPaintBar paintBar;
 
         string heroCharacterId;
         bool ameliorerOpen;
@@ -89,8 +90,16 @@ namespace Game.Runtime
                 if (ShopRules.SelectCharacter(meta.Data, heroCharacterId)) { meta.Persist(); Render(); }
             };
 
+            paintBar = new ShopPaintBar(db, meta, db.economyConfig != null ? db.economyConfig.characterPaintPrice : 0, "OBTIENS D'ABORD LE PERSO",
+                paintId => stage?.PreviewPaint(paintId));
+            paintBar.Changed += () => Changed?.Invoke();
+            paintBar.Wire(content.Q<VisualElement>("shop-cpaint"));
+
             SelectByEquipped();
         }
+
+        /// Achat ou équipement d'une couleur : la boutique redessine aussi les crédits.
+        public event System.Action Changed;
 
         CharacterData FindCharacter(string id) => System.Array.Find(db.characters, c => c != null && c.id == id);
 
@@ -104,6 +113,7 @@ namespace Game.Runtime
         public void SelectByEquipped()
         {
             var save = meta?.Data;
+            paintBar?.Reset(); // oublie une couleur seulement essayée
             string equipped = EquippedId(save);
             int index = System.Array.FindIndex(db.characters, c => c != null && c.id == equipped);
             SelectCharacter(index < 0 ? 0 : index);
@@ -189,6 +199,7 @@ namespace Game.Runtime
             if (ameliorerOpen) RenderUpgradeRows(save);
 
             RenderCarousel(c.id);
+            paintBar?.Show(c.id);
         }
 
         static void SetBar(VisualElement fill, Label value, float normalized, string text)

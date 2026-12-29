@@ -122,6 +122,25 @@ namespace Game.Runtime.Tests
         }
 
         [Test]
+        public void Kneeling_LowersTheHeadZone()
+        {
+            health.Init(shooter, 1, 1f, Zones());
+            Assert.AreEqual(HitZone.Torso, health.TakeHit(new Vector3(0f, 1.2f, 0f), 0.01f).zone);
+            health.Posture = 0.72f;
+            Assert.AreEqual(HitZone.Head, health.TakeHit(new Vector3(0f, 1.2f, 0f), 0.01f).zone);
+        }
+
+        [Test]
+        public void LastHitBlast_TellsExplosionsFromBullets()
+        {
+            health.Init(shooter, 1, 1f, Zones());
+            health.ApplyDamage(5, blast: true);
+            Assert.IsTrue(health.LastHitBlast);
+            health.ApplyDamage(5);
+            Assert.IsFalse(health.LastHitBlast);
+        }
+
+        [Test]
         public void MarkVip_SetsFlag()
         {
             health.Init(shooter, 1, 1f, Zones());

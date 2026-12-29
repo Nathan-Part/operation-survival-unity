@@ -1,4 +1,5 @@
 using Game.Data;
+using Game.Data.Rules;
 using UnityEngine;
 
 namespace Game.Runtime
@@ -22,6 +23,9 @@ namespace Game.Runtime
             this.weapon = weapon;
             this.db = db;
         }
+
+        /// Une arme est à portée (bouton tactile).
+        public bool Available => player != null && FindNearest() != null;
 
         /// Cadavre pillable le plus proche à ≤ PICKUP_R, ou null si aucun.
         EnemyController FindNearest()
@@ -48,8 +52,13 @@ namespace Game.Runtime
                 if (w != null && w.id == best.DropWeaponId) { picked = w; break; }
             if (picked == null) return;
 
-            weapon.Init(picked); // upgradeLevel 0 : loot run-based, jamais la fiche d'upgrade de la save
             best.MarkLooted();
+            Equip(picked); // upgradeLevel 0 : loot run-based, jamais la fiche d'upgrade de la save
+        }
+
+        public void Equip(WeaponData picked, WeaponUpgradeLevels levels = default)
+        {
+            weapon.Init(picked, levels);
             PickedUp?.Invoke(picked);
             CalloutEvents.Raise($"ARME : {picked.displayName}");
         }

@@ -17,17 +17,19 @@ namespace Game.Runtime
         [NonSerialized] public bool FireHeld;
         [NonSerialized] public bool AimHeld;
 
-        /// Branchés par SliceBootstrap : adrénaline (PV du joueur), précision (immobile), surchauffe LMG.
+        /// Branchés par SliceBootstrap : adrénaline (PV du joueur), précision (immobile).
         public PlayerHealth health;
         public PlayerMotor motor;
-        public bool isLmg;
+
+        /// Surchauffe : suit l'arme tenue, y compris ramassée en cours de partie.
+        public bool isLmg => Weapon != null && Weapon.id == "lmg";
 
         /// Entraînement (Lot 7, T24) : jamais de chargeur vide — rechargé après chaque coup, désactive le reload.
         public bool infiniteAmmo;
 
         /// Power-ups (web #34+, Lot 5) : dmgx2 (DamageMult) et rapid (CooldownMult), branché par SliceBootstrap.
         public PowerUpRuntime powerups;
-        readonly OverheatModel overheat = new OverheatModel();
+        OverheatModel overheat = new OverheatModel();
 
         AmmoModel ammo;
         int baseMag;
@@ -62,6 +64,7 @@ namespace Game.Runtime
                 burstRoutine = null;
             }
             Weapon = weapon;
+            overheat = new OverheatModel(); // l'arme arrive froide
             EffectiveCooldown = UpgradeFormulas.WeaponCooldown(weapon.cooldown, levels.fireRate);
             EffectiveDmgMult = UpgradeFormulas.WeaponDamageMult(weapon.dmgMult, levels.damage);
             EffectiveRecoil = UpgradeFormulas.WeaponRecoil(weapon.recoil, levels.recoil);

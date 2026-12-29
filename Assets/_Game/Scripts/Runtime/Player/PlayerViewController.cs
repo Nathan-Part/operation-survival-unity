@@ -20,12 +20,16 @@ namespace Game.Runtime
         public PlayerMotor motor;
         public PlayerInputBridge inputBridge;
         public HudController hud;
+        public TracerPool tracers;
 
         /// Posé chaque frame par PlayerInputBridge (Q maintenu).
         [System.NonSerialized] public bool AimHeld;
 
         /// Transformation : ni corps ni arme visibles, un autre modèle prend leur place.
         [System.NonSerialized] public bool HideBody;
+
+        /// Couleurs du joueur (modèle, identifiant) : à poser avant HoldWeapon.
+        [System.NonSerialized] public System.Action<GameObject, string> Painter;
 
         public readonly AdsModel Ads = new AdsModel();
         public ViewMode Mode { get; private set; } = ViewMode.First;
@@ -46,6 +50,18 @@ namespace Game.Runtime
         {
             if (health != null) health.Died += OnDied;
             if (weapon != null) weapon.Fired += () => lastShotTime = Time.time;
+            ApplyVisibility();
+        }
+
+        /// Met cette arme en vue 1ʳᵉ personne, à la place de la précédente (départ, ramassage, mode développeur).
+        public void HoldWeapon(WeaponData data)
+        {
+            if (playerCamera == null) return;
+            if (viewmodel != null) viewmodel.Discard();
+            viewmodel = new GameObject("Viewmodel").AddComponent<ViewmodelController>();
+            viewmodel.Init(data, playerCamera, weapon, look, tracers);
+            viewmodel.BindView(this);
+            if (data != null) Painter?.Invoke(viewmodel.gameObject, data.id);
             ApplyVisibility();
         }
 
@@ -74,6 +90,7 @@ namespace Game.Runtime
             if (playerCamera == null) return;
             bool aiming = AimHeld && !IsDead;
             Ads.Tick(Time.deltaTime, aiming);
+            LowerView();
             playerCamera.fieldOfView = Ads.Fov(IsSniper);
 
             if (Mode == ViewMode.Third)
@@ -94,6 +111,17 @@ namespace Game.Runtime
                 if (holder.AimPoint == null) holder.AimPoint = () => playerCamera.transform.position + playerCamera.transform.forward * 40f;
             }
             ApplyVisibility(); // le scope peut basculer d'une frame à l'autre
+        }
+
+        float viewHeight = -1f;
+
+        /// Glissade : la vue descend avec le corps.
+        void LowerView()
+        {
+            if (cameraPivot == null || motor == null) return;
+            if (viewHeight < 0f) viewHeight = cameraPivot.localPosition.y;
+            var at = cameraPivot.localPosition; at.y = viewHeight - motor.CameraDrop;
+            cameraPivot.localPosition = at;
         }
 
         const float CameraRadius = 0.25f;

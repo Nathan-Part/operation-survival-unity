@@ -37,7 +37,7 @@ namespace Game.Runtime
         WeaponController weapon;
         WaveManager waves;
         TracerPool tracers;
-        MuzzleFlash flash;
+        CannonFlash flash;
         float legsYaw, fall, clock, punchAt = -1f, goneAt = -1f;
 
         // ------------------------------------------------------------------ création
@@ -55,7 +55,7 @@ namespace Game.Runtime
             body.center = new Vector3(0f, Height * 0.5f + body.skinWidth, 0f);
             body.stepOffset = 0.45f;
             var wreck = root.AddComponent<Wreckable>();
-            wreck.maxHealth = ExosuitModel.Armour / (1f - WreckModel.FireAt);
+            wreck.maxHealth = StreakRules.Power.robotArmour / (1f - WreckModel.FireAt);
             wreck.burnSeconds = 3.5f;
             wreck.minFuse = 3.5f; // le pilote éjecté a le temps de s'écarter
             wreck.fuseJitter = 0f;
@@ -88,6 +88,7 @@ namespace Game.Runtime
                     s.layer = s.name == "Fire" || s.name == "Punch" ? 1 : s.name == "Shutdown" ? 2 : 0;
                 }
             }
+            ContactShadow.Create(transform, new Vector2(0.45f, 0.4f), new[] { new Vector2(0.73f, 0.05f), new Vector2(-0.73f, 0.05f) }, 0.6f, 0.8f, 1.5f);
             Play("Spawn", 0f);
         }
 
@@ -227,7 +228,7 @@ namespace Game.Runtime
         {
             Aim(out _, out var target);
             if (motion != null && motion["Fire"] != null) { motion.Stop("Fire"); Play("Fire", 0.03f); }
-            if (flash == null) flash = MuzzleFlash.Create(muzzle, Vector3.zero, 0.8f);
+            if (flash == null) flash = CannonFlash.Create(muzzle);
             flash.Flash();
             AudioKit.Instance?.Play("shot");
             if (tracers == null) tracers = FindAnyObjectByType<TracerPool>();
@@ -242,10 +243,12 @@ namespace Game.Runtime
             var drum = hit.collider.GetComponentInParent<ExplosiveBarrel>();
             if (drum != null) { drum.Explode(); return; }
             var wreck = hit.collider.GetComponentInParent<Wreckable>();
-            if (wreck != null) { wreck.TakeDamage(Wreckable.ShotDamage * ExosuitModel.CannonDamageMult); return; }
+            if (wreck != null) { wreck.TakeDamage(Wreckable.ShotDamage * ExosuitModel.CannonVehicleMult); return; }
             var enemy = hit.collider.GetComponentInParent<EnemyHealth>();
             if (enemy == null || enemy.IsDead) return;
-            var result = enemy.TakeHit(hit.point, ExosuitModel.CannonDamageMult * ExosuitModel.Against(enemy.Data != null ? enemy.Data.id : null), muzzle.position);
+            var power = StreakRules.Power;
+            float torso = GameContext.Instance.database.enemyCombatConfig.hitZones.torsoDamage; // tête, jambes et armure gardent leurs proportions
+            var result = enemy.TakeHit(hit.point, StreakRules.Damage(enemy, power.cannonShare, power.cannonMin) / torso, muzzle.position);
             if (result.blocked) CalloutEvents.Raise("BLOQUÉ!");
             else if (result.valid && weapon != null) weapon.ReportVehicleHit(result.zone, result.killed, enemy);
         }
@@ -269,7 +272,7 @@ namespace Game.Runtime
                 var to = enemy.transform.position + Vector3.up - chest;
                 if (to.magnitude > ExosuitModel.PunchReach || Vector3.Dot(Vector3.ProjectOnPlane(to, Vector3.up).normalized, forward) < 0.5f) continue;
                 if (PlayerMount.Cast(transform, chest, to.normalized, to.magnitude, out _)) continue; // derrière un mur
-                enemy.ApplyDamage(Mathf.RoundToInt(ExosuitModel.PunchDamage * ExosuitModel.Against(enemy.Data != null ? enemy.Data.id : null)));
+                enemy.ApplyDamage(StreakRules.Damage(enemy, StreakRules.Power.punchShare, StreakRules.Power.punchMin));
                 if (weapon != null) weapon.ReportVehicleHit(HitZone.Torso, enemy.IsDead, enemy);
             }
         }

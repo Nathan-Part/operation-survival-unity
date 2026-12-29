@@ -192,7 +192,7 @@ namespace Game.Runtime.PlayTests
             float hp = health.Health;
             health.TakeDamage(100f, Vector3.zero);
             Assert.AreEqual(hp, health.Health, "le blindage encaisse à la place du joueur");
-            Assert.AreEqual(0.75f, suit.Armour, 0.01f);
+            Assert.AreEqual(1f - 100f / StreakRules.Power.robotArmour, suit.Armour, 0.01f);
             health.TakeDamage(5000f, Vector3.zero);
             yield return null; yield return null;
             AssertOnFoot();

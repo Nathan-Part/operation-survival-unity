@@ -140,6 +140,35 @@ namespace Game.Data.Rules
             return true;
         }
 
+        // Couleurs : `target` = identifiant d'arme ou de personnage, couleur vide = origine (gratuite, toujours possédée).
+
+        public static bool OwnsPaintTarget(SaveData save, string target) =>
+            save != null && !string.IsNullOrEmpty(target) && (save.ownedWeapons.Contains(target) || save.ownedCharacters.Contains(target));
+
+        public static bool OwnsPaint(SaveData save, string target, string paintId) =>
+            string.IsNullOrEmpty(paintId) || (save != null && save.ownedPaints.TryGetValue(target, out var list) && list != null && list.Contains(paintId));
+
+        /// Couleur portée par ce modèle, vide = origine.
+        public static string PaintOf(SaveData save, string target) =>
+            save != null && !string.IsNullOrEmpty(target) && save.selectedPaints.TryGetValue(target, out string id) && !string.IsNullOrEmpty(id) && OwnsPaint(save, target, id) ? id : "";
+
+        public static bool BuyPaint(SaveData save, string target, string paintId, int price)
+        {
+            if (!OwnsPaintTarget(save, target) || OwnsPaint(save, target, paintId) || save.money < price) return false;
+            save.money -= price;
+            if (!save.ownedPaints.TryGetValue(target, out var list) || list == null) save.ownedPaints[target] = list = new List<string>();
+            list.Add(paintId);
+            return true;
+        }
+
+        public static bool EquipPaint(SaveData save, string target, string paintId)
+        {
+            if (!OwnsPaintTarget(save, target) || !OwnsPaint(save, target, paintId)) return false;
+            if (string.IsNullOrEmpty(paintId)) save.selectedPaints.Remove(target);
+            else save.selectedPaints[target] = paintId;
+            return true;
+        }
+
         public static bool BuyConsumable(SaveData save, string key, int price)
         {
             if (save == null || save.money < price) return false;

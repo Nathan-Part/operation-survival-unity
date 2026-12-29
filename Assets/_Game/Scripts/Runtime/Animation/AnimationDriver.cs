@@ -12,6 +12,7 @@ namespace Game.Runtime
     {
         PlayableGraph graph;
         AnimationMixerPlayable mixer;
+        AnimationPlayableOutput output;
         AnimationClipPlayable[] playables;
         AnimationClip[] clips;
         CrossfadeModel fade;
@@ -56,13 +57,106 @@ namespace Game.Runtime
                 mixer.SetInputWeight(slot, 0f);
             }
 
-            var output = AnimationPlayableOutput.Create(graph, "Anim", animator);
+            output = AnimationPlayableOutput.Create(graph, "Anim", animator);
             output.SetSourcePlayable(mixer);
             graph.Play();
             built = true;
         }
 
         public bool HasClip(AnimRole role) => built && clips[(int)role] != null;
+
+        /// Remplace le clip d'un rôle pour ce personnage. Clip vide : l'ancien reste.
+        public bool SetClip(AnimRole role, AnimationClip clip)
+        {
+            int slot = (int)role;
+            if (!built || clip == null) return false;
+            if (clips[slot] == clip) return true;
+            if (playables[slot].IsValid())
+            {
+                mixer.DisconnectInput(slot);
+                playables[slot].Destroy();
+            }
+            playables[slot] = AnimationClipPlayable.Create(graph, clip);
+            clips[slot] = clip;
+            graph.Connect(playables[slot], 0, mixer, slot);
+            mixer.SetInputWeight(slot, currentSlot < 0 ? 0f : fade.WeightOf(slot));
+            return true;
+        }
+
+        /// Relance un rôle depuis le début, même s'il est déjà joué.
+        public void Replay(AnimRole role, float fadeSeconds, bool loop = false)
+        {
+            if (!HasClip(role)) return;
+            if (currentSlot != (int)role) { Play(role, fadeSeconds, loop); return; }
+            playables[currentSlot].SetTime(0);
+            playables[currentSlot].SetSpeed(1);
+            currentLoops = loop;
+        }
+
+        // Geste du haut du corps, par-dessus la marche ou l'attente. La couche n'est créée qu'au premier geste.
+        AnimationLayerMixerPlayable layers;
+        AnimationClipPlayable gesture;
+        AvatarMask upperBody;
+        float gestureWeight, gesturePeak, gestureFade, gestureLength;
+        bool gestureOn;
+
+        public bool IsGesturing => gestureOn;
+
+        /// Joue `clip` sur le buste, la tête et les bras, en `seconds` (0 = durée du clip). Faux si rien n'est jouable.
+        public bool PlayGesture(AnimationClip clip, float seconds = 0f, float peak = 1f, float fadeSeconds = 0.12f)
+        {
+            if (!built || clip == null || !graph.IsValid()) return false;
+            if (!layers.IsValid())
+            {
+                upperBody = UpperBodyMask();
+                if (upperBody == null) return false;
+                layers = AnimationLayerMixerPlayable.Create(graph, 2);
+                graph.Connect(mixer, 0, layers, 0);
+                layers.SetInputWeight(0, 1f);
+                layers.SetLayerMaskFromAvatarMask(1, upperBody);
+                output.SetSourcePlayable(layers);
+            }
+            if (gesture.IsValid()) { layers.DisconnectInput(1); gesture.Destroy(); }
+            gesture = AnimationClipPlayable.Create(graph, clip);
+            graph.Connect(gesture, 0, layers, 1);
+            gestureLength = clip.length;
+            gesture.SetSpeed(seconds > 0f ? gestureLength / seconds : 1f);
+            layers.SetInputWeight(1, gestureWeight);
+            gesturePeak = peak; gestureFade = Mathf.Max(0.01f, fadeSeconds); gestureOn = true;
+            return true;
+        }
+
+        public void StopGesture() => gestureOn = false;
+
+        void TickGesture(float dt)
+        {
+            if (!gesture.IsValid()) return;
+            float left = (gestureLength - (float)gesture.GetTime()) / Mathf.Max(0.01f, (float)gesture.GetSpeed());
+            if (left <= gestureFade) gestureOn = false;
+            gestureWeight = Mathf.MoveTowards(gestureWeight, gestureOn ? gesturePeak : 0f, dt * gesturePeak / gestureFade);
+            layers.SetInputWeight(1, gestureWeight);
+            if (gestureOn || gestureWeight > 0f) return;
+            layers.DisconnectInput(1);
+            gesture.Destroy();
+        }
+
+        AvatarMask UpperBodyMask()
+        {
+            Transform spine = null;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t.name == "Spine" || t.name == "mixamorig:Spine") { spine = t; break; }
+            if (spine == null || hips == null) return null;
+            var bones = hips.GetComponentsInChildren<Transform>(true);
+            var mask = new AvatarMask { transformCount = bones.Length };
+            for (int i = 0; i < bones.Length; i++)
+            {
+                string path = bones[i].name;
+                for (var up = bones[i].parent; up != null && up != transform; up = up.parent) path = up.name + "/" + path;
+                mask.SetTransformPath(i, path);
+                mask.SetTransformActive(i, bones[i].IsChildOf(spine));
+            }
+            return mask;
+        }
 
         public void Play(AnimRole role, float fadeSeconds, bool loop = true)
         {
@@ -80,6 +174,15 @@ namespace Game.Runtime
         public void SetRate(float rate)
         {
             if (built && currentSlot >= 0) playables[currentSlot].SetSpeed(rate);
+        }
+
+        /// Rejoue à l'envers le clip courant, depuis la pose où il en est (se relever = la chute à rebours).
+        public void Rewind(AnimRole role, float rate)
+        {
+            if (!built || currentSlot != (int)role) return;
+            var playable = playables[currentSlot];
+            playable.SetTime(System.Math.Min(playable.GetTime(), clips[currentSlot].length - 0.01f));
+            playable.SetSpeed(-Mathf.Abs(rate));
         }
 
         public bool IsPlaying(AnimRole role) => currentSlot == (int)role;
@@ -145,6 +248,10 @@ namespace Game.Runtime
             graph.SetTimeUpdateMode(DirectorUpdateMode.UnscaledGameTime);
         }
         bool ignorePause;
+        const float EndGap = 0.002f;
+
+        /// Clip non bouclé arrivé au bout et tenu sur sa dernière pose.
+        public bool IsOver(AnimRole role) => built && currentSlot == (int)role && !currentLoops && playables[currentSlot].GetTime() >= clips[currentSlot].length - EndGap * 1.5f;
 
         /// Fige la pose courante (fin d'anim de mort) : coupe l'évaluation, coût quasi nul.
         public void FreezePose()
@@ -157,7 +264,9 @@ namespace Game.Runtime
         void Update()
         {
             if (!built || !graph.IsPlaying()) return;
-            fade.Tick(ignorePause ? Time.unscaledDeltaTime : Time.deltaTime);
+            float step = ignorePause ? Time.unscaledDeltaTime : Time.deltaTime;
+            fade.Tick(step);
+            TickGesture(step);
             for (int slot = 0; slot < SlotCount; slot++)
             {
                 if (clips[slot] == null) continue;
@@ -170,9 +279,11 @@ namespace Game.Runtime
             {
                 if (active.GetTime() > length) active.SetTime(active.GetTime() % length); // boucle manuelle (wrap mode d'import non garanti)
             }
-            else if (active.GetTime() >= length)
+            else if (active.GetSpeed() > 0 && active.GetTime() + step * active.GetSpeed() >= length - EndGap)
             {
-                active.SetTime(length);
+                // Un clip importé en boucle revient à sa première image dès qu'il atteint sa durée (un mort se retrouverait debout) :
+                // on s'arrête juste avant, sans laisser l'image suivante dépasser la fin.
+                active.SetTime(length - EndGap);
                 active.SetSpeed(0); // maintien de la dernière frame (clampWhenFinished du web)
 
                 // Task 13 : fin naturelle d'un one-shot (danse) — callback consommé une seule fois (pas
@@ -209,6 +320,7 @@ namespace Game.Runtime
         void OnDestroy()
         {
             if (graph.IsValid()) graph.Destroy();
+            if (upperBody != null) Destroy(upperBody);
         }
     }
 }

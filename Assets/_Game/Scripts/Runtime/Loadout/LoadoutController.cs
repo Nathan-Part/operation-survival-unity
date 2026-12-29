@@ -22,6 +22,23 @@ namespace Game.Runtime
         /// Bonus qui peut être refusé (pas de place, déjà monté…) : les points ne sont dépensés que si `spawn` répond vrai.
         public void SetTriggerIf(string key, Func<bool> spawn) => conditional[key] = spawn;
 
+        /// Tous les bonus branchés, choisis ou non.
+        public IEnumerable<string> Keys { get { foreach (var k in triggers.Keys) yield return k; foreach (var k in conditional.Keys) yield return k; } }
+
+        /// Mode développeur : même déclenchement, sans jauge ni limite par vague. Faux si le bonus est refusé.
+        public bool ForceTrigger(string key)
+        {
+            if (conditional.TryGetValue(key, out var spawn))
+            {
+                bool done = spawn();
+                if (done) Model?.Unlock(key);
+                return done;
+            }
+            if (!triggers.TryGetValue(key, out var launch) || launch == null) return false;
+            launch();
+            return true;
+        }
+
         public void TryTrigger(string key)
         {
             if (Model != null && conditional.TryGetValue(key, out var spawn))

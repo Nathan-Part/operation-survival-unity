@@ -15,6 +15,9 @@ namespace Game.Runtime
         GameObject instance;
         string shownKey;
 
+        /// Article affiché (null : vitrine vide).
+        public GameObject Shown => instance;
+
         public ShopShowcase()
         {
             pivot = new GameObject("ShopShowcase").transform;

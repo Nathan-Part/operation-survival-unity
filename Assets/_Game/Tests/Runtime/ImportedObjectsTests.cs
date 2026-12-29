@@ -123,6 +123,9 @@ namespace Game.Runtime.Tests
             Transform Bone(GameObject model, string name) => model.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
             var reference = Db.characters.First(c => c.id == "perso:guard").modelPrefab;
             foreach (var hero in Db.characters.Where(c => c != null))
+                // Les clips cherchent « Armature/Hips » sous la racine ; un modèle importé sans aucun clip perd sa racine et reste figé.
+                Assert.IsTrue(hero.modelPrefab.transform.Find("Armature/Hips") != null, $"{hero.id}: racine");
+            foreach (var hero in Db.characters.Where(c => c != null))
                 foreach (var bone in bones)
                     Assert.Less(Quaternion.Angle(Bone(hero.modelPrefab, bone).rotation, Bone(reference, bone).rotation), 35f, $"{hero.id}: {bone}");
         }

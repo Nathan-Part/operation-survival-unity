@@ -31,7 +31,7 @@
   "leaderboard": { "maxEntries": 5, "entry": ["score", "wave", "kills", "headshots", "accuracy", "date"] },
   "loadout": {
     "_doc": "Bonus de série (#156/#201) : points accumulés en jeu, déclenchement à la touche 4 (web). Max 5 bonus, seuils en points.",
-    "thresholds": { "mine": 600, "dog": 900, "carepackage": 1000, "turret": 1200, "airstrike": 1800 }
+    "thresholds": { "mine": 600, "dog": 900, "carepackage": 800, "turret": 1200, "airstrike": 1800 }
   },
   "unityNotes": {
     "save": "Structure à reprendre de save.js (localStorage 'cod-save-v1') : money, ownedWeapons, weaponUpgrades, ownedCharacters, selectedCharacterId, ownedAccessories, equipped, ownedBoosts, equippedBoosts, ownedDances, selectedDances, consumables, playerUpgrades, xp, bestWave, bestScore, bestCombo, leaderboard, prestige, unlockedAchievements, settings, daily, lifetime.",

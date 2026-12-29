@@ -78,6 +78,7 @@ namespace Game.Runtime
             if (data == null) return; // id de save inconnu au catalogue : on ignore proprement, jamais de crash UI
 
             currentCharacterId = characterId;
+            previewPaint = null;
             Respawn(data);
         }
 
@@ -92,7 +93,9 @@ namespace Game.Runtime
 
             wornCostume = FindAccessory(VisibleCostumeId);
             visual = SpawnAnimatedVisual(data, Vector3.zero, out driver, wornCostume);
+            if (previewPaint != null) RefreshPaint();
             if (visual != null) PlayLobbyLocomotion();
+            if (visual != null) PlayPose(data.id);
             RefreshHelmet();
             EnsureShadow();
             if (hidden) SetVisible(false);
@@ -107,6 +110,7 @@ namespace Game.Runtime
             if (model == null) return null; // pas de placeholder configuré : rien à afficher, pas de plantage
 
             var go = SuitedModel.Spawn(model, data, costume, transform);
+            Paint(go, data.id, null);
             go.transform.localPosition = localPos; // pivot GLB aux pieds
             go.transform.localRotation = Quaternion.identity;
 
@@ -131,8 +135,7 @@ namespace Game.Runtime
         }
 
         /// Cadrage : le perso se tient au centre du socle peint sur le fond, à une hauteur d'écran voulue.
-        /// Le socle suit l'image (« cover ») : le perso reste posé dessus quel que soit le format d'écran.
-        static readonly Vector2 PedestalUv = new Vector2(0.48f, 0.272f); // centre du plateau dans background.png
+        /// La place du socle est réglée par carte (LobbyBackdropLibrary). Il suit l'image (« cover ») : le perso reste posé dessus quel que soit le format d'écran.
         const float CharacterHeight = 1.8f;
         const float LobbyFraction = 0.47f;      // part de la hauteur d'écran occupée par le perso
         const float CharactersFraction = 0.40f; // onglet Personnage : place pour le panneau de stats dessous
@@ -140,7 +143,7 @@ namespace Game.Runtime
 
         public enum Framing { Lobby, Characters, Fitting }
         Framing framing;
-        LobbyBackgroundFitter background;
+        LobbyBackdrop background;
         float currentDistance;
 
         /// Distance caméra → perso pour qu'il occupe `fraction` de la hauteur de vue (logique pure).
@@ -155,13 +158,39 @@ namespace Game.Runtime
             RefreshCostume();
         }
 
+        // Couleurs de la boutique : celles de la sauvegarde, ou celle en essai sur le perso central.
+        Game.Data.Save.SaveData paints;
+        string previewPaint;
+
+        public void SetPaints(Game.Data.Save.SaveData save)
+        {
+            paints = save;
+            previewPaint = null;
+            RefreshPaint();
+        }
+
+        /// Essai d'une couleur (vide = origine), null = retour à la couleur portée.
+        public void PreviewPaint(string paintId)
+        {
+            previewPaint = paintId;
+            RefreshPaint();
+        }
+
+        void RefreshPaint() => Paint(visual, currentCharacterId, previewPaint);
+
+        void Paint(GameObject model, string characterId, string paintId)
+        {
+            if (model == null || db == null || db.economyConfig == null) return;
+            ModelPainter.Paint(model, db.paintLibrary, characterId, db.economyConfig.PaintHex(paintId ?? Game.Data.Rules.ShopRules.PaintOf(paints, characterId)));
+        }
+
         void LateUpdate() => PlaceOnPedestal();
 
         void PlaceOnPedestal()
         {
             var cam = Camera.main;
             if (cam == null) return;
-            if (background == null) background = FindAnyObjectByType<LobbyBackgroundFitter>();
+            if (background == null) background = FindAnyObjectByType<LobbyBackdrop>();
             if (background == null) return;
 
             float fraction = framing == Framing.Characters ? CharactersFraction : framing == Framing.Fitting ? FittingFraction : LobbyFraction;
@@ -169,7 +198,7 @@ namespace Game.Runtime
             currentDistance = currentDistance <= 0f ? target : Mathf.Lerp(currentDistance, target, 1f - Mathf.Exp(-8f * Time.deltaTime));
 
             Vector3 eye = cam.transform.position;
-            Vector3 toPedestal = background.transform.TransformPoint(PedestalUv.x - 0.5f, PedestalUv.y - 0.5f, 0f) - eye;
+            Vector3 toPedestal = background.transform.TransformPoint(background.Pedestal.x - 0.5f, background.Pedestal.y - 0.5f, 0f) - eye;
             transform.position = eye + toPedestal * (currentDistance / Vector3.Dot(toPedestal, cam.transform.forward));
             Vector3 toCamera = eye - transform.position;
             toCamera.y = 0f;
@@ -292,6 +321,7 @@ namespace Game.Runtime
         /// masque réellement équipé (web : `applyAccessories`).
         public void ClearAccessoryPreview()
         {
+            if (previewPaint != null) PreviewPaint(null);
             foreach (var renderer in accessoryPreviewRenderers.Values)
                 if (renderer != null) renderer.enabled = false;
             if (previewCostumeId != null) { previewCostumeId = null; RefreshCostume(); }
@@ -329,6 +359,17 @@ namespace Game.Runtime
 
             driver.PlayOneShot(dance.animationClip, FadeSeconds, ReturnToLocomotion);
         }
+
+        /// Pose du héros quand il apparaît, puis retour à la marche du lobby. Rien sans clip.
+        void PlayPose(string characterId)
+        {
+            var pose = driver != null && db.animationLibrary != null ? db.animationLibrary.Motion(PoseFor(characterId)) : null;
+            if (pose != null) driver.PlayOneShot(pose.clip, FadeSeconds, ReturnToLocomotion);
+        }
+
+        public static string PoseFor(string characterId) =>
+            characterId == "perso:guard" ? "pose_guard" : characterId == "perso:robot" ? "pose_robot"
+            : characterId == "perso:blue-soldier" ? "pose_blue" : null;
 
         /// Interruption explicite d'une danse en cours (choix documenté, voir rapport de tâche) :
         /// appelée à la fermeture de la boutique (ShopScreenController.Close). Le changement de

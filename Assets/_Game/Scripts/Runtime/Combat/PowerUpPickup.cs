@@ -42,10 +42,16 @@ namespace Game.Runtime
             if (powerups == null) return;
             if (Vector3.Distance(transform.position, powerups.transform.position) > PowerUpRuntime.PickupR) return;
 
-            if (!powerups.CanTake(data.id)) return;
+            if (Give(powerups, data)) Destroy(gameObject);
+        }
+
+        /// Donne le bonus au joueur. Faux s'il est refusé (transformé ou monté).
+        public static bool Give(PowerUpRuntime powerups, PowerUpData data)
+        {
+            if (!powerups.CanTake(data.id)) return false;
             powerups.Activate(data.id, data.duration, data.isInstant);
             CalloutEvents.Raise($"POWER-UP : {data.displayName}");
-            Destroy(gameObject);
+            return true;
         }
     }
 }

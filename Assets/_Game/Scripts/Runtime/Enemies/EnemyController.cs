@@ -5,6 +5,9 @@ using UnityEngine.AI;
 
 namespace Game.Runtime
 {
+    /// Ce qui a neutralisé l'ennemi : seul le mouvement joué en dépend.
+    public enum SuppressCause { None, Shock, Flash }
+
     /// Archétypes ranged (rafales hitscan à probabilité `accuracy`, fidèle au web)
     /// et melee (coup au contact). Comportements spéciaux différés (décision D5).
     [RequireComponent(typeof(NavMeshAgent))]
@@ -54,10 +57,71 @@ namespace Game.Runtime
 
         /// EMP/flashbang (Lot 4-5) : l'ennemi ne bouge plus et ne tire plus pendant `seconds`.
         public bool IsSuppressed => Time.time < suppressedUntil;
-        public void Suppress(float seconds) => suppressedUntil = Time.time + seconds;
+        public void Suppress(float seconds, SuppressCause cause = SuppressCause.None)
+        {
+            suppressedUntil = Time.time + seconds;
+            SuppressedBy = cause;
+        }
+        public SuppressCause SuppressedBy { get; private set; }
+
+        /// Étourdi un instant, sans jamais raccourcir une suppression en cours.
+        public void Stagger(float seconds)
+        {
+            if (!IsSuppressed) SuppressedBy = SuppressCause.None;
+            suppressedUntil = Mathf.Max(suppressedUntil, Time.time + seconds);
+        }
+
+        float posture = 1f;
+        /// Hauteur du corps (1 = debout) : la zone touchable et les zones de tir descendent avec un tireur à genou.
+        public void SetPosture(float value)
+        {
+            if (Mathf.Approximately(posture, value)) return;
+            var body = GetComponent<CapsuleCollider>();
+            if (body != null) { body.height *= value / posture; body.center = new Vector3(body.center.x, body.height * 0.5f, body.center.z); }
+            posture = value;
+            if (health != null) health.Posture = value;
+        }
+
+        bool lying;
+        /// Couché sur le ventre : le corps touchable s'allonge vers l'arrière, la tête reste devant.
+        public void SetProne(bool value)
+        {
+            if (lying == value) return;
+            SetPosture(1f);
+            lying = value;
+            var body = GetComponent<CapsuleCollider>();
+            float size = data != null && data.scale > 0f ? data.scale : 1f;
+            if (body != null)
+            {
+                if (value) { standing = (body.radius, body.height, body.center); body.direction = 2; body.radius = 0.32f * size; body.height = 1.75f * size; body.center = new Vector3(0f, 0.32f, -0.2f) * size; }
+                else { body.direction = 1; (body.radius, body.height, body.center) = standing; }
+            }
+            if (health != null) health.Posture = value ? 0.28f : 1f;
+        }
+        (float radius, float height, Vector3 center) standing;
+
+        float heldUntil = float.NegativeInfinity;
+        /// Occupé par une action entière (frappe au sol, roulade, rechargement couché) : ni déplacement, ni tir.
+        public void Hold(float seconds) => heldUntil = Time.time + seconds;
+        public bool IsHeld => Time.time < heldUntil;
+        public bool SeesPlayer => player != null && HasLineOfSight();
+        /// Levé à la fin de chaque rafale.
+        public event Action Volley;
+
+        /// Projeté par un véhicule (null tant qu'aucun choc) : ni déplacement ni attaque avant d'être relevé.
+        [NonSerialized] public EnemyThrow Thrown;
+        public bool IsDown => Thrown != null && Thrown.IsDown;
 
         /// Levé à chaque coup tiré (rafale ranged) : muzzle flash côté visuel.
         public event Action Fired;
+        /// Levé à chaque coup de mêlée porté, avec la cadence de frappe.
+        public event Action<float> Struck;
+        /// Poing lourd (Tank) : les dégâts partent `StrikeWindup` s après Struck ; 0 = coup immédiat.
+        public float StrikeWindup => punch != null ? punch.windup : 0f;
+        PunchSettings punch;
+        float punchLands = -1f;
+        /// Levé quand le poing arrive : vrai s'il a touché.
+        public event Action<bool> PunchLanded;
 
         public void Init(EnemyData data, EnemyCombatConfig combat, Transform player, DifficultySettings difficulty)
         {
@@ -70,10 +134,11 @@ namespace Game.Runtime
             health = GetComponent<EnemyHealth>();
             agent = GetComponent<NavMeshAgent>();
 
-            attackRange = data.melee ? stats.meleeRange
+            punch = data.melee && data.id == "tank" ? combat.tankPunch : null;
+            attackRange = punch != null ? punch.reach : data.melee ? stats.meleeRange
                 : data.hasShootOverride && data.shootRangeOverride > 0f ? data.shootRangeOverride
                 : stats.shootRange;
-            attackCooldown = data.melee ? stats.meleeCooldown
+            attackCooldown = punch != null ? punch.cooldown : data.melee ? stats.meleeCooldown
                 : data.hasShootOverride && data.shootCdOverride > 0f ? data.shootCdOverride
                 : stats.fireCooldown;
             float baseDamage = data.melee ? stats.meleeDamage : stats.damage;
@@ -98,16 +163,21 @@ namespace Game.Runtime
         {
             if (brain != null) brain.Kill();
             if (agent != null && agent.enabled) { agent.isStopped = true; agent.enabled = false; }
+            SetProne(false);
             var capsule = GetComponent<CapsuleCollider>();
             if (capsule != null) capsule.enabled = false;
             DropWeaponId = EnemyWeaponDrop.ForEnemy(data);
+            if (Thrown != null) Thrown.OnDeath();
         }
 
         void Update()
         {
             if (player == null || brain == null) return;
             if (brain.State == EnemyState.Dead) return;
+            if (IsDown || IsSuppressed || IsHeld) punchLands = -1f; // coup interrompu
+            if (IsDown) { burstRemaining = 0; return; }
             if (IsSuppressed) { agent.isStopped = true; return; }
+            if (IsHeld) { if (agent.isOnNavMesh) agent.isStopped = true; burstRemaining = 0; return; }
             float dt = Time.deltaTime * TimeScale;
             float dist = Vehicle.PerceivedDistance(Vector3.Distance(transform.position, player.position), data.melee);
             var state = brain.Tick(dt, dist, HasLineOfSight());
@@ -122,6 +192,7 @@ namespace Game.Runtime
                     TickPatrol();
                     break;
                 case EnemyState.Chase:
+                    punchLands = -1f; // il s'est échappé
                     agent.isStopped = false;
                     hasPatrolTarget = false;
                     TickChaseDestination(dt);
@@ -195,6 +266,25 @@ namespace Game.Runtime
         void TickAttack(float dt)
         {
             if (playerHealth == null) return;
+            if (punch != null)
+            {
+                if (punchLands >= 0f)
+                {
+                    punchLands -= dt;
+                    if (punchLands >= 0f) return;
+                    var to = player.position - transform.position;
+                    bool hit = to.magnitude <= punch.reach && Vector3.Angle(transform.forward, new Vector3(to.x, 0f, to.z)) <= punch.halfAngle && HasLineOfSight();
+                    if (hit) playerHealth.TakeDamage(attackDamage * EnemySpecials.CurrentCommanderMult, transform.position);
+                    PunchLanded?.Invoke(hit);
+                }
+                else if (attackTimer <= 0f)
+                {
+                    punchLands = punch.windup;
+                    attackTimer = attackCooldown;
+                    Struck?.Invoke(attackCooldown);
+                }
+                return;
+            }
             if (data.melee)
             {
                 if (attackTimer <= 0f)
@@ -202,6 +292,7 @@ namespace Game.Runtime
                     if (data.id == "bomber") { health?.Kill(); return; } // kamikaze : explose au contact (web #37)
                     playerHealth.TakeDamage(attackDamage * EnemySpecials.CurrentCommanderMult, transform.position);
                     attackTimer = attackCooldown;
+                    Struck?.Invoke(attackCooldown);
                 }
                 return;
             }
@@ -218,6 +309,7 @@ namespace Game.Runtime
                     }
                     burstRemaining--;
                     burstTimer = stats.burstGap;
+                    if (burstRemaining == 0) Volley?.Invoke();
                 }
             }
             else if (attackTimer <= 0f)

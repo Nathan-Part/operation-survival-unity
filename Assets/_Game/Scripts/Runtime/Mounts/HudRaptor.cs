@@ -3,18 +3,17 @@ using UnityEngine.UI;
 
 namespace Game.Runtime
 {
-    /// Jauge de temps du raptor, sous la barre du compagnon, et ses boutons tactiles (appeler/descendre, mordre).
+    /// Jauge de temps du raptor, sous la barre du compagnon, et ses boutons tactiles à bord (descendre, mordre). L'appel est dans TouchStreaks.
     public class HudRaptor : MonoBehaviour
     {
         RaptorRide ride;
-        LoadoutController loadout;
-        GameObject panel, callButton, biteButton;
+        GameObject panel, leaveButton, biteButton;
         RectTransform fill;
-        Text label, callLabel;
+        Text label;
 
-        public void Init(RectTransform root, RaptorRide ride, LoadoutController loadout)
+        public void Init(RectTransform root, RaptorRide ride)
         {
-            this.ride = ride; this.loadout = loadout;
+            this.ride = ride;
             var back = HudBuild.MakeImage(root, new Color(0f, 0f, 0f, 0.6f), "RaptorBar");
             var rect = back.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 1f);
@@ -31,10 +30,9 @@ namespace Game.Runtime
 
             var touch = GameObject.Find("TouchControls");
             if (touch == null) return;
-            callButton = TouchControlsRoot.AddButton((RectTransform)touch.transform, "Raptor", new Vector2(-500f, 340f), "<Gamepad>/leftShoulder");
-            biteButton = TouchControlsRoot.AddButton((RectTransform)touch.transform, "Morsure", new Vector2(-500f, 220f), "<Gamepad>/rightShoulder");
-            callLabel = callButton.GetComponentInChildren<Text>();
-            callButton.SetActive(false); biteButton.SetActive(false);
+            leaveButton = TouchControlsRoot.AddButton((RectTransform)touch.transform, "Descendre", TouchControlsRoot.Cell(1, 2), "<Gamepad>/leftShoulder");
+            biteButton = TouchControlsRoot.AddButton((RectTransform)touch.transform, "Morsure", TouchControlsRoot.Cell(1, 1), "<Gamepad>/rightShoulder");
+            leaveButton.SetActive(false); biteButton.SetActive(false);
         }
 
         void Update()
@@ -45,13 +43,11 @@ namespace Game.Runtime
             if (riding)
             {
                 fill.anchorMax = new Vector2(ride.TimeLeft / RaptorRide.Duration, 1f);
-                label.text = callButton != null ? $"RAPTOR — {Mathf.CeilToInt(ride.TimeLeft)} s" : $"RAPTOR — {Mathf.CeilToInt(ride.TimeLeft)} s   ·   X mordre   ·   5 descendre";
+                label.text = leaveButton != null ? $"RAPTOR — {Mathf.CeilToInt(ride.TimeLeft)} s" : $"RAPTOR — {Mathf.CeilToInt(ride.TimeLeft)} s   ·   X mordre   ·   5 descendre";
             }
-            if (callButton == null) return;
-            bool offer = !riding && PlayerMount.Carrier == null && loadout.Model.IsReady("raptor");
-            if (callButton.activeSelf != (riding || offer)) callButton.SetActive(riding || offer);
+            if (leaveButton == null) return;
+            if (leaveButton.activeSelf != riding) leaveButton.SetActive(riding);
             if (biteButton.activeSelf != riding) biteButton.SetActive(riding);
-            callLabel.text = riding ? "Descendre" : "Raptor";
         }
     }
 }

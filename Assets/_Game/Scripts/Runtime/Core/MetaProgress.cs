@@ -18,17 +18,21 @@ namespace Game.Runtime
         string pathOnDisk; // figé au chargement : on réécrit toujours le fichier qu'on a lu
         string PathOnDisk => pathOnDisk ??= PathOverride ?? Path.Combine(Application.persistentDataPath, "cod-save-v1.json");
 
+        bool sandbox; // mode développeur au chargement : tout reste en mémoire, le fichier n'est jamais réécrit
+
         public void LoadOrCreate()
         {
             string json = null;
             try { if (File.Exists(PathOnDisk)) json = File.ReadAllText(PathOnDisk); }
             catch (IOException e) { Debug.LogWarning($"MetaProgress: lecture save impossible ({e.Message}) - save neuve."); }
-            Data = SaveMigration.FromJson(json);
+            var real = SaveMigration.FromJson(json);
+            sandbox = DevMode.Active;
+            Data = sandbox ? DevMode.SessionSave(real) : real;
         }
 
         public void Persist()
         {
-            if (Data == null) return;
+            if (Data == null || sandbox) return;
             try { File.WriteAllText(PathOnDisk, SaveMigration.ToJson(Data)); }
             catch (IOException e) { Debug.LogWarning($"MetaProgress: ecriture save impossible ({e.Message})."); }
         }

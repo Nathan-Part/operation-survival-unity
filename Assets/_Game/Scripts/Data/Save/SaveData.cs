@@ -40,6 +40,9 @@ namespace Game.Data.Save
             { "molotov", 4 }, { "emp", 3 }, { "medkit", 3 }
         };
         public List<string> selectedLoadout = new List<string> { "turret", "mine", "airstrike" };
+        // Couleurs achetées et couleur portée, par personnage ou arme (absent du web). Pas d'entrée = couleur d'origine.
+        public Dictionary<string, List<string>> ownedPaints = new Dictionary<string, List<string>>();
+        public Dictionary<string, string> selectedPaints = new Dictionary<string, string>();
         public string selectedPet = ""; // compagnon choisi, vide = créature (absent du web)
         public List<LeaderboardEntry> leaderboard = new List<LeaderboardEntry>();
         public int prestige;
@@ -53,6 +56,7 @@ namespace Game.Data.Save
         public string difficulty = "normal";
         public bool hardcore;
         public bool rain;
+        public bool vibration = true; // téléphone : série de points prête
         public string mapId = "utopia";
     }
 

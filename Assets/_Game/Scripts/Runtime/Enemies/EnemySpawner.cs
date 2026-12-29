@@ -66,6 +66,8 @@ namespace Game.Runtime
 
             health.Died += _ => controller.EnterDeath();
 
+            root.AddComponent<EnemyActions>().Init(data, db.enemyCombatConfig, controller, player, difficulty.enemyDmgMult);
+
             if (wavesCache == null) wavesCache = FindAnyObjectByType<WaveManager>();
             var specials = root.AddComponent<EnemySpecials>();
             specials.Init(data, health, wavesCache, player);
@@ -94,7 +96,7 @@ namespace Game.Runtime
                     var driver = visual.AddComponent<AnimationDriver>();
                     driver.Bind(animator, library);
                     var enemyAnimator = root.AddComponent<EnemyAnimator>();
-                    enemyAnimator.Init(controller, driver, holder);
+                    enemyAnimator.Init(controller, driver, holder, library, data);
                 }
 
                 if (!data.melee)

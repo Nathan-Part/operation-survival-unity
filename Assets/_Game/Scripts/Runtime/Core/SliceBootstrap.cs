@@ -63,7 +63,6 @@ namespace Game.Runtime
             weapon.Init(weaponData, ShopRules.WeaponUpgradeLevelsOf(save, weaponData.id));
             weapon.health = health;
             weapon.motor = motor;
-            weapon.isLmg = weaponData.id == "lmg";
             weapon.LongShot += (money, xp) => { waveManager.AddBonusMoney(money); meta.Data.xp += xp; };
             motor.FellFrom += health.ApplyFallDamage;
             if (look != null) look.sensitivity = 0.12f * save.settings.sensitivity; // réglage web × base slice
@@ -89,21 +88,15 @@ namespace Game.Runtime
 
             // Avatar 3ᵉ personne (modèle du perso + anims + arme en main)
             var avatar = motor.gameObject.AddComponent<PlayerAvatar>();
+            System.Action<GameObject, string> paint = (model, id) => ModelPainter.Apply(model, db, meta.Data, id); // couleurs de la boutique
+            avatar.Painter = paint;
             save.equipped.TryGetValue("helmet", out string helmetId);
             save.equipped.TryGetValue("costume", out string costumeId);
             avatar.Init(context.ResolveCharacterModel(character), db.animationLibrary, motor,
                 weaponData.ResolveWorldModel(db.placeholders), weaponData,
                 character, System.Array.Find(db.accessories, a => a != null && a.id == costumeId));
+            weapon.ReloadingChanged += r => { if (r) avatar.PlayReload(weapon.Weapon != null ? weapon.Weapon.reload : 0f); else avatar.StopReload(); };
             avatar.AttachHelmet(System.Array.Find(db.accessories, a => a != null && a.id == helmetId));
-
-            // Feedback de tir : tracers partagés + viewmodel 1ʳᵉ personne
-            var tracers = new GameObject("Tracers").AddComponent<TracerPool>();
-            ViewmodelController viewmodel = null;
-            if (weapon.aimCamera != null)
-            {
-                viewmodel = new GameObject("Viewmodel").AddComponent<ViewmodelController>();
-                viewmodel.Init(weaponData, weapon.aimCamera, weapon, look, tracers);
-            }
 
             // Vue 1ʳᵉ/3ᵉ personne (V) + visée (Q) + séquence de mort
             var view = motor.gameObject.AddComponent<PlayerViewController>();
@@ -111,7 +104,7 @@ namespace Game.Runtime
             view.cameraPivot = look != null ? look.cameraPivot : null;
             view.look = look;
             view.avatar = avatar;
-            view.viewmodel = viewmodel;
+            view.tracers = new GameObject("Tracers").AddComponent<TracerPool>();
             view.weapon = weapon;
             view.health = health;
             view.motor = motor;
@@ -121,7 +114,8 @@ namespace Game.Runtime
                 view.inputBridge.viewController = view;
                 view.inputBridge.audioKit = audio; // M (mute) — remplace le mécanisme provisoire du T25
             }
-            if (viewmodel != null) viewmodel.BindView(view);
+            view.Painter = paint;
+            view.HoldWeapon(weaponData);
 
             // Danses choisies en boutique (web: touches 1/2/3)
             var dance = motor.gameObject.AddComponent<PlayerDance>();
@@ -147,7 +141,11 @@ namespace Game.Runtime
             // Ramassage d'arme sur cadavre (web #tranche23, G, 2.5 m) : loot run-based, n'altère pas la save.
             var pickup = motor.gameObject.AddComponent<WeaponPickup>();
             pickup.Init(motor.transform, weapon, db);
-            pickup.PickedUp += picked => avatar.HoldWeapon(picked.ResolveWorldModel(db.placeholders), picked);
+            pickup.PickedUp += picked =>
+            {
+                avatar.HoldWeapon(picked.ResolveWorldModel(db.placeholders), picked);
+                view.HoldWeapon(picked);
+            };
             if (view.inputBridge != null) view.inputBridge.pickup = pickup;
 
             // Power-ups (web #34+, Lot 5) : cadre + drops (12%) + effets prioritaires, composant unique sur le joueur.
@@ -227,12 +225,23 @@ namespace Game.Runtime
 
             if (save.settings.defaultView == "third") view.SetMode(ViewMode.Third); // réglage « vue » du web
 
-            TouchGadgets.Install(TouchControlsRoot.CreateIfNeeded(look), db, thrower, () => beast != null && beast.Active);
-            hud.AddRaptor(ride, loadout);
-            if (save.selectedLoadout.Contains("exosuit"))
+            var touchRoot = TouchControlsRoot.CreateIfNeeded(look);
+            System.Func<bool> transformed = () => beast != null && beast.Active;
+            TouchGadgets.Install(touchRoot, db, thrower, transformed);
+            TouchGrenades.Install(touchRoot, db, thrower, transformed);
+            TouchPickup.Install(touchRoot, db, pickup, transformed);
+            TouchStreaks.Install(touchRoot, db, loadout, health, weapon.aimCamera, transformed, save.settings.vibration);
+            hud.AddRaptor(ride);
+            if (touchRoot != null) hud.UseTouchLayout();
+            if (save.selectedLoadout.Contains("exosuit") || DevMode.Active)
                 ExosuitPilot.Install(motor, health, weapon, PlayerMount.For(motor, look, health, weapon, view, dance, avatar), waveManager, hud,
                     props != null ? props.exosuitModel : null).Offer(loadout);
-            VehicleDriver.InstallIfNeeded(motor, look, health, weapon, view, dance, avatar, waveManager, hud, save.settings.volume); // cartes avec véhicules
+            System.Func<VehicleDriver> installVehicles = () =>
+                VehicleDriver.InstallIfNeeded(motor, look, health, weapon, view, dance, avatar, waveManager, hud, save.settings.volume);
+            installVehicles(); // cartes avec véhicules
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            if (DevMode.Active) DevPanel.Install(motor, look, health, weapon, view, waveManager, meta, db, loadout, powerups, thrower, pickup, hud, installVehicles);
+#endif
 
             // Entraînement (Lot 7, T24) : pas de vagues, munitions infinies ; sinon lancement normal des vagues.
             if (training) { weapon.infiniteAmmo = true; CalloutEvents.Raise("🎯 ENTRAÎNEMENT"); }

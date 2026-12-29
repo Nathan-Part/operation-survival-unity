@@ -16,6 +16,12 @@ namespace Game.Runtime
         [System.NonSerialized] public System.Func<Vector3> AimPoint;
         /// Danse ou mort : les bras suivent l'animation et l'arme est rangée.
         [System.NonSerialized] public bool Stowed;
+        /// Geste en cours : les bras suivent l'animation, l'arme reste dans une main.
+        [System.NonSerialized] public bool FreeArms;
+        /// Pendant un geste, l'arme passe dans la main gauche (la droite lance, soigne ou donne un ordre).
+        [System.NonSerialized] public bool CarryLeft;
+        /// Arme tenue de la seule main droite : le bras gauche suit l'animation.
+        [System.NonSerialized] public bool OneHanded;
 
         public GameObject Weapon { get; private set; }
         /// Bout du canon : flash de bouche et départ des traçantes.
@@ -27,7 +33,12 @@ namespace Game.Runtime
         float underside = -0.005f; // hauteur du dessous du garde-main, repère de l'arme
         Vector3 leftFingers; // direction des doigts dans le repère de la main (prolonge l'avant-bras en pose de repos)
 
-        const float BlendPerSecond = 7f;
+        float free;
+        bool inLeft;
+        Vector3 rightHold, leftHold;             // arme vue de chaque main pendant la tenue normale
+        Quaternion rightTurn = Quaternion.identity, leftTurn = Quaternion.identity;
+
+        const float BlendPerSecond = 7f, FreePerSecond = 9f;
         static readonly Vector3 HandGripOffset = new Vector3(0f, 0.02f, 0.05f);
 
         public static WeaponHolder Attach(GameObject visual, GameObject model, WeaponData weapon, float characterScale = 1f)
@@ -141,6 +152,9 @@ namespace Game.Runtime
             if (Weapon.activeSelf == Stowed) Weapon.SetActive(!Stowed);
             if (Stowed || !twoHanded) return;
 
+            if (free <= 0f) inLeft = CarryLeft;
+            free = Mathf.MoveTowards(free, FreeArms ? 1f : 0f, FreePerSecond * Time.deltaTime);
+            float held = 1f - Mathf.SmoothStep(0f, 1f, free);
             aim = Mathf.MoveTowards(aim, Aiming ? 1f : 0f, BlendPerSecond * Time.deltaTime);
             float t = Mathf.SmoothStep(0f, 1f, aim);
 
@@ -159,14 +173,30 @@ namespace Game.Runtime
             Quaternion rotation = Quaternion.Slerp(lowRotation, Quaternion.LookRotation(aimDirection, up), t);
 
             var mount = Weapon.transform.parent;
-            mount.SetPositionAndRotation(grip, rotation);
             float unit = mount.lossyScale.x;
+            // Geste : l'arme suit la main qui la garde, telle qu'elle y était tenue.
+            var hand = inLeft ? leftHand : rightHand;
+            Quaternion carried = hand.rotation * (inLeft ? leftTurn : rightTurn);
+            Vector3 carriedAt = hand.position + hand.rotation * (inLeft ? leftHold : rightHold) * unit;
+            mount.SetPositionAndRotation(Vector3.Lerp(carriedAt, grip, held), Quaternion.Slerp(carried, rotation, held));
+            if (held <= 0f) return;
             TwoBoneIk.Solve(rightArm, rightForeArm, rightHand, grip - rotation * new Vector3(0f, 0.02f, 0.05f) * unit,
-                rightArm.position + (right * 0.7f - up) * armLength, 1f);
+                rightArm.position + (right * 0.7f - up) * armLength, held);
+            if (OneHanded) { RememberGrip(grip, rotation, unit); return; }
             TwoBoneIk.Solve(leftArm, leftForeArm, leftHand, grip + rotation * new Vector3(-0.02f, underside - 0.025f, foregrip - 0.07f) * unit,
-                leftArm.position + (-right * 0.6f - up) * armLength, 1f);
+                leftArm.position + (-right * 0.6f - up) * armLength, held);
             // Paume sous le garde-main, doigts vers le canon : sinon la main pend à côté de l'arme.
-            leftHand.rotation = Quaternion.FromToRotation(leftHand.TransformDirection(leftFingers), rotation * new Vector3(0.35f, 0.3f, 0.9f)) * leftHand.rotation;
+            leftHand.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(leftHand.TransformDirection(leftFingers), rotation * new Vector3(0.35f, 0.3f, 0.9f)), held) * leftHand.rotation;
+            RememberGrip(grip, rotation, unit);
+        }
+
+        void RememberGrip(Vector3 grip, Quaternion rotation, float unit)
+        {
+            if (free > 0f) return;
+            rightTurn = Quaternion.Inverse(rightHand.rotation) * rotation;
+            rightHold = Quaternion.Inverse(rightHand.rotation) * (grip - rightHand.position) / unit;
+            leftTurn = Quaternion.Inverse(leftHand.rotation) * rotation;
+            leftHold = Quaternion.Inverse(leftHand.rotation) * (grip - leftHand.position) / unit;
         }
     }
 }

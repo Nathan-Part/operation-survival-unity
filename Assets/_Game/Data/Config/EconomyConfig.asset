@@ -53,6 +53,31 @@ MonoBehaviour:
   loadoutThresholds:
     mine: 600
     dog: 900
-    carepackage: 1000
+    carepackage: 800
     turret: 1200
     airstrike: 1800
+  streakPower:
+    bossMult: 0.5
+    turretShare: 0.15
+    turretMin: 15
+    turretSeconds: 25
+    mineShare: 3
+    mineMin: 300
+    mineRadius: 5
+    strikeShare: 4
+    strikeMin: 400
+    strikeRadius: 8
+    petShare: 0.3
+    petMin: 30
+    petHealth: 250
+    crateMoney: 250
+    crateGrenades: 3
+    crateHeal: 50
+    crateMedkits: 2
+    raptorShare: 0.5
+    raptorTargets: 2
+    cannonShare: 0.35
+    cannonMin: 75
+    punchShare: 1
+    punchMin: 140
+    robotArmour: 500

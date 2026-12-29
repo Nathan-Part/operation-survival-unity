@@ -27,13 +27,16 @@ namespace Game.Runtime
             Gadgets.Init(playerHealth, waves, cam);
         }
 
+        /// Mode développeur : rien n'est décompté.
+        [System.NonSerialized] public bool Unlimited;
+
         public bool HasStock(string key) => Stock(key) > 0;
         public int Stock(string key) => meta.Data.consumables.TryGetValue(key, out int n) ? n : 0;
 
         public void Throw(string key)
         {
             if (!HasStock(key) || !byKey.TryGetValue(key, out var data) || cam == null) return;
-            meta.Data.consumables[key]--; meta.Persist();
+            Spend(key);
 
             var origin = cam.transform.position + cam.transform.forward * 0.5f;
             float grav = key == "frag" ? 14f : 9.81f; // web: GRENADE_GRAV=14, autres ~9.81
@@ -45,7 +48,8 @@ namespace Game.Runtime
         public void UseMedkit()
         {
             if (Hardcore || !HasStock("medkit") || playerHealth == null) return; // web: medkit désactivé en hardcore
-            meta.Data.consumables["medkit"]--; meta.Persist();
+            if (playerHealth.Health >= playerHealth.MaxHealth) { CalloutEvents.Raise("VIE DÉJÀ PLEINE"); return; } // rien à soigner : la trousse reste
+            Spend("medkit");
             playerHealth.Heal(30f); // web: MEDKIT_HEAL=30
         }
 
@@ -56,6 +60,12 @@ namespace Game.Runtime
             bool paid = Gadgets.NeedsStock(key);
             if (paid && !HasStock(key)) return;
             if (!Gadgets.TryUse(data, Hardcore) || !paid) return;
+            Spend(key);
+        }
+
+        void Spend(string key)
+        {
+            if (Unlimited) return;
             meta.Data.consumables[key]--; meta.Persist();
         }
 
@@ -79,7 +89,7 @@ namespace Game.Runtime
                         if (e != null && !e.IsDead && Vector3.Distance(point, e.transform.position) <= d.radius)
                         {
                             var c = e.GetComponent<EnemyController>();
-                            if (c != null) c.Suppress(d.effectSeconds); // web: EMP_DURATION=4
+                            if (c != null) c.Suppress(d.effectSeconds, SuppressCause.Shock); // web: EMP_DURATION=4
                         }
                     break;
                 case "flashbang":
@@ -87,7 +97,7 @@ namespace Game.Runtime
                         if (e != null && !e.IsDead && Vector3.Distance(point, e.transform.position) <= d.radius)
                         {
                             var c = e.GetComponent<EnemyController>();
-                            if (c != null) c.Suppress(d.effectSeconds);
+                            if (c != null) c.Suppress(d.effectSeconds, SuppressCause.Flash);
                         }
                     if (cam != null && Vector3.Distance(cam.transform.position, point) <= 10f) // web: FLASH_PLAYER_R=10
                         CalloutEvents.Raise("FLASH"); // le voile blanc est géré par HudScreenEffects

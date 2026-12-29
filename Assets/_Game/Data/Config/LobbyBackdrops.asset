@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea85bc01055ed67409c5648f3c6fd8a5, type: 3}
+  m_Name: LobbyBackdrops
+  m_EditorClassIdentifier: Game.Data::Game.Data.LobbyBackdropLibrary
+  fadeSeconds: 0.4
+  entries:
+  - mapId: utopia
+    image: utopia
+    pedestal: {x: 0.48, y: 0.272}
+    dark: 0
+    keyColor: {r: 1, g: 0.965, b: 0.91, a: 1}
+    keyIntensity: 1.5
+    rimColor: {r: 0.72, g: 0.78, b: 1, a: 1}
+    rimIntensity: 1.1
+    standColor: {r: 0.75, g: 0.88, b: 1, a: 1}
+    standIntensity: 0.5
+    ambientSky: {r: 0.66, g: 0.72, b: 0.86, a: 1}
+    ambientEquator: {r: 0.6, g: 0.58, b: 0.64, a: 1}
+    ambientGround: {r: 0.46, g: 0.42, b: 0.44, a: 1}
+  - mapId: orion
+    image: orion
+    pedestal: {x: 0.48, y: 0.272}
+    dark: 1
+    keyColor: {r: 0.86, g: 0.8, b: 1, a: 1}
+    keyIntensity: 1.2
+    rimColor: {r: 0.36, g: 0.56, b: 1, a: 1}
+    rimIntensity: 2
+    standColor: {r: 0.25, g: 0.55, b: 1, a: 1}
+    standIntensity: 1.6
+    ambientSky: {r: 0.44, g: 0.42, b: 0.72, a: 1}
+    ambientEquator: {r: 0.46, g: 0.38, b: 0.56, a: 1}
+    ambientGround: {r: 0.24, g: 0.24, b: 0.4, a: 1}
+  - mapId: urban
+    image: urban
+    pedestal: {x: 0.48, y: 0.272}
+    dark: 0
+    keyColor: {r: 1, g: 0.82, b: 0.62, a: 1}
+    keyIntensity: 1.45
+    rimColor: {r: 1, g: 0.62, b: 0.36, a: 1}
+    rimIntensity: 1.6
+    standColor: {r: 1, g: 0.6, b: 0.28, a: 1}
+    standIntensity: 1.1
+    ambientSky: {r: 0.72, g: 0.58, b: 0.56, a: 1}
+    ambientEquator: {r: 0.62, g: 0.5, b: 0.44, a: 1}
+    ambientGround: {r: 0.42, g: 0.32, b: 0.26, a: 1}

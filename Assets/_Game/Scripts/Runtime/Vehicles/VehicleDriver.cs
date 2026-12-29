@@ -45,11 +45,24 @@ namespace Game.Runtime
                 v.Wreck.Exploding += () => driver.OnExploding(mine);
                 waves.WaveStarted += _ => { if (mine != null) mine.OnWaveStarted(); };
                 v.Rammed += (enemy, killed) => weapon.ReportVehicleHit(HitZone.Torso, killed, enemy);
+                v.Bumped += driver.OnBumped;
             }
             health.Attacked += driver.OnAttacked;
             health.Died += driver.OnDied; // avant PlayerViewController (abonné dans son Start) : il retrouve un joueur à pied
             if (view.inputBridge != null) view.inputBridge.driver = driver;
             return driver;
+        }
+
+        readonly ImpactShake shake = new ImpactShake();
+        float nextBump;
+
+        /// Bruit et secousse d'un choc ; en groupe, les bruits s'espacent et la secousse ne s'additionne pas.
+        void OnBumped(float force)
+        {
+            shake.Hit(force, Time.time);
+            if (Time.time < nextBump) return;
+            nextBump = Time.time + 0.07f;
+            AudioKit.Instance?.Play("ram", force);
         }
 
         void Awake()
@@ -254,6 +267,7 @@ namespace Game.Runtime
                 camera.SetPositionAndRotation(Current.FirstPersonCamera.position, Current.transform.rotation * Quaternion.Euler(mount.OrbitPitch, mount.OrbitYaw, 0f));
             else
                 mount.ChaseCamera(Current.transform.position + Vector3.up * (car ? 1.7f : 5.2f), Current.transform.eulerAngles.y, car ? 11f : 10f, car ? 6.5f : 14f, car ? 4f : 11.5f);
+            if (car) camera.rotation *= Quaternion.Euler(shake.Sample(Time.time) * (firstPerson ? 0.5f : 1f), 0f, 0f);
             if (Current.Weapons != null) Current.Weapons.AimRay = new Ray(camera.position, camera.forward);
         }
     }
@@ -266,13 +280,6 @@ namespace Game.Runtime
         static VehicleTouch shared; // mêmes boutons pour les véhicules et le robot
         readonly Dictionary<string, GameObject> onFoot = new Dictionary<string, GameObject>();
 
-        /// Bouton d'appel du robot, visible seulement quand la jauge est prête.
-        public void OfferSuit(System.Func<bool> ready)
-        {
-            var button = TouchControlsRoot.AddButton((RectTransform)use.transform.parent, "Robot", new Vector2(-680f, 340f), "<Gamepad>/leftStickPress");
-            button.transform.parent.gameObject.AddComponent<TouchOffer>().Init(button, ready);
-        }
-
         /// Null sans écran tactile.
         public static VehicleTouch Find()
         {
@@ -283,15 +290,15 @@ namespace Game.Runtime
 
         public VehicleTouch(RectTransform root)
         {
-            foreach (string name in new[] { "Saut", "Dash", "Recharge", "Danse" })
+            foreach (string name in new[] { "Saut", "Dash", "Recharge", "Danse", "Glissade" })
             {
                 var t = root.Find("Button_" + name);
                 if (t != null) onFoot[name] = t.gameObject;
             }
-            use = TouchControlsRoot.AddButton(root, "Monter", new Vector2(-140f, 480f), "<Gamepad>/buttonNorth");
-            view = TouchControlsRoot.AddButton(root, "Vue", new Vector2(-320f, 480f), "<Gamepad>/dpad/down");
-            gun = TouchControlsRoot.AddButton(root, "Canon", new Vector2(-500f, 220f), "<Gamepad>/rightTrigger");
-            rockets = TouchControlsRoot.AddButton(root, "Roquettes", new Vector2(-500f, 340f), "<Gamepad>/leftTrigger");
+            use = TouchControlsRoot.AddButton(root, "Monter", TouchControlsRoot.Cell(0, 2), "<Gamepad>/buttonNorth");
+            view = TouchControlsRoot.AddButton(root, "Vue", TouchControlsRoot.Cell(1, 2), "<Gamepad>/dpad/down");
+            gun = TouchControlsRoot.AddButton(root, "Canon", TouchControlsRoot.Cell(1, 1), "<Gamepad>/rightTrigger");
+            rockets = TouchControlsRoot.AddButton(root, "Roquettes", TouchControlsRoot.Cell(2, 1), "<Gamepad>/leftTrigger");
             useLabel = use.GetComponentInChildren<UnityEngine.UI.Text>();
             Set(null, false);
         }
@@ -309,6 +316,7 @@ namespace Game.Runtime
             Label("Dash", heli ? "Altitude -" : "Dash", !car);
             Label("Recharge", "Recharge", driving == null);
             Label("Danse", "Danse", driving == null);
+            Label("Glissade", "Glissade", driving == null);
         }
 
         public void SetSuit(bool inside, bool near)
@@ -330,20 +338,5 @@ namespace Game.Runtime
         }
 
         static void Active(GameObject go, bool on) { if (go.activeSelf != on) go.SetActive(on); }
-    }
-
-    /// Montre un bouton tactile tant que sa condition est vraie.
-    public class TouchOffer : MonoBehaviour
-    {
-        GameObject button;
-        System.Func<bool> ready;
-
-        public void Init(GameObject button, System.Func<bool> ready) { this.button = button; this.ready = ready; button.SetActive(false); }
-
-        void Update()
-        {
-            bool on = ready != null && ready();
-            if (button.activeSelf != on) button.SetActive(on);
-        }
     }
 }

@@ -128,7 +128,7 @@ namespace Game.Runtime.PlayTests
                 ("toit B-01", At(34.5f, -9f, 4.4f)),
                 ("toit B-02", At(33f, 13f, 4.4f)),
                 ("passerelle nord", At(5f, 24f, 4.4f)),
-                ("mezzanine C-02", At(25f, -24.4f, 3.2f)),
+                ("mezzanine C-02", At(15f, -26.8f, 3.2f)),
                 ("héliport", At(57.4f, 13.6f, 1.2f)),
             })
                 Assert.IsTrue(Reachable(start, at, out _), $"{name} injoignable");

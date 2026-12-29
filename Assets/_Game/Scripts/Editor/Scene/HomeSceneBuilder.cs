@@ -14,7 +14,6 @@ namespace Game.Runtime.Editor
     {
         const string ScenePath = "Assets/_Game/Scenes/Home.unity";
         const string DatabasePath = "Assets/_Game/Data/GameDatabase.asset";
-        const string BackgroundPath = "Assets/_Game/Art/UI/background.png"; // playtest Phase 5 (2026-07-09) : lobby-bg.jpg n'etait pas le bon fond, background.png (fourni par Nathan) est identique a l'asset deja copie pour la vignette map-utopia
         const string PanelSettingsPath = "Assets/_Game/UI/Home/HomePanelSettings.asset";
         const string UxmlPath = "Assets/_Game/UI/Home/Home.uxml";
         const string SettingsPanelUxmlPath = "Assets/_Game/UI/Home/SettingsPanel.uxml";
@@ -30,8 +29,8 @@ namespace Game.Runtime.Editor
 
             // La caméra regarde vers -Z : la lumière principale vient de derrière elle (l'ancienne éclairait le
             // perso de dos, il était presque noir). Contre-jour froid pour détacher la silhouette du décor.
-            AddLight("Key Light", new Vector3(32f, 208f, 0f), new Color(1f, 0.965f, 0.91f), 1.5f);
-            AddLight("Rim Light", new Vector3(28f, 25f, 0f), new Color(0.72f, 0.78f, 1f), 1.1f);
+            var key = AddLight("Key Light", new Vector3(32f, 208f, 0f), new Color(1f, 0.965f, 0.91f), 1.5f);
+            var rim = AddLight("Rim Light", new Vector3(28f, 25f, 0f), new Color(0.72f, 0.78f, 1f), 1.1f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.66f, 0.72f, 0.86f);
             RenderSettings.ambientEquatorColor = new Color(0.60f, 0.58f, 0.64f);
@@ -44,7 +43,6 @@ namespace Game.Runtime.Editor
             camGo.transform.position = new Vector3(0f, 1.95f, 6.8f);
             camGo.transform.LookAt(new Vector3(0f, 1.46f, 0f));
 
-            BuildBackground();
 
             var contextGo = new GameObject("GameContext");
             var context = contextGo.AddComponent<GameContext>();
@@ -64,6 +62,7 @@ namespace Game.Runtime.Editor
             stageGo.transform.position = new Vector3(0.3f, 0f, 0f);
             var stage = stageGo.AddComponent<LobbyCharacterStage>();
             stage.Init(context.database);
+            BuildBackground(key, rim, stageGo.transform);
 
             var uiGo = new GameObject("UIDocument");
             var document = uiGo.AddComponent<UIDocument>();
@@ -133,18 +132,18 @@ namespace Game.Runtime.Editor
             Debug.Log($"HomeSceneBuilder: scene sauvegardee -> {ScenePath}");
         }
 
-        static void AddLight(string name, Vector3 euler, Color color, float intensity)
+        static Light AddLight(string name, Vector3 euler, Color color, float intensity)
         {
             var light = new GameObject(name).AddComponent<Light>();
             light.type = LightType.Directional;
             light.color = color;
             light.intensity = intensity;
             light.transform.rotation = Quaternion.Euler(euler);
+            return light;
         }
 
-        static void BuildBackground()
+        static void BuildBackground(Light key, Light rim, Transform stage)
         {
-            var bgTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(BackgroundPath);
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             quad.name = "LobbyBackground";
             var collider = quad.GetComponent<Collider>();
@@ -157,16 +156,7 @@ namespace Game.Runtime.Editor
             quad.transform.localScale = new Vector3(12f, 7f, 1f); // taille d'edition ; corrigee au runtime par LobbyBackgroundFitter (frustum reel mesure ~20.1x11.3, cf. commit playtest 2026-07-10)
             quad.AddComponent<Game.Runtime.LobbyBackgroundFitter>();
 
-            if (bgTexture != null)
-            {
-                var shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Texture");
-                var material = new Material(shader) { mainTexture = bgTexture };
-                quad.GetComponent<MeshRenderer>().sharedMaterial = material;
-            }
-            else
-            {
-                Debug.LogWarning($"HomeSceneBuilder: fond introuvable a {BackgroundPath} - quad sans texture.");
-            }
+            LobbyBackdropInstaller.Setup(quad, key, rim, stage); // image, socle et lumière par carte
         }
 
         static PanelSettings LoadOrCreatePanelSettings()

@@ -46,6 +46,9 @@ namespace Game.Runtime
         /// Percuter un ennemi freine un peu.
         public void LoseSpeed(float fraction) => Speed *= 1f - Mathf.Clamp01(fraction);
 
+        /// Un lourd encore devant le capot : pas plus vite que lui.
+        public void LimitSpeed(float max) => Speed = Mathf.Clamp(Speed, -max, max);
+
         public void Stop() { Speed = 0f; Steer = 0f; }
     }
 }

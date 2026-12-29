@@ -4,6 +4,9 @@ using UnityEngine.AI;
 
 namespace Game.Runtime
 {
+    /// Action spéciale à montrer (aucun effet de jeu).
+    public enum SpecialAct { Throw, Heal, Order }
+
     /// Comportements spéciaux par type (web #37/#107/#119/#120/#128/#129/#141/#146) :
     /// aiguillés par EnemyData.id, toutes les valeurs dans SpecialRules.
     public class EnemySpecials : MonoBehaviour
@@ -20,11 +23,18 @@ namespace Game.Runtime
         PlayerHealth playerHealth;
         PlayerStatusEffects playerStatus;
 
+        /// Levé pour l'animation : juste avant un lancer, à un soin réel, et de temps en temps pour un ordre.
+        public event System.Action<SpecialAct> Acted;
+        const float ThrowWindup = 0.45f, OrderEvery = 8f, OrderRange = 14f;
+        float nextOrder;
+        bool windingUp;
+
         float medicNextTick;
         float grenadeNextThrow;
         bool frenzyUsed;
         float frenzyUntil = -1f;
         bool isCommander;
+        EnemyThrow thrown;
 
         public void Init(EnemyData data, EnemyHealth health, WaveManager waves, Transform player)
         {
@@ -85,8 +95,9 @@ namespace Game.Runtime
             {
                 case "bomber": Explode(); break;
                 case "toxic": // web #141 : nuage de poison à la mort
-                    GroundZoneEffect.Create(transform.position, new Color(0.2f, 0.8f, 0.2f, 0.35f),
-                        3f, 4f, player, 0.5f, onPlayerTick: () => playerHealth?.TakeDamage(8f, transform.position)); // web: POISON_*
+                    var cloud = transform.position; // le nuage peut survivre au corps
+                    GroundZoneEffect.Create(cloud, new Color(0.2f, 0.8f, 0.2f, 0.35f),
+                        3f, 4f, player, 0.5f, onPlayerTick: () => playerHealth?.TakeDamage(8f, cloud)); // web: POISON_*
                     break;
                 case "cryo": // web #146 : zone de gel à la mort
                     GroundZoneEffect.Create(transform.position, new Color(0.4f, 0.8f, 1f, 0.35f),
@@ -107,6 +118,9 @@ namespace Game.Runtime
                 if (dmg > 0) playerHealth.TakeDamage(dmg, transform.position);
             }
             SpawnBlastVisual(transform.position, SpecialRules.BomberRadius);
+            var away = player != null ? transform.position - player.position : -transform.forward; // il saute avec sa bombe
+            away.y = 0f;
+            EnemyThrow.Blast(health, transform.position, SpecialRules.BomberRadius, away.sqrMagnitude > 0.01f ? away.normalized : -transform.forward);
         }
 
         /// Éclair d'explosion partagé (bomber, barils).
@@ -159,27 +173,52 @@ namespace Game.Runtime
                 Tint(Color.white);
             }
 
+            if (thrown == null) thrown = GetComponent<EnemyThrow>();
+            if (thrown != null && thrown.IsDown) return; // à terre : ni soin ni grenade
+
             if (data.id == "medic" && now >= medicNextTick) // web #120
             {
                 medicNextTick = now + SpecialRules.MedicTick;
                 if (waves != null)
                 {
+                    bool healed = false;
                     int healAmount = Mathf.RoundToInt(SpecialRules.MedicHealRate * SpecialRules.MedicTick);
                     foreach (var ally in waves.Alive)
                     {
                         if (ally == null || ally == health || ally.IsDead) continue;
                         if ((ally.transform.position - transform.position).sqrMagnitude > SpecialRules.MedicRange * SpecialRules.MedicRange) continue;
+                        healed |= ally.Health < ally.MaxHealth;
                         ally.Heal(healAmount);
                     }
+                    if (healed) Acted?.Invoke(SpecialAct.Heal);
                 }
+            }
+
+            if (isCommander && waves != null && now >= nextOrder)
+            {
+                bool first = nextOrder <= 0f;
+                nextOrder = now + (first ? 2f : OrderEvery);
+                if (!first)
+                    foreach (var ally in waves.Alive)
+                    {
+                        if (ally == null || ally == health || ally.IsDead || (ally.transform.position - transform.position).sqrMagnitude > OrderRange * OrderRange) continue;
+                        Acted?.Invoke(SpecialAct.Order);
+                        break;
+                    }
             }
 
             if (data.id == "grenadier" && player != null && playerHealth != null) // web #128
             {
                 var delta = player.position - transform.position;
                 delta.y = 0f;
+                if (!windingUp && now >= grenadeNextThrow - ThrowWindup && delta.magnitude >= SpecialRules.GrenadeMinRange)
+                {
+                    windingUp = true; // le bras part avant la grenade, dont l'heure ne change pas
+                    Acted?.Invoke(SpecialAct.Throw);
+                }
                 if (now >= grenadeNextThrow)
                 {
+                    windingUp = false;
                     if (delta.magnitude < SpecialRules.GrenadeMinRange) grenadeNextThrow = now + 1f; // trop proche, réessaie (web)
                     else
                     {

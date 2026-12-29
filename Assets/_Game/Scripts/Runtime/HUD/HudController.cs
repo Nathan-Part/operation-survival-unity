@@ -70,6 +70,7 @@ namespace Game.Runtime
             // rang (HudMeta) → SPRINT → VIE segmentée verte → Défis (HudChallenges).
             healthFill = MakeBar(root, new Vector2(22f, 112f), new Vector2(322f, 22f), new Color(0.29f, 0.85f, 0.49f));
             HudBuild.MakeSegments((RectTransform)healthFill.parent, 22, 22f);
+            healthFill.parent.name = "HealthBar"; // noms lus par TouchHudLayout
 
             var sprintLabel = MakeText(root, "SPRINT", 18, TextAnchor.LowerLeft);
             var sprintLabelRect = sprintLabel.rectTransform;
@@ -77,7 +78,9 @@ namespace Game.Runtime
             sprintLabelRect.anchoredPosition = new Vector2(22f, 79f);
             sprintLabelRect.sizeDelta = new Vector2(200f, 22f);
             sprintLabel.color = HudBuild.Violet;
+            sprintLabel.name = "SprintLabel";
             staminaFill = MakeBar(root, new Vector2(22f, 68f), new Vector2(322f, 8f), HudBuild.Violet);
+            staminaFill.parent.name = "SprintBar";
 
             // Bloc munitions bas-droite (hud2.png) : cartouche sombre « N / M » + SCORE,
             // surmonté du bandeau rouge « ✕ N ENNEMIS ».
@@ -123,6 +126,7 @@ namespace Game.Runtime
             waveProgressFill = MakeBar(root, Vector2.zero, new Vector2(200f, 8f), HudBuild.Violet);
             var waveProgressBack = (RectTransform)waveProgressFill.parent;
             waveProgressBack.anchorMin = waveProgressBack.anchorMax = new Vector2(1f, 1f);
+            waveProgressBack.name = "WaveProgress";
             waveProgressBack.pivot = new Vector2(1f, 1f);
             waveProgressBack.anchoredPosition = new Vector2(-22f, -12f);
 
@@ -133,6 +137,7 @@ namespace Game.Runtime
             streakRect.anchoredPosition = new Vector2(132f, -14f); // à droite des crédits
             streakRect.sizeDelta = new Vector2(200f, 40f);
             streakText.color = new Color(1f, 0.62f, 0.15f);
+            streakText.name = "StreakCount";
             streakText.gameObject.SetActive(false);
 
             // Réticule (centre)
@@ -241,7 +246,10 @@ namespace Game.Runtime
         // Rejouer/Menu ont la même logique de navigation qu'avant, déplacée dans GameOverScreen.MakeButton.
         RectTransform hudRoot;
         /// Ajouté par SliceBootstrap après les boutons tactiles.
-        public void AddRaptor(RaptorRide ride, LoadoutController loadout) => gameObject.AddComponent<HudRaptor>().Init(hudRoot, ride, loadout);
+        public void AddRaptor(RaptorRide ride) => gameObject.AddComponent<HudRaptor>().Init(hudRoot, ride);
+
+        /// Écran tactile : range le HUD hors des pouces et de l'encoche. À appeler une fois tous les blocs ajoutés.
+        public void UseTouchLayout() => TouchHudLayout.Apply(hudRoot);
 
         public void ShowDeathScreen()
         {

@@ -30,6 +30,7 @@ namespace Game.Runtime
 
         [System.NonSerialized] public ShieldModel shield; // objet plain C# (pas de MonoBehaviour/ScriptableObject), posé en code
         public float incomingMult = 1f;      // killstreak ×0.5, kevlar ×0.7, difficulté (posé par les autres systèmes)
+        [NonSerialized] public bool invincible; // mode développeur
         public bool hardcore;                // posé au Lot 7 (gèle régén PV + bouclier)
 
         public event Action<float, float> HealthChanged;
@@ -69,6 +70,7 @@ namespace Game.Runtime
         public void TakeDamage(float amount)
         {
             if (Armor != null) { Armor(amount); return; }
+            if (invincible) return;
             float now = timeSource();
             if (amount <= 0f || Health <= 0f || now < invulnerableUntil) return;
             lastDamageTime = now;

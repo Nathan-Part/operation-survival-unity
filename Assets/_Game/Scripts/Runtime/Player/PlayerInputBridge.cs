@@ -23,7 +23,7 @@ namespace Game.Runtime
         public BeastForm beast;
 
         InputActionMap map;
-        InputAction move, lookAction, jump, dash, reload, sprint, aim, fire, toggleView, fragKey, stickyKey;
+        InputAction move, lookAction, jump, dash, slide, reload, sprint, aim, fire, toggleView, fragKey, stickyKey;
         InputAction flashKey, smokeKey, molotovKey, empKey, medkitKey;
         readonly InputAction[] gadgetKeys = new InputAction[GadgetController.Keys.Length];
         InputAction mineKey, turretKey, airstrikeKey, carePackageKey, dogKey, raptorKey, exosuitKey;
@@ -50,6 +50,9 @@ namespace Game.Runtime
             // Touches identiques au jeu web (voir ROADMAP « Parité HUD & contrôles »)
             dash = map.AddAction("Dash", binding: "<Keyboard>/c");
             dash.AddBinding("<Gamepad>/buttonEast");
+
+            slide = map.AddAction("Slide", binding: "<Keyboard>/leftCtrl"); // en course : glissade
+            slide.AddBinding("<Gamepad>/rightStickPress");
 
             reload = map.AddAction("Reload", binding: "<Keyboard>/f");
             reload.AddBinding("<Gamepad>/buttonWest");
@@ -135,6 +138,8 @@ namespace Game.Runtime
 
         void Update()
         {
+            if (DevMode.PanelOpen) return; // le panneau développeur lit lui-même F1 et Échap
+
             // Échap/M avant le early-return : ces touches doivent marcher même sans moteur assigné (tests, écran de mort…)
             // et même à Time.timeScale=0 (l'Input System lit en temps non-scalé, cf. commentaire à la déclaration des actions).
             if (pauseKey.WasPressedThisFrame() && pauseMenu != null) pauseMenu.Toggle();
@@ -166,6 +171,7 @@ namespace Game.Runtime
                 return;
             }
             if (dash.WasPressedThisFrame()) motor.RequestDash();
+            if (slide.WasPressedThisFrame()) motor.RequestSlide();
             if (reload.WasPressedThisFrame() && weapon != null) weapon.RequestReload();
             if (weapon != null)
             {

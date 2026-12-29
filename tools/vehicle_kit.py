@@ -9,7 +9,45 @@ P, GRP, XF = [], ['Body'], [Matrix()]; EMPTY = {}; WARP = {}; SEG = 1; RIVET = T
 V = lambda *a: Vector(a)
 C = {'paint': (.020, .021, .024), 'metal': (.27, .275, .285), 'dark': (.010, .010, .012), 'steel': (.13, .135, .145), 'rubber': (.014, .014, .015), 'inter': (.030, .030, .033), 'red': (.42, .018, .010), 'armor': (.50, .485, .455)}
 SIG = ['orange', 'white', 'redl', 'mark', 'screen']; SIGC = {'orange': ((1., .17, .010), 1), 'white': ((.66, .86, 1.), 1), 'redl': ((1., .020, .008), 1), 'mark': ((.62, .64, .67), 0), 'screen': ((.10, .45, .75), .7)}
-MAT = {k: bpy.data.materials.new(k) for k in [*C, *SIG, 'glass']}
+HDR = None; WEAR = 1.; ARETE = 0.; MATE = {}; THREADS = 5       # HDR = (facteur d'émission, {couleur: (coeur, bord, base)}) : vraies lampes, voir lampes()
+MAT = {k: bpy.data.materials.new(k) for k in [*C, *SIG, 'glass', 'lens']}
+def lampes(fact, tab):
+    """Palette HDR : coeur presque blanc, bord coloré ; le facteur dépasse 1 dans le GLB, sinon le halo du jeu (seuil 1,1) ne se déclenche jamais."""
+    global HDR, SIG
+    HDR = (fact, tab); SIG = list(tab)
+    for k in SIG:
+        if k not in MAT: MAT[k] = bpy.data.materials.new(k)
+def lamp(col, pts, w=.02, n=(1, 0, 0), h=.006, both=True, seat=.010, mat='dark', closed=False):
+    """Rampe lumineuse : ruban à onglets le long de pts, face vers n, bombé, posé dans un logement sombre ; w = largeur ou liste de largeurs."""
+    for s in ((1, -1) if both else (1,)):
+        q = [V(a, b*s, c) for a, b, c in pts]; N_ = V(n[0], n[1]*s, n[2]).normalized(); m = len(q); ws = w if isinstance(w, (list, tuple)) else [w]*m; side = []
+        for i in range(m):
+            a = q[i-1] if i or closed else None; b = q[(i+1) % m] if i < m-1 or closed else None; d0 = (q[i]-a).normalized() if a is not None else None; d1 = (b-q[i]).normalized() if b is not None else None
+            u0 = N_.cross(d0 if d0 is not None else d1).normalized(); u1 = N_.cross(d1 if d1 is not None else d0).normalized(); u = (u0+u1).normalized(); side.append(u/max(.45, u.dot(u0)))
+        if seat:
+            bm = bmesh.new(); L = []
+            for i in range(m): e = side[i]*(ws[i]/2+seat); g = side[i]*(ws[i]/2+.001); L.append([bm.verts.new(p) for p in (q[i]-e-N_*.012, q[i]-e+N_*.003, q[i]-g+N_*.003, q[i]-g-N_*.004, q[i]+g-N_*.004, q[i]+g+N_*.003, q[i]+e+N_*.003, q[i]+e-N_*.012)])
+            for i in range(m if closed else m-1):
+                a, b = L[i], L[(i+1) % m]
+                for j in range(8): bm.faces.new((a[j], b[j], b[(j+1) % 8], a[(j+1) % 8]))
+            if not closed: bm.faces.new(L[0]); bm.faces.new(L[-1])
+            add(bm, mat, 0)
+        bm = bmesh.new(); ly = bm.loops.layers.uv.new('lueur'); L = []
+        for i in range(m): L.append([bm.verts.new(q[i]+side[i]*ws[i]*k+N_*z) for k, z in ((-.5, 0), (-.26, h), (.26, h), (.5, 0))])
+        for i in range(m if closed else m-1):
+            a, b = L[i], L[(i+1) % m]
+            for j, (v0, v1) in enumerate(((.02, .34), (.34, .66), (.66, .98))):
+                f = bm.faces.new((a[j], a[j+1], b[j+1], b[j])); f.normal_update()
+                for l in f.loops: l[ly].uv = (.5, v0 if l.vert in (a[j], b[j]) else v1)
+        bm.normal_update()
+        if sum((f.normal.dot(N_) for f in bm.faces)) < 0: bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        add(bm, col, 0, smooth=80, orient=False)
+def lens(pts, both=True, out=None):
+    """Verre transparent devant un bloc optique (matière à part : les vitres fumées cacheraient la lumière)."""
+    for s in ((1, -1) if both else (1,)):
+        q = [V(x, y*s, z) for x, y, z in pts]; n = newell(q); ref = V(out[0], out[1]*s, out[2]) if out else sum(q, Vector())/len(q)-CORE
+        if n.dot(ref) < 0: q.reverse()
+        bm = bmesh.new(); bm.faces.new([bm.verts.new(p) for p in q]); add(bm, 'lens', 0, orient=False)
 class grp:
     def __init__(s, n): s.n = n
     def __enter__(s): GRP.append(s.n)
@@ -106,7 +144,7 @@ def wmin(): pass
 def surface(k, c):
     """Peinture, métal, caoutchouc : couleur, rugosité / métal, relief, à cuire."""
     metal, rough, chip, chipm, wearf = {'paint': (.10, .56, (.26, .27, .29), 1, .9), 'metal': (.55, .50, (.50, .51, .53), 1, .85), 'dark': (0, .62, (.07, .07, .075), 0, .5), 'steel': (.9, .38, (.55, .56, .58), 1, .7), 'rubber': (0, .80, (.035, .034, .033), 0, .5), 'inter': (0, .72, (.05, .05, .05), 0, .2), 'red': (.1, .4, (.5, .3, .25), 1, .5), 'armor': (.12, .50, (.060, .048, .040), 1, 1.)}[k]
-    m = MAT[k]; m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, L = t.nodes.new, t.links.new; o = N('ShaderNodeOutputMaterial')
+    rough = MATE.get(k, rough); m = MAT[k]; m.use_nodes = True; t = m.node_tree; t.nodes.clear(); N, L = t.nodes.new, t.links.new; o = N('ShaderNodeOutputMaterial')
     def M(op, a, b, cl=False):
         q = N('ShaderNodeMath'); q.operation = op; q.use_clamp = cl
         for i, v in enumerate((a, b)): L(v, q.inputs[i]) if not isinstance(v, (int, float)) else setattr(q.inputs[i], 'default_value', v)
@@ -126,7 +164,9 @@ def surface(k, c):
     if k in ('paint', 'metal', 'steel', 'armor'):
         for sc, st, lim in ((3., (.3, 2., 5.), .655), (4., (4., 2., .5), .67)): wear = M('MAXIMUM', wear, M('MULTIPLY', M('SUBTRACT', noise(sc, 9, st), lim-(.055 if k == 'armor' else 0)), 9., True))
     if k in ('paint', 'metal', 'steel', 'armor'): wear = M('MAXIMUM', wear, M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', noise(26, 6), .655), 14., True), M('MULTIPLY', M('SUBTRACT', big, .47), 9., True)))
-    wear = M('MULTIPLY', wear, wearf); ao = N('ShaderNodeAmbientOcclusion'); ao.samples = 8; ao.inputs['Distance'].default_value = .16; dirt = M('MULTIPLY', M('SUBTRACT', 1., M('POWER', ao.outputs['AO'], 1.4)), .85, True)
+    wear = M('MULTIPLY', wear, wearf*WEAR)
+    if ARETE and k in ('paint', 'metal', 'steel', 'armor'): wear = M('MAXIMUM', wear, M('MULTIPLY', M('MULTIPLY', M('SUBTRACT', edge, .30), 2.2, True), ARETE))       # filet de métal propre et régulier sur les arêtes
+    ao = N('ShaderNodeAmbientOcclusion'); ao.samples = 8; ao.inputs['Distance'].default_value = .16; dirt = M('MULTIPLY', M('SUBTRACT', 1., M('POWER', ao.outputs['AO'], 1.4)), .85, True)
     v = N('ShaderNodeVectorMath'); v.operation = 'SCALE'; v.inputs[0].default_value = c; L(M('ADD', .20, M('MULTIPLY', M('ADD', big, mid), .80)), v.inputs['Scale']); col = mix(dirt, mix(wear, v.outputs[0], chip), tuple(q*.18 for q in c))
     ro = M('ADD', M('ADD', rough-.30, M('MULTIPLY', M('ADD', big, mid), .30)), M('MULTIPLY', dirt, .25), True)
     cc = N('ShaderNodeCombineColor'); cc.inputs[0].default_value = 1; L(ro, cc.inputs[1]); L(M('ADD', M('MULTIPLY', M('SUBTRACT', 1., wear), metal), M('MULTIPLY', wear, float(chipm)), True), cc.inputs[2])
@@ -138,6 +178,17 @@ def simple(name, c, metal=0., rough=.5, emit=0., alpha=None):
     if alpha is not None: b.inputs['Alpha'].default_value = alpha; m.surface_render_method = 'BLENDED'
     return m
 def signal():       # une seule matière : palette de cases, couleur + lueur
+    if HDR:
+        fact, tab = HDR; n = len(SIG); W, H = 16*n, 64; im = {q: bpy.data.images.new(q, W, H) for q in ('sig_base', 'sig_glow')}; enc = lambda v: 1.055*v**(1/2.4)-.055 if v > .0031 else v*12.92
+        for q, i in im.items():
+            px = []
+            for y in range(H):
+                t = abs((y+.5)/H-.5)*2; t = max(0, min(1, (t-.18)/.72)); t = t*t*(3-2*t)
+                for x in range(W): a, b, c = tab[SIG[x//16]]; px += [enc(min(1, max(0, v))) for v in (c if q == 'sig_base' else [(u*(1-t)+v*t)/fact for u, v in zip(a, b)])]+[1]
+            i.pixels = px; i.file_format = 'PNG'; i.filepath_raw = f'{WD}/{q}.png'; i.save()
+        m = bpy.data.materials.new('Signal'); m.use_nodes = True; t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = .3; b.inputs['Emission Strength'].default_value = 1
+        for q, s in (('sig_base', 'Base Color'), ('sig_glow', 'Emission Color')): k = t.nodes.new('ShaderNodeTexImage'); k.image = im[q]; t.links.new(k.outputs[0], b.inputs[s])
+        return m
     n = len(SIG); W = 8*n; im = {q: bpy.data.images.new(q, W, 8) for q in ('sig_base', 'sig_glow')}
     for q, i in im.items():
         px = []
@@ -148,6 +199,24 @@ def signal():       # une seule matière : palette de cases, couleur + lueur
     m = bpy.data.materials.new('Signal'); m.use_nodes = True; t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = .4; b.inputs['Emission Strength'].default_value = 1
     for q, s in (('sig_base', 'Base Color'), ('sig_glow', 'Emission Color')): k = t.nodes.new('ShaderNodeTexImage'); k.image = im[q]; k.interpolation = 'Closest'; t.links.new(k.outputs[0], b.inputs[s])
     return m
+def reflet(a, ob, gs, gid, sigo, m):
+    """Lumière des lampes reçue par la carrosserie, cuite en émission : les alentours de chaque rampe s'éclairent sans coûter une lampe au jeu."""
+    ids = {gid[g.split('.')[0]] for g in gs}; bm = bmesh.new(); bm.from_mesh(sigo.data); ly = bm.faces.layers.int['gid']; bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[ly] not in ids], context='FACES'); me = bpy.data.meshes.new('l'); bm.to_mesh(me); bm.free()
+    for k in sigo.data.materials:
+        q = bpy.data.materials.new('l_'+k.name); q.use_nodes = True; b = next(n for n in q.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); c0, c1, _ = HDR[1][k.name]; e = [(u+v)/2 for u, v in zip(c0, c1)]; t = max(max(e), 1e-4); b.inputs['Emission Color'].default_value = (*[v/t for v in e], 1); b.inputs['Emission Strength'].default_value = t; me.materials.append(q)
+    lo = bpy.data.objects.new('l', me); S.collection.objects.link(lo); g = bpy.data.materials.new('gris'); g.use_nodes = True; t = g.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (.5, .5, .5, 1); b.inputs['Roughness'].default_value = .5; b.inputs['Specular IOR Level'].default_value = 0
+    im = bpy.data.images.new(a+'_reflet', 1024, 1024, float_buffer=True, is_data=True); n = t.nodes.new('ShaderNodeTexImage'); n.image = im; t.nodes.active = n; ob.data.materials[0] = g; bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob; sm = S.cycles.samples; S.cycles.samples = 256 if S.cycles.device == 'GPU' else 64
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}); S.cycles.samples = sm; import numpy as np; A = np.array(im.pixels[:], np.float32).reshape(1024, 1024, 4)
+    B = A[..., :3]; B = sum(np.roll(np.roll(B, i, 0), j, 1) for i in (-1, 0, 1) for j in (-1, 0, 1))/9*REFLET; B = B/(1+B); B = np.where(B > .0031, 1.055*np.maximum(B, 1e-6)**(1/2.4)-.055, B*12.92); A[..., :3] = B; A[..., 3] = 1
+    out = bpy.data.images.new(a+'_lueur', 1024, 1024); out.pixels = A.ravel().tolist(); out.filepath_raw = f'{WD}/{a}_lueur.png'; out.file_format = 'PNG'; out.save(); ob.data.materials[0] = m; bpy.data.objects.remove(lo)
+    t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); n = t.nodes.new('ShaderNodeTexImage'); n.image = out; t.links.new(n.outputs[0], b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value = 1; print('cuit', a, 'reflet', flush=True)
+REFLET = .10
+def emission_hdr(f, noms):
+    """glTFast ignore KHR_materials_emissive_strength : le facteur est écrit directement dans emissiveFactor."""
+    import json, struct; b = open(f, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20+n])
+    for m in j['materials']:
+        if m['name'] in noms: m['emissiveFactor'] = [noms[m['name']]]*3
+    h = json.dumps(j, separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); r = b[20+n:]; open(f, 'wb').write(struct.pack('<III', 0x46546C67, 2, 20+len(h)+len(r))+struct.pack('<II', len(h), 0x4E4F534A)+h+r)
 def finish(atlas, instances={}, pivots={}, size=2048, density={}):
     """atlas : {nom: [groupes]} ; instances : {groupe: [(nom, matrice)]} ; pivots : {groupe: (x, y, z)}."""
     global WD
@@ -161,15 +230,15 @@ def finish(atlas, instances={}, pivots={}, size=2048, density={}):
         bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in L]; bpy.context.view_layer.objects.active = L[0]
         if len(L) > 1: bpy.ops.object.join()
         o = bpy.context.view_layer.objects.active; o.name = name; return o
-    si = [o for o, _, _ in P if o.data.materials[0].name in SIG]; gl = [o for o, _, _ in P if o.data.materials[0].name == 'glass']
+    si = [o for o, _, _ in P if o.data.materials[0].name in SIG]; gl = [o for o, _, _ in P if o.data.materials[0].name in ('glass', 'lens')]
     for a, gs in atlas.items(): J[a] = join([o for o, g, _ in P if g in gs and o.data.materials[0].name in baked], a)
     sigo = join(si, 'sig'); glo = join(gl, 'verre') if gl else None
     if MODE == 'apercu':
         for k, (m, r) in {'paint': (.10, .56), 'metal': (.55, .50), 'dark': (0, .62), 'steel': (.9, .38), 'rubber': (0, .8), 'inter': (0, .7), 'red': (.1, .4), 'armor': (0, .46)}.items(): simple(k, C[k], m, r)
-        for k in SIG: simple(k, SIGC[k][0], 0, .4, 1.5*SIGC[k][1])
+        for k in ([] if HDR else SIG): simple(k, SIGC[k][0], 0, .4, 1.5*SIGC[k][1])
     else:
         SF = {k: surface(k, c) for k, c in C.items()}
-        S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.use_denoising = False; S.render.bake.margin = 5; S.render.threads_mode = 'FIXED'; S.render.threads = 2
+        S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.use_denoising = False; S.render.bake.margin = 5; S.render.threads_mode = 'FIXED'; S.render.threads = THREADS
         try:
             pr = bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type = 'OPTIX'; pr.get_devices()
             for q in pr.devices: q.use = q.type == 'OPTIX'
@@ -202,10 +271,13 @@ def finish(atlas, instances={}, pivots={}, size=2048, density={}):
             for q, im in T.items(): X[q] = t.nodes.new('ShaderNodeTexImage'); X[q].image = im
             nm, se = t.nodes.new('ShaderNodeNormalMap'), t.nodes.new('ShaderNodeSeparateColor'); L(X['base'].outputs[0], b.inputs['Base Color']); L(X['normal'].outputs[0], nm.inputs['Color']); L(nm.outputs[0], b.inputs['Normal']); L(X['rm'].outputs[0], se.inputs[0]); L(se.outputs[1], b.inputs['Roughness']); L(se.outputs[2], b.inputs['Metallic'])
             ob.data.materials.clear(); ob.data.materials.append(m); ob.data.polygons.foreach_set('material_index', [0]*len(ob.data.polygons))
-        names = [m.name for m in sigo.data.materials]; uv = sigo.data.uv_layers[0] if sigo.data.uv_layers else sigo.data.uv_layers.new(name='UVMap')
+            if HDR: reflet(a, ob, atlas[a], gid, sigo, m)
+    if MODE != 'apercu' or HDR:
+        names = [m.name for m in sigo.data.materials]; lu = sigo.data.uv_layers.get('lueur'); lv = [l.uv[1] for l in lu.data] if lu else None; uv = sigo.data.uv_layers[0] if sigo.data.uv_layers else sigo.data.uv_layers.new(name='UVMap')
         for p in sigo.data.polygons:
-            for l in p.loop_indices: uv.data[l].uv = ((SIG.index(names[p.material_index])+.5)/len(SIG), .5)
+            for l in p.loop_indices: uv.data[l].uv = ((SIG.index(names[p.material_index])+.5)/len(SIG), lv[l] if lv and lv[l] > .01 else .5)
         sm = signal(); sigo.data.materials.clear(); sigo.data.materials.append(sm); sigo.data.polygons.foreach_set('material_index', [0]*len(sigo.data.polygons))
+    if HDR: simple('lens', (.75, .82, .90), .0, .04, 0, .10)
     simple('glass', (.012, .014, .017), .0, .05, 0, VERRE)
     every = [*J.values(), sigo]+([glo] if glo else [])
     for o in every: o.hide_render = False
@@ -226,6 +298,7 @@ def finish(atlas, instances={}, pivots={}, size=2048, density={}):
     for n, p in EMPTY.items(): e = bpy.data.objects.new(n, None); S.collection.objects.link(e); e.location = R @ V(*p); e.empty_display_size = .1; res.append(e)
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in res]
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(OUTF), export_format='GLB', use_selection=True, export_image_format='AUTO' if MODE == 'apercu' else 'JPEG', export_image_quality=88, export_animations=False)
+    if HDR: emission_hdr(OUTF, {'Signal': HDR[0]})
     print('VEHICULE', OUTF, tris, 'tris', os.path.getsize(OUTF)//1024, 'Ko', {o.name: len(o.data.polygons) for o in res if o.type == 'MESH'})
 def collision(boxes, f):
     """Volumes convexes : listes de sommets ; un objet Collision_N chacun."""

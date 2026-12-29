@@ -41,7 +41,9 @@ def gait(P, t, T, S, duty, lift, drop, lean, bob, arm):
         q = (p+o) % 1
         if q < duty: x = S/2-S*q/duty; z = 0; f = 0
         else: u = (q-duty)/(1-duty); x = -S/2+S*ease(u); z = lift*sin(pi*u); f = 26*sin(pi*u)*(1-u)-14*sin(pi*u)*u
-        leg(P, s, (-.02+x, .24+z), (0, 1.36+dz), f)
+        c = math.radians(f); z = max(z, max(.24*cos(c)+u_*sin(c) for u_ in (.45, -.23))-.24)          # pied incliné : la cheville monte assez pour que ni la pointe ni le talon ne passent sous le sol
+        k, ro = (1 if s == 'L' else -1), P['Hips'][0]          # le bassin roule : on rend sa hauteur et son aplomb au pied
+        leg(P, s, (-.02+x, .24+(.010 if duty > .5 else 0)+z-k*.66*sin(math.radians(ro))), (0, 1.36+dz), f); P[f'Foot_{s}'] = (-ro, P[f'Foot_{s}'][1], 0)
     carry(P); w = cos(2*pi*p); P['Torso'] = (-1.5*sin(2*pi*p), lean, -7*w*arm); P['Shoulder_L'] = (9, 4+22*arm*w, 0); P['Elbow_L'] = (0, -26-10*arm*w, 0); P['Shoulder_R'] = (-9, 2-12*arm*w, 0); P['Elbow_R'] = (0, (38 if lean < 12 else 22)+5*arm*w, 0)
 def clip(n, t):          # animations écrites canon à droite, puis reflétées
     return {swap(k.rstrip('@'))+'@'*k.endswith('@'): ((K*x, -K*y, K*z) if k.endswith('@') else (-x, y, -z)) for k, (x, y, z) in clip0(n, t).items()}

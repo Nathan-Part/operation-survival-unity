@@ -127,9 +127,12 @@ namespace Game.Runtime
             showcase = new ShopShowcase();
 
             weaponsTab = new ShopWeaponsTab(db, meta, showcase);
+            weaponsTab.Changed += Render;
             if (tabContents.TryGetValue("weapons", out var weaponsPane)) weaponsTab.Wire(weaponsPane);
 
+            stage?.SetPaints(meta.Data);
             characterTab = new ShopCharacterTab(db, meta, stage);
+            characterTab.Changed += Render;
             if (tabContents.TryGetValue("player", out var playerPane)) characterTab.Wire(playerPane);
 
             accessoriesTab = new ShopAccessoriesTab(db, meta, stage);
@@ -168,6 +171,7 @@ namespace Game.Runtime
         void SwitchTab(string tab)
         {
             activeTab = tab;
+            if (tab == "weapons") weaponsTab?.ResetPaint();
             foreach (var kv in tabButtons) kv.Value.EnableInClassList("on", kv.Key == tab);
             UpdateTabIcons();
             foreach (var kv in tabContents) kv.Value.EnableInClassList("hidden", kv.Key != tab);
@@ -200,6 +204,7 @@ namespace Game.Runtime
             shopPanel.RemoveFromClassList("hidden");
             UpdateFraming(); // la boutique rouvre sur le dernier onglet utilisé
             if (activeTab == "player") characterTab?.SelectByEquipped();
+            weaponsTab?.ResetPaint();
             UpdateHeroVisualVisibility();
             Render();
         }

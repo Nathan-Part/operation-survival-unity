@@ -32,6 +32,7 @@ namespace Game.Runtime
         Button diffFacile, diffNormal, diffDifficile;
         Button hardcoreButton;
         Button rainButton;
+        Button vibrationButton;
 
         /// N'assigne QUE les références (pas de câblage ici) — voir le commentaire équivalent sur
         /// HomeController.Init : appelée par HomeSceneBuilder à l'édition, où WireUi() créerait des
@@ -82,6 +83,7 @@ namespace Game.Runtime
             diffDifficile = container.Q<Button>("set-diff-difficile");
             hardcoreButton = container.Q<Button>("set-hardcore");
             rainButton = container.Q<Button>("set-rain");
+            vibrationButton = container.Q<Button>("set-vibration");
             var backButton = container.Q<Button>("settings-back");
 
             sensitivitySlider.RegisterValueChangedCallback(e => Apply(() => SettingsRules.SetSensitivity(meta.Data, e.newValue)));
@@ -92,6 +94,7 @@ namespace Game.Runtime
             diffDifficile.clicked += () => Apply(() => SettingsRules.SetDifficulty(meta.Data, "difficile"));
             hardcoreButton.clicked += () => Apply(() => SettingsRules.ToggleHardcore(meta.Data));
             rainButton.clicked += () => Apply(() => SettingsRules.ToggleRain(meta.Data));
+            vibrationButton.clicked += () => Apply(() => SettingsRules.ToggleVibration(meta.Data));
             backButton.clicked += () => home?.CloseActivePanel();
 
             Render(meta.Data);
@@ -131,6 +134,9 @@ namespace Game.Runtime
 
             rainButton.text = s.rain ? "🌧 Activé" : "Désactivé"; // web l.752
             rainButton.EnableInClassList("toggle-on", s.rain);
+
+            vibrationButton.text = s.vibration ? "Activé" : "Désactivé";
+            vibrationButton.EnableInClassList("toggle-on", s.vibration);
         }
     }
 }

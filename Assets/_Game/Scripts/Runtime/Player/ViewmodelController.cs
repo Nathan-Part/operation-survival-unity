@@ -11,6 +11,10 @@ namespace Game.Runtime
 
         GameObject held;
         MuzzleFlash muzzleFlash;
+        EnergyOrb orb;
+        PlasmaShots plasma; // tirs des armes à orbe
+        Vector3 hipOffset;
+        Quaternion hipTurn = Quaternion.identity;
         SightReticle reticle;
         Transform muzzleTip;
         PlayerViewController view;
@@ -43,7 +47,11 @@ namespace Game.Runtime
                 held = Instantiate(data.modelPrefab, transform);
                 held.transform.localPosition = Vector3.zero;
                 held.transform.localRotation = Quaternion.Euler(data.modelEuler);
-                held.transform.localScale = Vector3.Scale(held.transform.localScale, Vector3.one * data.modelScale);
+                held.transform.localScale = Vector3.Scale(held.transform.localScale, Vector3.one * (data.modelScale * data.viewScale));
+                hipOffset = data.hipOffset;
+                hipTurn = Quaternion.Euler(0f, data.hipYaw, 0f);
+                orb = held.GetComponentInChildren<EnergyOrb>();
+                if (orb != null && orb.plasma != null) plasma = PlasmaShots.Create(orb.plasma);
                 foreach (var r in held.GetComponentsInChildren<Renderer>())
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
 
@@ -80,13 +88,35 @@ namespace Game.Runtime
         void OnFired()
         {
             Recoil.Kick(weapon.Weapon != null ? weapon.EffectiveRecoil : 1f);
-            if (muzzleFlash != null && gameObject.activeInHierarchy) muzzleFlash.Flash();
+            var firing = FiringOrb;
+            if (firing != null) firing.Boost();
+            if (plasma != null) { if (firing != null) plasma.Flash(firing.Muzzle); }
+            else if (muzzleFlash != null && gameObject.activeInHierarchy) muzzleFlash.Flash();
             float adsT = view != null ? view.Ads.AdsT : 0f;
             look?.Kick(KickPitchDeg * (adsT > 0.5f ? 0.5f : 1f), KickDuration); // web: cameraKick ×0.5 en visée
         }
 
+        /// Orbe de l'arme que l'on voit tirer : celle en main, ou celle du corps en vue 3e personne.
+        EnergyOrb FiringOrb
+        {
+            get
+            {
+                if (orb == null || gameObject.activeInHierarchy) return orb;
+                var holder = view != null && view.avatar != null ? view.avatar.Holder : null;
+                return holder != null && holder.Weapon != null ? holder.Weapon.GetComponentInChildren<EnergyOrb>() : null;
+            }
+        }
+
         void OnTracer(Vector3 to)
         {
+            if (plasma != null)
+            {
+                var firing = FiringOrb;
+                var eye = transform.parent != null ? transform.parent.position : transform.position;
+                bool hits = weapon.Weapon != null && Vector3.Distance(eye, to) < weapon.Weapon.range - 0.05f;
+                plasma.Shoot(firing != null ? firing.Muzzle : eye, to, hits);
+                return;
+            }
             if (tracers == null) return;
             Vector3 from = muzzleTip != null && gameObject.activeInHierarchy
                 ? muzzleTip.position
@@ -112,8 +142,8 @@ namespace Game.Runtime
             if (Sight != null)
             {
                 Sight.AimedPose(Recoil.Current, out var aimedPosition, out var aimedRotation);
-                transform.localPosition = Vector3.Lerp(ToUnityPosition(Recoil.ViewmodelOffset(0f)) + HipShift, aimedPosition, adsT);
-                transform.localRotation = Quaternion.Slerp(ToUnityRotation(Recoil.ViewmodelEuler(0f)), aimedRotation, adsT);
+                transform.localPosition = Vector3.Lerp(ToUnityPosition(Recoil.ViewmodelOffset(0f)) + HipShift + hipOffset, aimedPosition, adsT);
+                transform.localRotation = Quaternion.Slerp(ToUnityRotation(Recoil.ViewmodelEuler(0f)) * hipTurn, aimedRotation, adsT);
                 if (reticle != null) reticle.Place(adsT);
                 return;
             }
@@ -169,13 +199,25 @@ namespace Game.Runtime
             return max;
         }
 
+        /// Retire l'arme tout de suite : Destroy attend la fin de la frame, un tir d'ici là compterait double.
+        public void Discard()
+        {
+            Unsubscribe();
+            gameObject.SetActive(false);
+            Destroy(gameObject);
+        }
+
         void OnDestroy()
         {
-            if (weapon != null)
-            {
-                weapon.Fired -= OnFired;
-                weapon.TracerRequested -= OnTracer;
-            }
+            Unsubscribe();
+            if (plasma != null) Destroy(plasma.gameObject);
+        }
+
+        void Unsubscribe()
+        {
+            if (weapon == null) return;
+            weapon.Fired -= OnFired;
+            weapon.TracerRequested -= OnTracer;
         }
     }
 }

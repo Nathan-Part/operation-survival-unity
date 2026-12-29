@@ -121,6 +121,105 @@ namespace Game.Runtime.PlayTests
             yield return Shot("10-helico-explosion");
         }
 
+        /// 26 m de sol plat et vide, vus de côté sans obstacle, caméra dos au soleil.
+        static bool OpenLane(Vector3 near, out Vector3 start, out Vector3 ahead, out Vector3 side)
+        {
+            Vector3 sun = Vector3.forward;
+            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsInactive.Exclude)) if (l.type == LightType.Directional) sun = l.transform.forward;
+            float best = float.NegativeInfinity;
+            start = ahead = side = default;
+            for (float x = -40f; x <= 40f; x += 4f)
+            for (float z = -40f; z <= 40f; z += 4f)
+            {
+                if (!UnityEngine.AI.NavMesh.SamplePosition(new Vector3(near.x + x, near.y, near.z + z), out var spot, 0.5f, UnityEngine.AI.NavMesh.AllAreas) || Mathf.Abs(spot.position.y - near.y) > 0.2f) continue;
+                for (int a = 0; a < 360; a += 45)
+                {
+                    var way = Quaternion.Euler(0f, a, 0f) * Vector3.forward;
+                    if (Physics.BoxCast(spot.position + Vector3.up * 1.5f - way * 3f, new Vector3(1.6f, 1.2f, 0.2f), way, Quaternion.LookRotation(way), 29f)) continue;
+                    foreach (int s in new[] { -1, 1 })
+                    {
+                        var right = Quaternion.Euler(0f, 90f * s, 0f) * way;
+                        if (Physics.BoxCast(spot.position + way * 13f + Vector3.up * 1.7f, new Vector3(9f, 1.4f, 0.2f), right, Quaternion.LookRotation(right), 7.5f)) continue;
+                        float score = Vector3.Dot(-right, sun) - spot.distance;
+                        if (score <= best) continue;
+                        best = score; start = spot.position; ahead = way; side = right;
+                    }
+                }
+            }
+            return best > float.NegativeInfinity;
+        }
+
+        /// Choc voiture : ennemi courant tué, survivant qui se relève, puis un lourd. → vehicule-choc-*.jpg
+        [UnityTest, Timeout(300000)]
+        public IEnumerator Impact()
+        {
+            Time.timeScale = 1f;
+            Directory.CreateDirectory("tools/work/cap");
+            foreach (var (name, id, hp, speed) in new[] { ("tue", null, 1, 15f), ("vivant", null, 5000, 11f), ("lourd", "tank", 50000, 14f) })
+            {
+                UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode("Assets/_Game/Scenes/Orion.unity",
+                    new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+                yield return null; yield return null;
+                var driver = Object.FindAnyObjectByType<VehicleDriver>();
+                driver.GetComponent<PlayerHealth>().incomingMult = 0f;
+                var waves = Object.FindAnyObjectByType<WaveManager>();
+                waves.enabled = false; waves.StopAllCoroutines();
+                foreach (var e in Object.FindObjectsByType<EnemyHealth>(FindObjectsInactive.Exclude)) Object.Destroy(e.gameObject);
+                Vehicle car = null;
+                foreach (var v in Object.FindObjectsByType<Vehicle>(FindObjectsInactive.Exclude)) if (v.kind == VehicleKind.Car) car = v;
+                driver.Enter(car);
+                yield return new WaitForSeconds(0.3f);
+                yield return null;
+                driver.enabled = false;
+                Assert.IsTrue(OpenLane(car.transform.position, out var start, out var ahead, out var side), "aucune ligne droite dégagée");
+                var turned = Quaternion.LookRotation(ahead);
+                typeof(Vehicle).GetField("yaw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).SetValue(car, turned.eulerAngles.y);
+                car.transform.SetPositionAndRotation(start, turned); car.Body.position = start; car.Body.rotation = turned;
+                Time.captureDeltaTime = 1f / 60f; // instants réguliers, même si une image tarde
+                yield return new WaitForSeconds(0.2f);
+                Assert.IsTrue(UnityEngine.AI.NavMesh.SamplePosition(car.transform.position + ahead * 8f, out var spot, 3f, UnityEngine.AI.NavMesh.AllAreas));
+                var data = System.Array.Find(GameContext.Instance.database.enemies, e => e != null && (id != null ? e.id == id : !e.melee && e.scale == 1f && e.id != "shielder"));
+                var enemy = Object.FindAnyObjectByType<EnemySpawner>().Spawn(data, spot.position, 1);
+                typeof(EnemyHealth).GetProperty("Health").SetValue(enemy, hp);
+                enemy.GetComponent<EnemyController>().Suppress(3f);
+                enemy.transform.rotation = Quaternion.LookRotation(-ahead);
+                foreach (var c in Object.FindObjectsByType<Canvas>(FindObjectsInactive.Exclude)) c.enabled = false; // vue de côté, sans HUD
+                yield return new WaitForSeconds(0.3f);
+                Vector3 at = spot.position, eye = side * 5.5f + ahead * 1f;
+                Look(at - ahead * 1.5f, side * 2.5f + ahead * 5.5f);
+                typeof(CarModel).GetProperty("Speed").SetValue(car.Car, speed);
+                car.Body.linearVelocity = ahead * speed;
+                car.Input = new VehicleInput { forward = 1f };
+                float limit = Time.time + 3f;
+                while (Vector3.Dot(enemy.transform.position - car.transform.position, ahead) > 4.6f && Time.time < limit) yield return null;
+                yield return Shot($"choc-{name}-1");
+                while (enemy.GetComponent<EnemyThrow>() == null && Time.time < limit) yield return null;
+                var thrown = enemy.GetComponent<EnemyThrow>();
+                Assert.IsNotNull(thrown, "pas de choc");
+                car.Input = new VehicleInput { handbrake = true };
+                yield return new WaitForSeconds(0.06f);
+                Look(enemy.transform.position - ahead, eye);
+                yield return Shot($"choc-{name}-2");
+                yield return new WaitForSeconds(id == "tank" ? 0.15f : 0.2f);
+                Look(enemy.transform.position - ahead, eye);
+                yield return Shot($"choc-{name}-3");
+                limit = Time.time + 4f;
+                while (id != "tank" && thrown.Phase != ThrowPhase.Lying && Time.time < limit) yield return null;
+                yield return new WaitForSeconds(0.45f);
+                Look(enemy.transform.position - ahead, eye);
+                yield return Shot($"choc-{name}-4");
+                if (name != "vivant") continue;
+                while (thrown.Phase != ThrowPhase.Rising && Time.time < limit) yield return null;
+                yield return new WaitForSeconds(0.45f);
+                Look(enemy.transform.position - ahead, eye);
+                yield return Shot($"choc-{name}-5");
+                yield return new WaitForSeconds(1.2f);
+                Look(enemy.transform.position - ahead, eye);
+                yield return Shot($"choc-{name}-6");
+            }
+            Time.captureDeltaTime = 0f;
+        }
+
         /// Explosions vues de l'extérieur : voiture, baril, grenade (même effet partout).
         [UnityTest, Timeout(300000)]
         public IEnumerator Explosions()

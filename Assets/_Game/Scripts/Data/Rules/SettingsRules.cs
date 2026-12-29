@@ -38,6 +38,7 @@ namespace Game.Data.Rules
         }
 
         public static void ToggleHardcore(SaveData save) => save.settings.hardcore = !save.settings.hardcore; // #94
+        public static void ToggleVibration(SaveData save) => save.settings.vibration = !save.settings.vibration;
         public static void ToggleRain(SaveData save) => save.settings.rain = !save.settings.rain; // #93
 
         // Arithmétique en decimal : un slider UI Toolkit qui rapporte 1.05f pour une valeur

@@ -156,3 +156,4 @@ MonoBehaviour:
   powerUpConfig: {fileID: 11400000, guid: 2503ddeb72088fc45ba0bee8b3700374, type: 2}
   placeholders: {fileID: 11400000, guid: 3a305334aa4200a4e89d848797d74727, type: 2}
   animationLibrary: {fileID: 11400000, guid: 67c05d2ffe643434ca73d6c0f3eba49e, type: 2}
+  paintLibrary: {fileID: 11400000, guid: 2b4ed040ad9801842bb7fd094833b907, type: 2}

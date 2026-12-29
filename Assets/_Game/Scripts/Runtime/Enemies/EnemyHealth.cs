@@ -32,6 +32,13 @@ namespace Game.Runtime
 
         public event Action<EnemyHealth> Damaged;
         public event Action<EnemyHealth> Died;
+        /// Tir arrêté par le bouclier : aucun dégât, l'animation pare.
+        public event Action Blocked;
+
+        /// Dernier dégât reçu : une explosion (la chute n'est pas la même).
+        public bool LastHitBlast { get; private set; }
+        /// Hauteur du corps par rapport à debout (tireur à genou < 1) : les zones de tir suivent.
+        [NonSerialized] public float Posture = 1f;
 
         public void Init(EnemyData data, int wave, float difficultyHpMult, HitZoneSettings zones)
         {
@@ -50,9 +57,13 @@ namespace Game.Runtime
         {
             if (Health <= 0 || data == null) return default;
             float yLocal = worldPoint.y - transform.position.y; // racine du GO = pieds
-            HitZone zone = HitZoneResolver.Resolve(yLocal, data.scale, zones);
+            HitZone zone = HitZoneResolver.Resolve(yLocal, data.scale * Posture, zones);
+            LastHitBlast = false;
             if (BlockCheck != null && BlockCheck(shooterPos))
+            {
+                Blocked?.Invoke();
                 return new HitResult { valid = true, zone = zone, blocked = true }; // web #119 : dégâts 0
+            }
             LastHitHead = zone == HitZone.Head;
             Health -= HitZoneResolver.Damage(zone, zones, weaponDmgMult, data.armor);
             Damaged?.Invoke(this);
@@ -73,13 +84,15 @@ namespace Game.Runtime
         {
             if (Health <= 0) return;
             Health = 0;
+            LastHitBlast = true;
             Died?.Invoke(this);
         }
 
         /// Dégâts bruts sans zone d'impact (explosions, gadgets, chien) — falloff calculé par l'appelant.
-        public void ApplyDamage(int amount)
+        public void ApplyDamage(int amount, bool blast = false)
         {
             if (Health <= 0 || amount <= 0) return;
+            LastHitBlast = blast;
             Health -= amount;
             Damaged?.Invoke(this);
             if (Health <= 0) { Health = 0; Died?.Invoke(this); }

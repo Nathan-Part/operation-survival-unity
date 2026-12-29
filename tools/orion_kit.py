@@ -425,7 +425,7 @@ def drone(x, y, z, a=0, s=1.):      # hexacoptère : coque, bras lumineux, héli
 def laptop(x, y, z, a=0):      # portable durci ouvert, écran côté -Y
     with at(x, y, z, a): bb('orubber', -.24, -.2, 0, .24, .14, .05, .015); bb('orail', -.2, -.15, .05, .2, .06, .056, 0, tint=(2, 2, 2)); T.append(T[-1] @ Matrix.Translation((0, .14, .05)) @ Matrix.Rotation(math.radians(-14), 4, 'X')); bb('orubber', -.25, 0, 0, .25, .035, .34, .015); screen(9, 0, -.003, .035, .43, .25, False); T.pop()
 # ---------- habillage intérieur ----------
-def dress(P, z, glow, hole=None):       # poutres et tuyaux sous plafond, colonne lumineuse dans chaque angle, plinthe
+def dress(P, z, glow, hole=None, tuyaux=('ogris', 'oyellow', 'orail')):       # poutres et tuyaux sous plafond, colonne lumineuse dans chaque angle, plinthe
     I = offset(P, -.3); Y0, Y1 = min(p[1] for p in I), max(p[1] for p in I); n = max(2, round((Y1-Y0)/3.2))
     def span(y, Q): X = sorted(a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]) for a, b in zip(Q, Q[1:]+Q[:1]) if (a[1] > y) != (b[1] > y)); return (X[0], X[-1]) if X else None
     for i in range(1, n):
@@ -434,7 +434,7 @@ def dress(P, z, glow, hole=None):       # poutres et tuyaux sous plafond, colonn
             if b-a > .5: bb('odark', a, y-.11, z-.3, b, y+.11, z+.02, 0); bb('orail', a, y-.17, z-.32, b, y+.17, z-.28, 0)
     for k, d in enumerate((.55, .8, .98)):
         Q = offset(P, -.3-d); R_ = (.11, .06, .035)[k]
-        for i in (0, 1, 2) if hole is None else (2,): tube(('ogris', 'oyellow', 'orail')[k], [(*Q[i], z-.5), (*Q[i+1], z-.5)], R_, 6, tint=(1.3, 1.3, 1.3) if k == 0 else None)
+        for i in (0, 1, 2) if hole is None else (2,): tube(tuyaux[k], [(*Q[i], z-.5), (*Q[i+1], z-.5)], R_, 6, tint=(1.3, 1.3, 1.3) if k == 0 else None)
     for i in range(len(P)):
         a, b = I[i], I[(i+1) % len(I)]; q, L = edge(a, b)
         with at(*q): bb('odark', -.13, -.02, .02, .13, .2, z, .02); bb(glow, -.035, .2, .5, .035, .215, z-.7, 0)

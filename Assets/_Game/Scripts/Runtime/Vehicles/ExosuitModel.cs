@@ -8,20 +8,16 @@ namespace Game.Runtime
         public const float Seconds = 25f;          // autonomie, comptée seulement aux commandes
         public const float WaitSeconds = 20f;      // repart si personne ne monte
         public const float MoveSpeed = 3.6f;       // entre la marche (2,4) et la course (5,4) du joueur
-        public const float Armour = 400f;          // quatre fois la vie du joueur, jamais réparé
 
         public const float CannonInterval = 0.4f;
-        public const float CannonDamageMult = 3f;  // 75 au torse
+        public const float CannonVehicleMult = 3f; // contre les véhicules, en balles de fusil ; dégâts aux ennemis : StreakPower
         public const float CannonRange = 70f;
         public const float HeatPerShot = 0.08f;    // une douzaine de coups, soit 5 s
         public const float CoolingPerSecond = 0.35f;
         public const float ResumeHeat = 0.3f;
 
-        public const int PunchDamage = 140;
         public const float PunchReach = 2.8f;
         public const float PunchInterval = 1.4f;
-
-        public const float BossMult = 0.5f;        // le boss reste un boss
 
         float shotWait, punchWait;
 
@@ -55,8 +51,6 @@ namespace Game.Runtime
             punchWait = PunchInterval;
             return true;
         }
-
-        public static float Against(string enemyId) => enemyId == "boss" ? BossMult : 1f;
 
         /// Un seul robot par vague, jamais sur une autre monture ni une fois mort. Null si l'appel est permis.
         public static string Refusal(bool alive, bool busy, bool present, int wave, int lastWave)

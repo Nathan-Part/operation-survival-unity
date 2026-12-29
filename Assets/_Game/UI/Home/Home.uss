@@ -96,6 +96,13 @@
     margin-top: 0;
 }
 
+/* Décor sombre (Orion, Arène urbaine) : textes posés directement sur l'image en clair, avec une ombre. */
+.dark-backdrop .hub-center .title-word,
+.dark-backdrop .hub-center .subtitle-hero { color: white; text-shadow: 0 2px 10px rgba(8, 8, 24, 0.75); }
+.dark-backdrop .hub-center .title-gradient { color: #b79cff; }
+.dark-backdrop .hub-center .eyebrow-purple,
+.dark-backdrop .shop-title-eyebrow { color: #d9ccff; text-shadow: 0 1px 6px rgba(8, 8, 24, 0.85); }
+
 /* Statuts haut-droite : cartes crédits/vague + boutons carrés réglages/aide. */
 .hub-status {
     flex-direction: row;
@@ -621,7 +628,7 @@
 }
 
 .map-thumb-utopia {
-    background-image: url("/Assets/_Game/Art/UI/background.png");
+    background-image: url("/Assets/_Game/Art/UI/map-utopia.jpg");
 }
 
 .map-thumb-urban {
@@ -748,4 +755,402 @@
     width: 0%;
     height: 100%;
     background-color: var(--color-purple);
+}
+
+/* Accueil — composition cinématique : le décor et l'opérateur restent au premier plan. */
+.lobby {
+    padding: 24px 34px 22px;
+}
+
+.hub-top {
+    align-items: center;
+}
+
+.op-card {
+    width: 260px;
+    min-height: 68px;
+    padding: 10px 14px;
+    background-color: rgba(14, 18, 34, 0.76);
+    border-radius: 12px;
+}
+
+.op-card .eyebrow,
+.op-card .rank-bar {
+    display: none;
+}
+
+.op-card .icon-square {
+    width: 42px;
+    height: 42px;
+    background-color: rgba(124, 77, 255, 0.92);
+}
+
+.rank-label {
+    color: white;
+    font-size: 22px;
+    letter-spacing: 1px;
+}
+
+.hub-center {
+    top: 8px;
+}
+
+.hub-center .eyebrow-purple {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 10px;
+    letter-spacing: 4px;
+}
+
+.title-word {
+    color: white;
+    font-size: 48px;
+    letter-spacing: 3px;
+    margin-top: -4px;
+}
+
+.title-gradient {
+    color: #a98aff;
+    margin-top: -15px;
+}
+
+.subtitle-hero {
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.hub-status {
+    align-items: center;
+}
+
+.stat-card {
+    min-height: 56px;
+    margin-left: 8px;
+    padding: 7px 12px;
+    background-color: rgba(14, 18, 34, 0.78);
+    border-radius: 11px;
+}
+
+.stat-card .icon-square {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+}
+
+.stat-value {
+    color: white;
+    font-size: 21px;
+}
+
+.stat-sub {
+    color: rgba(255, 255, 255, 0.68);
+    font-size: 9px;
+}
+
+.icon-button {
+    width: 42px;
+    height: 42px;
+    margin-left: 8px;
+    background-color: rgba(14, 18, 34, 0.78);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.16);
+    border-radius: 11px;
+    color: white;
+}
+
+.hub-main {
+    position: absolute;
+    left: 0;
+    top: 100px;
+    right: 0;
+    bottom: 100px;
+    margin: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.hub-main-left,
+.objectif-card {
+    display: none;
+}
+
+.hub-deploy-col {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-bottom: 0;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.char-selector {
+    position: absolute;
+    bottom: 12px;
+    min-width: 280px;
+    height: 46px;
+    padding: 0 10px;
+    background-color: rgba(14, 18, 34, 0.86);
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.char-name {
+    color: white;
+    font-size: 17px;
+    letter-spacing: 1.5px;
+}
+
+.char-arrow {
+    color: white;
+}
+
+.hub-main-col-right {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    align-items: flex-end;
+}
+
+.deploy-button {
+    width: 340px;
+    height: 116px;
+    margin: 0;
+    border-radius: 14px;
+}
+
+.deploy-eyebrow,
+.deploy-sub {
+    display: none;
+}
+
+.deploy-row {
+    margin: 0;
+}
+
+.deploy-title {
+    font-size: 36px;
+    letter-spacing: 2px;
+}
+
+.icon-square-deploy {
+    width: 46px;
+    height: 46px;
+}
+
+.hub-deploy {
+    position: absolute;
+    left: 34px;
+    bottom: 22px;
+    right: 34px;
+    min-height: 74px;
+    margin: 0;
+    padding: 8px;
+    align-items: center;
+    background-color: rgba(14, 18, 34, 0.82);
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: rgba(255, 255, 255, 0.15);
+}
+
+.hub-tile {
+    flex-grow: 1;
+    min-height: 58px;
+    margin: 0 4px;
+    padding: 7px 12px;
+    background-color: rgba(255, 255, 255, 0.96);
+    border-radius: 10px;
+}
+
+.hub-tile:hover {
+    background-color: white;
+}
+
+.hub-tile .icon-square-sm {
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    background-color: #302454;
+}
+
+.tile-title {
+    font-size: 17px;
+    letter-spacing: 0.5px;
+}
+
+.tile-subtitle,
+.hub-indicator {
+    display: none;
+}
+
+.home-root.is-mobile .lobby {
+padding: 12px;
+}
+
+.home-root.is-mobile .hub-top {
+align-items: flex-start;
+}
+
+.home-root.is-mobile .op-card {
+width: 150px;
+        min-height: 50px;
+        padding: 6px 8px;
+}
+
+.home-root.is-mobile .op-card .icon-square {
+width: 34px;
+        height: 34px;
+}
+
+.home-root.is-mobile .op-text {
+margin-left: 7px;
+}
+
+.home-root.is-mobile .rank-label {
+font-size: 16px;
+}
+
+.home-root.is-mobile .hub-center {
+left: 23%;
+        right: 23%;
+        top: 8px;
+}
+
+.home-root.is-mobile .subtitle-hero {
+display: none;
+}
+
+.home-root.is-mobile .title-word {
+font-size: 30px;
+        letter-spacing: 1px;
+}
+
+.home-root.is-mobile .title-gradient {
+margin-top: -10px;
+}
+
+.home-root.is-mobile .hub-status .stat-card {
+display: none;
+}
+
+.home-root.is-mobile .icon-button {
+width: 38px;
+        height: 38px;
+        margin-left: 5px;
+}
+
+.home-root.is-mobile .hub-main {
+top: 58px;
+        bottom: 132px;
+}
+
+.home-root.is-mobile .hub-main-col-right {
+top: auto;
+        right: 0;
+        bottom: 4px;
+}
+
+.home-root.is-mobile .deploy-button {
+width: 218px;
+        height: 66px;
+        border-radius: 12px;
+}
+
+.home-root.is-mobile .deploy-title {
+font-size: 23px;
+        margin-left: 9px;
+}
+
+.home-root.is-mobile .icon-square-deploy {
+width: 34px;
+        height: 34px;
+}
+
+.home-root.is-mobile .hub-deploy {
+left: 10px;
+        right: 10px;
+        bottom: 10px;
+        min-height: 68px;
+        padding: 5px;
+        border-radius: 13px;
+}
+
+.home-root.is-mobile .hub-tile {
+min-height: 54px;
+        margin: 0 2px;
+        padding: 5px 3px;
+        flex-direction: column;
+        justify-content: center;
+}
+
+.home-root.is-mobile .hub-tile .icon-square-sm {
+width: 27px;
+        height: 27px;
+        border-radius: 7px;
+}
+
+.home-root.is-mobile .hub-tile .tile-text {
+margin: 2px 0 0;
+        align-items: center;
+}
+
+.home-root.is-mobile .tile-title {
+font-size: 11px;
+        letter-spacing: 0;
+}
+
+.home-root.is-mobile .char-selector {
+bottom: 6px;
+        min-width: 190px;
+        height: 38px;
+}
+
+.home-root.is-mobile .char-name {
+font-size: 14px;
+}
+
+.home-root.is-mobile .char-arrow {
+width: 28px;
+        height: 28px;
+        font-size: 16px;
+}
+
+.home-root.is-phone .hub-main-col-right {
+bottom: 52px;
+        left: 0;
+        align-items: center;
+}
+
+.home-root.is-phone .deploy-button {
+width: 100%;
+        height: 58px;
+}
+
+.home-root.is-phone .deploy-title {
+font-size: 21px;
+}
+
+.home-root.is-phone .hub-main {
+bottom: 180px;
+}
+
+.home-root.is-phone .char-selector {
+display: none;
+}
+
+.home-root.is-phone .hub-deploy {
+min-height: 62px;
+}
+
+.home-root.is-phone .hub-tile {
+min-height: 50px;
+}
+
+.home-root.is-phone .hub-tile .icon-square-sm {
+width: 24px;
+        height: 24px;
+}
+
+.home-root.is-phone .tile-title {
+font-size: 10px;
 }

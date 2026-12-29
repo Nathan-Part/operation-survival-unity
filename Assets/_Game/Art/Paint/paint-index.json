@@ -1,0 +1,204 @@
+{
+ "entries": [
+  {
+   "name": "blue-soldier",
+   "glb": "Assets/_Game/Art/Characters/blue-soldier.glb",
+   "reference": 0.2593,
+   "contrast": 1.0,
+   "original": "#3a434d",
+   "textureSha1": "c0bbea0a5013eb17f1b710f61fbfa2208cc5eb67"
+  },
+  {
+   "name": "guard",
+   "glb": "Assets/_Game/Art/Characters/guard.glb",
+   "reference": 0.3882,
+   "contrast": 1.0,
+   "original": "#686969",
+   "textureSha1": "73a5273a1e85f68d61314931761bcfee3d944923"
+  },
+  {
+   "name": "robot",
+   "glb": "Assets/_Game/Art/Characters/robot.glb",
+   "reference": 0.6874,
+   "contrast": 1.0,
+   "original": "#99abc4",
+   "textureSha1": "a4555ab1e905c5d3647336988053a1503260b00b"
+  },
+  {
+   "name": "blue-soldier-head",
+   "glb": "Assets/_Game/Art/Characters/Heads/blue-soldier-head.glb",
+   "reference": 0.259,
+   "contrast": 1.0,
+   "original": "#3a434d",
+   "textureSha1": "e0a8fe6e9d610171b257fd6d5870487dfdae2f3d"
+  },
+  {
+   "name": "guard-head",
+   "glb": "Assets/_Game/Art/Characters/Heads/guard-head.glb",
+   "reference": 0.3882,
+   "contrast": 1.0,
+   "original": "#686969",
+   "textureSha1": "ba5d3f8143e378116c46b2f2f3fbf7caa870a84a"
+  },
+  {
+   "name": "robot-head",
+   "glb": "Assets/_Game/Art/Characters/Heads/robot-head.glb",
+   "reference": 0.6867,
+   "contrast": 1.0,
+   "original": "#99abc3",
+   "textureSha1": "0ee2f2c3fc880428902efb611d0652edb3decf6b"
+  },
+  {
+   "name": "aeterna-c1",
+   "glb": "Assets/_Game/Art/Weapons/aeterna-c1.glb",
+   "reference": 0.3057,
+   "contrast": 1.0,
+   "original": "#38506e",
+   "textureSha1": "ce0acf9b27d4bc74f3711c4f95902f86b37a9e9d"
+  },
+  {
+   "name": "ar-15",
+   "glb": "Assets/_Game/Art/Weapons/ar-15.glb",
+   "reference": 0.3486,
+   "contrast": 1.0,
+   "original": "#58533d",
+   "textureSha1": "a4c8564397da8099eaa14ac45c6ae2e6a711ac1d"
+  },
+  {
+   "name": "ar-15-light",
+   "glb": "Assets/_Game/Art/Weapons/ar-15-light.glb",
+   "reference": 0.3965,
+   "contrast": 1.0,
+   "original": "#666358",
+   "textureSha1": "a3c5b8c062af00966b4f9b7dd2204f7a335ef133"
+  },
+  {
+   "name": "bowie-sanglante",
+   "glb": "Assets/_Game/Art/Weapons/bowie-sanglante.glb",
+   "reference": 0.2235,
+   "contrast": 0.867,
+   "original": "#4b3b47",
+   "textureSha1": "59ae822485c00b30a5d7b7ee6921e78b3ac3772f"
+  },
+  {
+   "name": "breacher-mk2",
+   "glb": "Assets/_Game/Art/Weapons/breacher-mk2.glb",
+   "reference": 0.5856,
+   "contrast": 1.0,
+   "original": "#bb7c28",
+   "textureSha1": "f08a1311576c4030bb69d690c8cfb7b87b3b8226"
+  },
+  {
+   "name": "cyclone-mk3",
+   "glb": "Assets/_Game/Art/Weapons/cyclone-mk3.glb",
+   "reference": 0.2957,
+   "contrast": 1.0,
+   "original": "#3b4963",
+   "textureSha1": "1dc38016b866725b010ddd278725f24f4ae5aedc"
+  },
+  {
+   "name": "devastator-870",
+   "glb": "Assets/_Game/Art/Weapons/devastator-870.glb",
+   "reference": 0.2305,
+   "contrast": 1.0,
+   "original": "#3d324f",
+   "textureSha1": "83d92ca33316da80098fac8477138618f4263a45"
+  },
+  {
+   "name": "eclipse-sr",
+   "glb": "Assets/_Game/Art/Weapons/eclipse-sr.glb",
+   "reference": 0.2579,
+   "contrast": 0.814,
+   "original": "#54366f",
+   "textureSha1": "aafc67232c11c8c4fb1deba780fcdd4feec01ea2"
+  },
+  {
+   "name": "ember-6",
+   "glb": "Assets/_Game/Art/Weapons/ember-6.glb",
+   "reference": 0.1965,
+   "contrast": 1.0,
+   "original": "#3b264a",
+   "textureSha1": "0fadd5c0e8e0114955f583a2e3644f9399f9fb94"
+  },
+  {
+   "name": "hades-7",
+   "glb": "Assets/_Game/Art/Weapons/hades-7.glb",
+   "reference": 0.2151,
+   "contrast": 1.0,
+   "original": "#393934",
+   "textureSha1": "abbe618aad65155deb39f1d5940a14387c9a6cf3"
+  },
+  {
+   "name": "hornet-pdw",
+   "glb": "Assets/_Game/Art/Weapons/hornet-pdw.glb",
+   "reference": 0.6832,
+   "contrast": 1.0,
+   "original": "#cca028",
+   "textureSha1": "4b23f64f5a00b6e5f75ef6baecc55a4afcd76341"
+  },
+  {
+   "name": "jackal-45",
+   "glb": "Assets/_Game/Art/Weapons/jackal-45.glb",
+   "reference": 0.1967,
+   "contrast": 1.0,
+   "original": "#1d3c3d",
+   "textureSha1": "a8faddbc88fb947eabfd7c46e26d1e6ebeaad8af"
+  },
+  {
+   "name": "lame-fantome",
+   "glb": "Assets/_Game/Art/Weapons/lame-fantome.glb",
+   "reference": 0.6683,
+   "contrast": 1.0,
+   "original": "#9d9f9d",
+   "textureSha1": "530a051957b8597c4e00ba9f22152a2f4e229125"
+  },
+  {
+   "name": "lame-franche",
+   "glb": "Assets/_Game/Art/Weapons/lame-franche.glb",
+   "reference": 0.1578,
+   "contrast": 1.0,
+   "original": "#2e2f30",
+   "textureSha1": "a61df2cbadddba54a6489af55afe26f4ba185dcd"
+  },
+  {
+   "name": "phantom-l115",
+   "glb": "Assets/_Game/Art/Weapons/phantom-l115.glb",
+   "reference": 0.181,
+   "contrast": 1.0,
+   "original": "#352c43",
+   "textureSha1": "676818b10748b33b1299b6d6d98556b553d34f33"
+  },
+  {
+   "name": "raptor-x5",
+   "glb": "Assets/_Game/Art/Weapons/raptor-x5.glb",
+   "reference": 0.3241,
+   "contrast": 1.0,
+   "original": "#59473e",
+   "textureSha1": "362ead0cc115bb503b5a0a2d84221b44626ae9e7"
+  },
+  {
+   "name": "specter-p",
+   "glb": "Assets/_Game/Art/Weapons/specter-p.glb",
+   "reference": 0.3364,
+   "contrast": 1.0,
+   "original": "#5a5c5f",
+   "textureSha1": "0eb32c10b7bd8b96b9b23014bfb2cbd7459abce6"
+  },
+  {
+   "name": "storm-9",
+   "glb": "Assets/_Game/Art/Weapons/storm-9.glb",
+   "reference": 0.3618,
+   "contrast": 1.0,
+   "original": "#2a5fb3",
+   "textureSha1": "b9cb35446a646b63db2de736c83c563890cae55a"
+  },
+  {
+   "name": "thunderer-lmg",
+   "glb": "Assets/_Game/Art/Weapons/thunderer-lmg.glb",
+   "reference": 0.3096,
+   "contrast": 1.0,
+   "original": "#4a4e41",
+   "textureSha1": "f2af0fca2a4a858bd51425d266b96e2a2ced72d4"
+  }
+ ]
+}

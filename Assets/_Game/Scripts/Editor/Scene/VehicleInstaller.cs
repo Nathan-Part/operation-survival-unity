@@ -13,7 +13,6 @@ namespace Game.Runtime.Editor
     public static class VehicleInstaller
     {
         const string Art = "Assets/_Game/Art/Vehicles/";
-        const float Ceiling = 20f; // m au-dessus du repère : les tireurs (30 m en vol) gardent une chance
 
         [MenuItem("Tools/Game/Install Vehicles (Orion)")]
         public static void InstallOrion() => Install("Assets/_Game/Scenes/Orion.unity");
@@ -51,22 +50,12 @@ namespace Game.Runtime.Editor
 
             var at = marker.transform.position;
             if (Physics.Raycast(at + Vector3.up * 1.5f, Vector3.down, out var ground, 4f)) at = ground.point;
-            var area = PlayArea(at);
+            var area = VehicleBuilder.PlayArea(at);
             var visual = prefab != null ? (GameObject)PrefabUtility.InstantiatePrefab(prefab) : null;
             var vehicle = VehicleBuilder.Build(kind, visual, at, Quaternion.Euler(0f, marker.transform.eulerAngles.y, 0f), area);
             for (int i = 0; i < 15 && Touches(vehicle, "Limite"); i++) vehicle.transform.position += vehicle.transform.forward * 0.1f; // la queue dépassait du bord
             Report(vehicle);
             return 1;
-        }
-
-        /// Zone praticable de la carte, plafond de vol compris.
-        static Bounds PlayArea(Vector3 at)
-        {
-            var mesh = NavMesh.CalculateTriangulation();
-            var area = new Bounds(at, Vector3.zero);
-            foreach (var v in mesh.vertices) area.Encapsulate(v);
-            area.SetMinMax(area.min, new Vector3(area.max.x, at.y + Ceiling, area.max.z));
-            return area;
         }
 
         static bool Touches(Vehicle vehicle, string name)

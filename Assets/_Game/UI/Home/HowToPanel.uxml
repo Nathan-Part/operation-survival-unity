@@ -146,8 +146,8 @@
                 <ui:Label text="Balise de téléportation [0] — un appui la pose, un second vous y ramène." class="howto-item" />
 
                 <ui:Label text="Déployables" class="howto-group-title" />
-                <ui:Label text="Claymore [Y] — 2 en stock, se déclenche si un ennemi passe à moins de 2m, 200 dégâts (zone 4m)." class="howto-item" />
-                <ui:Label text="Tourelle sentinelle [L] — se pose et tire seule (12 dégâts/tir, portée 15m) pendant 20s, puis 25s avant de pouvoir la redéployer." class="howto-item" />
+                <ui:Label text="Claymore [Y] — se déclenche si un ennemi passe à moins de 2m : tue net un ennemi ordinaire (zone 5m)." class="howto-item" />
+                <ui:Label text="Tourelle sentinelle [L] — se pose et tire seule (portée 15m) pendant 25s. Ses dégâts montent avec les vagues." class="howto-item" />
 
                 <ui:Label text="Pickups au sol" class="howto-group-title" />
                 <ui:Label text="Pack de soin — +30 PV, peut tomber d'un cadavre (25%, garanti sur un boss)." class="howto-item" />

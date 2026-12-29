@@ -33,6 +33,11 @@ namespace Game.Data
         // Correctif d'orientation du modèle (art) : ramène le canon vers +Z, crosse vers -Z.
         public Vector3 modelEuler;
 
+        // Présence à l'écran en vue 1ʳᵉ personne seulement : taille, puis place et lacet à la hanche (la visée ne bouge pas).
+        public float viewScale = 1f;
+        public Vector3 hipOffset;
+        public float hipYaw;
+
         /// Version allégée portée par les personnages (ennemis, joueur vu de l'extérieur) quand le modèle principal
         /// est trop lourd pour être affiché plusieurs fois. Facultatif : sinon le modèle principal sert partout.
         public GameObject worldModelPrefab;

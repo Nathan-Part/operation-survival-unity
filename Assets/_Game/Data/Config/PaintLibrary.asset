@@ -1,0 +1,166 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a0931c4972078842b5824a7c76a31c6, type: 3}
+  m_Name: PaintLibrary
+  m_EditorClassIdentifier: Game.Data::Game.Data.PaintLibrary
+  bakeShader: {fileID: 4800000, guid: d2b34ebdd82613c41a84f801ed540e0d, type: 3}
+  zones:
+  - target: default
+    baseMap: {fileID: -8989489118105358035, guid: 3b9b4ffbd66567c4888a702198a99ae1, type: 3}
+    mask: ar-15
+    reference: 0.3486
+    contrast: 1
+    originalHex: '#58533d'
+  - target: default
+    baseMap: {fileID: -6404723504821399241, guid: 4e4e5a2f7540193479e78b6011fec83a, type: 3}
+    mask: ar-15-light
+    reference: 0.3965
+    contrast: 1
+    originalHex: '#666358'
+  - target: raptor
+    baseMap: {fileID: -8989489118105358035, guid: 30521afbfcc2a684f8c8f03c233c193a, type: 3}
+    mask: raptor-x5
+    reference: 0.3241
+    contrast: 1
+    originalHex: '#59473e'
+  - target: cyclone
+    baseMap: {fileID: -8989489118105358035, guid: 7ee58accb8668ba45b3f7b04124c2257, type: 3}
+    mask: cyclone-mk3
+    reference: 0.2957
+    contrast: 1
+    originalHex: '#3b4963'
+  - target: smg
+    baseMap: {fileID: -8989489118105358035, guid: 95d4deb5824c7d94d86290a85f629d9e, type: 3}
+    mask: hornet-pdw
+    reference: 0.6832
+    contrast: 1
+    originalHex: '#cca028'
+  - target: storm
+    baseMap: {fileID: -8989489118105358035, guid: c56c5abe3db5bf64a87415c59e4a1045, type: 3}
+    mask: storm-9
+    reference: 0.3618
+    contrast: 1
+    originalHex: '#2a5fb3'
+  - target: sniper
+    baseMap: {fileID: -8989489118105358035, guid: c37fb5945bc7e164c986cda408145cdf, type: 3}
+    mask: eclipse-sr
+    reference: 0.2579
+    contrast: 0.814
+    originalHex: '#54366f'
+  - target: phantom_sr
+    baseMap: {fileID: -8989489118105358035, guid: d5f129b8774a77d49b06bfbeb1bfcd5d, type: 3}
+    mask: phantom-l115
+    reference: 0.181
+    contrast: 1
+    originalHex: '#352c43'
+  - target: shotgun
+    baseMap: {fileID: -8989489118105358035, guid: 9e62e59755fc0c64cb38d1435d38ea76, type: 3}
+    mask: devastator-870
+    reference: 0.2305
+    contrast: 1
+    originalHex: '#3d324f'
+  - target: breacher
+    baseMap: {fileID: -8989489118105358035, guid: d96e89157af81db418411b2a08a71f80, type: 3}
+    mask: breacher-mk2
+    reference: 0.5856
+    contrast: 1
+    originalHex: '#bb7c28'
+  - target: pistol
+    baseMap: {fileID: -8989489118105358035, guid: c7f4aef8815559f4fb227315c3961ebc, type: 3}
+    mask: specter-p
+    reference: 0.3364
+    contrast: 1
+    originalHex: '#5a5c5f'
+  - target: jackal
+    baseMap: {fileID: -8989489118105358035, guid: 9e0ae383d1deb774094a456ade5833f5, type: 3}
+    mask: jackal-45
+    reference: 0.1967
+    contrast: 1
+    originalHex: '#1d3c3d'
+  - target: lmg
+    baseMap: {fileID: -8989489118105358035, guid: c56c003381ab6b1449f5e00d5ea2531d, type: 3}
+    mask: thunderer-lmg
+    reference: 0.3096
+    contrast: 1
+    originalHex: '#4a4e41'
+  - target: knife
+    baseMap: {fileID: -8989489118105358035, guid: 1582293e2f0ec424cb7e1a7e19614912, type: 3}
+    mask: lame-franche
+    reference: 0.1578
+    contrast: 1
+    originalHex: '#2e2f30'
+  - target: combat_knife
+    baseMap: {fileID: -8989489118105358035, guid: de92a043f77c5ba45949e0d4ef5cade2, type: 3}
+    mask: bowie-sanglante
+    reference: 0.2235
+    contrast: 0.867
+    originalHex: '#4b3b47'
+  - target: phantom_blade
+    baseMap: {fileID: -8989489118105358035, guid: 97741cc9244e15f4f88e0a4a8a7550c7, type: 3}
+    mask: lame-fantome
+    reference: 0.6683
+    contrast: 1
+    originalHex: '#9d9f9d'
+  - target: hades
+    baseMap: {fileID: -6404723504821399241, guid: c59b62a3a21df154883b057f3e058c3c, type: 3}
+    mask: hades-7
+    reference: 0.2151
+    contrast: 1
+    originalHex: '#393934'
+  - target: ember
+    baseMap: {fileID: -8989489118105358035, guid: 074c31393e0d6e044bf563ceb3f5084b, type: 3}
+    mask: ember-6
+    reference: 0.1965
+    contrast: 1
+    originalHex: '#3b264a'
+  - target: aeterna
+    baseMap: {fileID: -8989489118105358035, guid: d83dbcde5e191f045aa5e2edc050aae8, type: 3}
+    mask: aeterna-c1
+    reference: 0.3057
+    contrast: 1
+    originalHex: '#38506e'
+  - target: perso:blue-soldier
+    baseMap: {fileID: -1093003583264444695, guid: f2e48d4d61522a94393e740759f5a4b0, type: 3}
+    mask: blue-soldier
+    reference: 0.2593
+    contrast: 1
+    originalHex: '#3a434d'
+  - target: perso:blue-soldier
+    baseMap: {fileID: -5390149515647955136, guid: 60071295c87c14d48b004c4a2eb827f6, type: 3}
+    mask: blue-soldier-head
+    reference: 0.259
+    contrast: 1
+    originalHex: '#3a434d'
+  - target: perso:guard
+    baseMap: {fileID: -1093003583264444695, guid: f3bb041f743b74642a736fb01c938c75, type: 3}
+    mask: guard
+    reference: 0.3882
+    contrast: 1
+    originalHex: '#686969'
+  - target: perso:guard
+    baseMap: {fileID: -5390149515647955136, guid: c8eab81e502ddce4e926bf425e4da394, type: 3}
+    mask: guard-head
+    reference: 0.3882
+    contrast: 1
+    originalHex: '#686969'
+  - target: perso:robot
+    baseMap: {fileID: -1093003583264444695, guid: ad74a91a093a07e43988c6c4cc2596e6, type: 3}
+    mask: robot
+    reference: 0.6874
+    contrast: 1
+    originalHex: '#99abc4'
+  - target: perso:robot
+    baseMap: {fileID: -5390149515647955136, guid: ef92258842ff88e4db2362575814fb99, type: 3}
+    mask: robot-head
+    reference: 0.6867
+    contrast: 1
+    originalHex: '#99abc3'
