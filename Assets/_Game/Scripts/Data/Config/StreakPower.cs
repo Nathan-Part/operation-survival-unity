@@ -38,7 +38,7 @@ namespace Game.Data
         public int crateMedkits = 2;
 
         [Header("Raptor")]
-        public float raptorShare = 0.5f;
+        public float raptorShare = 0.4f;
         public int raptorTargets = 2;
 
         [Header("Robot (canon : dégâts au torse)")]

@@ -32,3 +32,4 @@ MonoBehaviour:
   modelPrefab: {fileID: 4385067821876230805, guid: dddd64fd6634e8043a344b7f46477794, type: 3}
   fitScale: 1
   fitOffset: {x: 0, y: 0, z: 0}
+  coversHead: 0

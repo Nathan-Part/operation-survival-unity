@@ -35,8 +35,10 @@ namespace Game.Runtime
         }
 
         /// Instancie `prefab` sur la tête de `visual`. Renvoie null (sans planter) si le rig n'a pas de tête :
-        /// l'appelant garde alors son repli par image.
-        public static GameObject Attach(Transform visual, GameObject prefab, float fitScale = 1f, Vector3 fitOffset = default)
+        /// l'appelant garde alors son repli par image. `headScale` : réduction de la tête sous le masque, dont la taille
+        /// ne change pas ; 1 = simple tête posée sur un costume, rien n'est réduit.
+        public static GameObject Attach(Transform visual, GameObject prefab, float fitScale = 1f, Vector3 fitOffset = default,
+            float headScale = MaskedHead.Scale)
         {
             if (visual == null || prefab == null) return null;
             foreach (var skin in visual.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -57,7 +59,13 @@ namespace Game.Runtime
                 go.transform.localRotation = Quaternion.LookRotation(local.GetColumn(2), local.GetColumn(1));
                 go.transform.localScale = Vector3.Scale(prefab.transform.localScale, Vector3.one * ((Vector3)local.GetColumn(0)).magnitude);
                 foreach (var c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
-                go.AddComponent<MaskedHead>();
+                if (headScale < 1f)
+                {
+                    float keep = MaskedHead.Scale / headScale;
+                    go.transform.localPosition *= keep;
+                    go.transform.localScale *= keep;
+                    go.AddComponent<MaskedHead>().headScale = headScale;
+                }
                 return go;
             }
             return null;

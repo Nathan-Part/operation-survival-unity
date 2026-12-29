@@ -140,10 +140,10 @@ namespace Game.Data.Rules
             return true;
         }
 
-        // Couleurs : `target` = identifiant d'arme ou de personnage, couleur vide = origine (gratuite, toujours possédée).
+        // Couleurs : `target` = identifiant d'arme, de personnage ou d'accessoire (Sentinel), couleur vide = origine (gratuite, toujours possédée).
 
         public static bool OwnsPaintTarget(SaveData save, string target) =>
-            save != null && !string.IsNullOrEmpty(target) && (save.ownedWeapons.Contains(target) || save.ownedCharacters.Contains(target));
+            save != null && !string.IsNullOrEmpty(target) && (save.ownedWeapons.Contains(target) || save.ownedCharacters.Contains(target) || save.ownedAccessories.Contains(target));
 
         public static bool OwnsPaint(SaveData save, string target, string paintId) =>
             string.IsNullOrEmpty(paintId) || (save != null && save.ownedPaints.TryGetValue(target, out var list) && list != null && list.Contains(paintId));

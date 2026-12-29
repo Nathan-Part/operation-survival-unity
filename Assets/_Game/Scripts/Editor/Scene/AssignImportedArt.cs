@@ -14,7 +14,6 @@ namespace Game.Runtime.Editor
         static readonly (string id, string path)[] CharacterModels =
         {
             ("perso:blue-soldier", "Assets/_Game/Art/Characters/blue-soldier.glb"),
-            ("perso:guard", "Assets/_Game/Art/Characters/guard.glb"),
             ("perso:robot", "Assets/_Game/Art/Characters/robot.glb"),
         };
 

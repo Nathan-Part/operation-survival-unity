@@ -77,7 +77,8 @@ namespace Game.Runtime.PlayTests
             {
                 var data = db.weapons.FirstOrDefault(w => w.id == zone.target);
                 var hero = db.characters.FirstOrDefault(c => c.id == zone.target);
-                var models = data != null ? new[] { data.modelPrefab, data.worldModelPrefab } : new[] { hero.modelPrefab, hero.headModel };
+                var models = data != null ? new[] { data.modelPrefab, data.worldModelPrefab } : hero != null ? new[] { hero.modelPrefab, hero.headModel, hero.maskedHeadModel }
+                    : new[] { db.accessories.First(x => x.id == zone.target).modelPrefab };
                 var go = Object.Instantiate(models.First(m => m != null && BaseOf(m, zone.target) == zone.baseMap));
                 var shared = go.GetComponentsInChildren<Renderer>().SelectMany(r => r.sharedMaterials).ToArray();
                 ModelPainter.Paint(go, db.paintLibrary, zone.target, hex);

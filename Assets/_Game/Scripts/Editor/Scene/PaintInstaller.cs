@@ -27,7 +27,8 @@ namespace Game.Runtime.Editor
             library.bakeShader = AssetDatabase.LoadAssetAtPath<Shader>(Folder + "PaintBake.shader");
             var zones = new List<PaintZone>();
             foreach (var w in db.weapons) { Add(zones, index, w.id, w.modelPrefab); Add(zones, index, w.id, w.worldModelPrefab); }
-            foreach (var c in db.characters) { Add(zones, index, c.id, c.modelPrefab); Add(zones, index, c.id, c.headModel); }
+            foreach (var c in db.characters) { Add(zones, index, c.id, c.modelPrefab); Add(zones, index, c.id, c.headModel); Add(zones, index, c.id, c.maskedHeadModel); }
+            foreach (var a in db.accessories) if (a != null && Array.Exists(index.entries, e => e.glb == AssetDatabase.GetAssetPath(a.modelPrefab))) Add(zones, index, a.id, a.modelPrefab); // tenue qui a gardé une couleur (Sentinel)
             library.zones = zones.ToArray();
             EditorUtility.SetDirty(library);
             db.paintLibrary = library;

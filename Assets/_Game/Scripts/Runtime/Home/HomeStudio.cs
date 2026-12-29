@@ -152,7 +152,8 @@ namespace Game.Runtime
             {
                 ModelPainter.Apply(model, db, save, character.id);
                 var mask = Accessory(helmetId);
-                if (mask != null && mask.modelPrefab != null) HeadAccessory.Attach(model.transform, mask.modelPrefab, mask.fitScale, mask.fitOffset);
+                SuitedModel.PaintGear(model, SuitedModel.AttachMask(model.transform, mask, character), Accessory(costumeId), mask, character,
+                    (part, id) => ModelPainter.Apply(part, db, save, id));
                 var animator = model.GetComponent<Animator>();
                 if (animator == null) animator = model.AddComponent<Animator>();
                 if (db.animationLibrary != null)

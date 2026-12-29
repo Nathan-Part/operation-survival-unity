@@ -16,10 +16,10 @@ MonoBehaviour:
   displayName: Cyborg
   price: 3000
   rarity: 2
-  desc: "Un \xEAtre augment\xE9, con\xE7u pour survivre dans toutes les conditions."
-  baseHealth: 175
-  baseRegen: 17
-  baseSpeed: 1.15
+  desc: "Corps renforc\xE9 qui se r\xE9pare seul : plus de vie et de r\xE9g\xE9n\xE9ration."
+  baseHealth: 140
+  baseRegen: 15
+  baseSpeed: 1
   skills:
   - icon: heart
     name: "Syst\xE8me optimis\xE9"
@@ -32,4 +32,5 @@ MonoBehaviour:
     desc: "R\xE9duction des d\xE9g\xE2ts explosifs."
   modelPrefab: {fileID: 8771091787928289351, guid: ad74a91a093a07e43988c6c4cc2596e6, type: 3}
   headModel: {fileID: -7926712668835955520, guid: ef92258842ff88e4db2362575814fb99, type: 3}
+  maskedHeadModel: {fileID: 0}
   icon: {fileID: 0}

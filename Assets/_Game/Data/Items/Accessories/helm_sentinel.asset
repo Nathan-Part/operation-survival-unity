@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d037f587e43380479326ac6ff7a126c, type: 3}
+  m_Name: helm_sentinel
+  m_EditorClassIdentifier: Game.Data::Game.Data.AccessoryData
+  id: helm:sentinel
+  displayName: Casque Sentinel
+  accessoryType: 0
+  price: 600
+  rarity: 1
+  desc: Le casque du garde lourd.
+  bonuses: []
+  image: {fileID: 21300000, guid: ec89c39519720624abfc26eeb71eef2c, type: 3}
+  modelPrefab: {fileID: 3591916445023146618, guid: 0896ec150112e704dae9bacf9dc43a4b, type: 3}
+  fitScale: 1
+  fitOffset: {x: 0, y: 0, z: 0}
+  coversHead: 1

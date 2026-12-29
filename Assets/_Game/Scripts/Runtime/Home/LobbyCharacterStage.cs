@@ -146,6 +146,7 @@ namespace Game.Runtime
 
             var go = SuitedModel.Spawn(model, data, costume, transform);
             Paint(go, data.id, null);
+            SuitedModel.PaintGear(go, null, costume, null, data, PaintPart);
             go.transform.localPosition = localPos; // pivot GLB aux pieds
             go.transform.localRotation = Quaternion.identity;
 
@@ -274,7 +275,7 @@ namespace Game.Runtime
         {
             if (data == null || data.id == currentCharacterId) return null; // jamais de doublon du perso central
             var go = SpawnAnimatedVisual(data, localPos, out var neighborDriver);
-            if (go != null) AttachMask(go, equippedHelmetId);
+            if (go != null) AttachMask(go, equippedHelmetId, data);
             if (go != null && neighborDriver != null)
             {
                 if (neighborDriver.HasClip(AnimRole.Lobby)) neighborDriver.Play(AnimRole.Lobby, FadeSeconds);
@@ -318,14 +319,17 @@ namespace Game.Runtime
             if (helmetVisual != null) { helmetVisual.SetActive(false); Destroy(helmetVisual); }
             helmetVisual = null;
             if (visual == null || db == null) return;
-            helmetVisual = AttachMask(visual, previewHelmetId ?? equippedHelmetId);
+            helmetVisual = AttachMask(visual, previewHelmetId ?? equippedHelmetId, System.Array.Find(db.characters, c => c != null && c.id == currentCharacterId));
         }
 
-        GameObject AttachMask(GameObject wearer, string accessoryId)
+        void PaintPart(GameObject part, string id) => ModelPainter.Apply(part, db, paints, id);
+
+        GameObject AttachMask(GameObject wearer, string accessoryId, CharacterData character)
         {
             var data = FindAccessory(accessoryId);
-            return data != null && data.modelPrefab != null
-                ? HeadAccessory.Attach(wearer.transform, data.modelPrefab, data.fitScale, data.fitOffset) : null;
+            var mask = SuitedModel.AttachMask(wearer.transform, data, character);
+            SuitedModel.PaintGear(null, mask, null, data, character, PaintPart);
+            return mask;
         }
 
         string VisibleCostumeId => previewCostumeId ?? (framing == Framing.Characters ? null : equippedCostumeId);
@@ -427,8 +431,8 @@ namespace Game.Runtime
         }
 
         public static string PoseFor(string characterId) =>
-            characterId == "perso:guard" ? "pose_guard" : characterId == "perso:robot" ? "pose_robot"
-            : characterId == "perso:blue-soldier" ? "pose_blue" : null;
+            characterId == "perso:titane" ? "pose_guard" : characterId == "perso:robot" ? "pose_robot"
+            : characterId == "perso:blue-soldier" || characterId == "perso:croa" ? "pose_blue" : null;
 
         /// Interruption explicite d'une danse en cours (choix documenté, voir rapport de tâche) :
         /// appelée à la fermeture de la boutique (ShopScreenController.Close). Le changement de

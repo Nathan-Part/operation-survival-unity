@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d037f587e43380479326ac6ff7a126c, type: 3}
+  m_Name: cost_sentinel
+  m_EditorClassIdentifier: Game.Data::Game.Data.AccessoryData
+  id: cost:sentinel
+  displayName: Blindage Sentinel
+  accessoryType: 1
+  price: 900
+  rarity: 1
+  desc: Le blindage du garde lourd.
+  bonuses: []
+  image: {fileID: 21300000, guid: fa0338e76084f084ca4e8b0fe2d70c90, type: 3}
+  modelPrefab: {fileID: 8771091787928289351, guid: d2aac90085ff57d42a41a2877dbad671, type: 3}
+  fitScale: 1
+  fitOffset: {x: 0, y: 0, z: 0}
+  coversHead: 0

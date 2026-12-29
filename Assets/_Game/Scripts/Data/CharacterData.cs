@@ -26,6 +26,7 @@ namespace Game.Data
 
         public GameObject modelPrefab;
         public GameObject headModel; // tête seule, portée par-dessus un costume 3D (voir SuitedModel)
+        public GameObject maskedHeadModel; // tête portée sous un masque ouvert (Titane sans queue de cheval), vide = headModel
         public Sprite icon;
 
         public GameObject ResolveModel(PlaceholderLibrary placeholders) =>

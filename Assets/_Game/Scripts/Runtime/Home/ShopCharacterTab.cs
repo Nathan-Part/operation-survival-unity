@@ -33,6 +33,8 @@ namespace Game.Runtime
         VisualElement content;
         Label cname, rarityBadge, cdesc;
         VisualElement statHealthFill, statRegenFill, statSpeedFill;
+        VisualElement statResistFill, statJumpFill;
+        Label statResistValue, statJumpValue;
         Label statHealthValue, statRegenValue, statSpeedValue;
         VisualElement upgradesContainer;
         Button ameliorerButton, buyButton, equipButton;
@@ -67,6 +69,13 @@ namespace Game.Runtime
             statSpeedValue = content.Q<Label>("stat-cspeed-value");
 
             upgradesContainer = content.Q<VisualElement>("shop-cupgrades");
+            (statResistFill, statResistValue) = AddStat("RÉSISTANCE", "stat-cresist");
+            (statJumpFill, statJumpValue) = AddStat("SAUT", "stat-cjump");
+            // Deux colonnes : cinq statistiques dans la hauteur de trois, le personnage reste visible.
+            var columns = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap, justifyContent = Justify.SpaceBetween } };
+            var panel = upgradesContainer.parent;
+            foreach (var row in panel.Children().Where(c => c.ClassListContains("stat-row")).ToList()) { row.style.width = Length.Percent(48f); columns.Add(row); }
+            panel.Insert(panel.IndexOf(upgradesContainer), columns);
             ameliorerButton = content.Q<Button>("shop-cameliorer");
             buyButton = content.Q<Button>("shop-cbuy");
             equipButton = content.Q<Button>("shop-cequip");
@@ -96,6 +105,19 @@ namespace Game.Runtime
             paintBar.Wire(content.Q<VisualElement>("shop-cpaint"));
 
             SelectByEquipped();
+        }
+
+        /// Même ligne que celles de ShopPanel.uxml, ajoutée après la vitesse.
+        (VisualElement, Label) AddStat(string label, string name)
+        {
+            var row = new VisualElement(); row.AddToClassList("stat-row");
+            var title = new Label(label); title.AddToClassList("stat-label");
+            var bar = new VisualElement(); bar.AddToClassList("stat-bar");
+            var fill = new VisualElement { name = name + "-fill" }; fill.AddToClassList("stat-bar-fill");
+            var value = new Label { name = name + "-value" }; value.AddToClassList("stat-value-shop");
+            bar.Add(fill); row.Add(title); row.Add(bar); row.Add(value);
+            upgradesContainer.parent.Insert(upgradesContainer.parent.IndexOf(upgradesContainer), row);
+            return (fill, value);
         }
 
         /// Achat ou équipement d'une couleur : la boutique redessine aussi les crédits.
@@ -182,6 +204,11 @@ namespace Game.Runtime
             SetBar(statHealthFill, statHealthValue, c.baseHealth / maxHealth, Mathf.RoundToInt(c.baseHealth).ToString());
             SetBar(statRegenFill, statRegenValue, c.baseRegen / maxRegen, Mathf.RoundToInt(c.baseRegen).ToString());
             SetBar(statSpeedFill, statSpeedValue, c.baseSpeed / maxSpeed, $"{c.baseSpeed:F2}×");
+            var own = GearRules.Hero(GearCatalog.Config, c.id)?.stats ?? new GearStats();
+            float maxResist = Mathf.Max(0.01f, db.characters.Max(x => GearRules.Hero(GearCatalog.Config, x.id)?.stats.resistance ?? 0f));
+            float maxJump = 1f + db.characters.Max(x => GearRules.Hero(GearCatalog.Config, x.id)?.stats.jump ?? 0f);
+            SetBar(statResistFill, statResistValue, own.resistance / maxResist, $"{Mathf.RoundToInt(own.resistance * 100f)} %");
+            SetBar(statJumpFill, statJumpValue, (1f + own.jump) / maxJump, $"{1f + own.jump:F2}×");
 
             // Pas de condition `owned` ici (voir commentaire de tête de classe) : les upgrades
             // joueur sont globales au compte, pas au perso actuellement parcouru dans le carrousel.

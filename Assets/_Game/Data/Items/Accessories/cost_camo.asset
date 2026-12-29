@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d037f587e43380479326ac6ff7a126c, type: 3}
+  m_Name: cost_camo
+  m_EditorClassIdentifier: Game.Data::Game.Data.AccessoryData
+  id: cost:camo
+  displayName: Camo Urbain
+  accessoryType: 1
+  price: 200
+  rarity: 0
+  desc: 'Tenue de base : un peu de vie en plus.'
+  bonuses: []
+  image: {fileID: 21300000, guid: 5fb6bbec5b841004aae0b23abd9eea26, type: 3}
+  modelPrefab: {fileID: 8771091787928289351, guid: ebbc82ec37e952d4791339ef7177cc6e, type: 3}
+  fitScale: 1
+  fitOffset: {x: 0, y: 0, z: 0}
+  coversHead: 0

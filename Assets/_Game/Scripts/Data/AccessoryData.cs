@@ -32,6 +32,9 @@ namespace Game.Data
         public float fitScale = 1f;
         public Vector3 fitOffset;
 
+        [Tooltip("Masque fermé : la tête du porteur disparaît dessous. Recopié de GearConfig")]
+        public bool coversHead;
+
         // Miroir de WeaponData.ResolveIcon/CharacterData.ResolveIcon (Task 13) : repli sur l'icône
         // générique si aucune image n'est assignée — la logique n'exige jamais un asset.
         public Sprite ResolveIcon(PlaceholderLibrary placeholders) =>

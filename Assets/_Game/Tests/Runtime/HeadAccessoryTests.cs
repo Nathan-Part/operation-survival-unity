@@ -8,7 +8,7 @@ namespace Game.Runtime.Tests
     public class HeadAccessoryTests
     {
         const string MaskPath = "Assets/_Game/Art/Accessories/crane-belier.glb";
-        static readonly string[] Heroes = { "blue-soldier", "guard", "robot" };
+        static readonly string[] Heroes = { "blue-soldier", "robot", "titane", "croa" };
 
         [Test]
         public void ComputeFit_ScalesWithHeadSize()
@@ -66,7 +66,7 @@ namespace Game.Runtime.Tests
         [Test]
         public void Mask_FollowsHeadBone()
         {
-            var visual = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Characters/guard.glb"));
+            var visual = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Game/Art/Characters/titane.glb"));
             try
             {
                 var mask = HeadAccessory.Attach(visual.transform, AssetDatabase.LoadAssetAtPath<GameObject>(MaskPath)).transform;

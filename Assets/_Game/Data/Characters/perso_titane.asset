@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a4945c7edbd9a04a8d8ab3a0c01d9de, type: 3}
+  m_Name: perso_titane
+  m_EditorClassIdentifier: Game.Data::Game.Data.CharacterData
+  id: perso:titane
+  displayName: Titane
+  price: 2200
+  rarity: 2
+  desc: "Encaisse mieux que les autres, mais se d\xE9place un peu moins vite."
+  baseHealth: 120
+  baseRegen: 10
+  baseSpeed: 0.92
+  skills: []
+  modelPrefab: {fileID: 8771091787928289351, guid: 3a3c270c3d4663e42b9e7ecb1dc8cd09, type: 3}
+  headModel: {fileID: -7926712668835955520, guid: beb0f8e08b4a9ca4ab2b625a5f68bf93, type: 3}
+  maskedHeadModel: {fileID: -7926712668835955520, guid: 2f636f815afd48940a1ff539765007ab, type: 3}
+  icon: {fileID: 0}

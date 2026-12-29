@@ -135,23 +135,11 @@ MonoBehaviour:
     contrast: 1
     originalHex: '#3a434d'
   - target: perso:blue-soldier
-    baseMap: {fileID: -5390149515647955136, guid: 60071295c87c14d48b004c4a2eb827f6, type: 3}
+    baseMap: {fileID: -1093003583264444695, guid: 60071295c87c14d48b004c4a2eb827f6, type: 3}
     mask: blue-soldier-head
-    reference: 0.259
+    reference: 0.2592
     contrast: 1
-    originalHex: '#3a434d'
-  - target: perso:guard
-    baseMap: {fileID: -1093003583264444695, guid: f3bb041f743b74642a736fb01c938c75, type: 3}
-    mask: guard
-    reference: 0.3882
-    contrast: 1
-    originalHex: '#686969'
-  - target: perso:guard
-    baseMap: {fileID: -5390149515647955136, guid: c8eab81e502ddce4e926bf425e4da394, type: 3}
-    mask: guard-head
-    reference: 0.3882
-    contrast: 1
-    originalHex: '#686969'
+    originalHex: '#3a424c'
   - target: perso:robot
     baseMap: {fileID: -1093003583264444695, guid: ad74a91a093a07e43988c6c4cc2596e6, type: 3}
     mask: robot
@@ -164,3 +152,45 @@ MonoBehaviour:
     reference: 0.6867
     contrast: 1
     originalHex: '#99abc3'
+  - target: perso:titane
+    baseMap: {fileID: -1093003583264444695, guid: 3a3c270c3d4663e42b9e7ecb1dc8cd09, type: 3}
+    mask: titane
+    reference: 0.4055
+    contrast: 1
+    originalHex: '#d62688'
+  - target: perso:titane
+    baseMap: {fileID: -1093003583264444695, guid: beb0f8e08b4a9ca4ab2b625a5f68bf93, type: 3}
+    mask: titane-head
+    reference: 0.4081
+    contrast: 1
+    originalHex: '#c12d7f'
+  - target: perso:titane
+    baseMap: {fileID: -1093003583264444695, guid: 2f636f815afd48940a1ff539765007ab, type: 3}
+    mask: titane-head-sans-queue
+    reference: 0.4083
+    contrast: 1
+    originalHex: '#c72883'
+  - target: perso:croa
+    baseMap: {fileID: -1093003583264444695, guid: 2054cfc948ff5a442a1269d6c185c2ef, type: 3}
+    mask: croa
+    reference: 0.6014
+    contrast: 1
+    originalHex: '#86b117'
+  - target: perso:croa
+    baseMap: {fileID: -1093003583264444695, guid: d7abf820ff956e14b9b158b52325b48c, type: 3}
+    mask: croa-head
+    reference: 0.5497
+    contrast: 1
+    originalHex: '#7aa413'
+  - target: helm:sentinel
+    baseMap: {fileID: -1093003583264444695, guid: 0896ec150112e704dae9bacf9dc43a4b, type: 3}
+    mask: sentinel-mask
+    reference: 0.4196
+    contrast: 1
+    originalHex: '#6f7070'
+  - target: cost:sentinel
+    baseMap: {fileID: -1093003583264444695, guid: d2aac90085ff57d42a41a2877dbad671, type: 3}
+    mask: sentinel-suit
+    reference: 0.3882
+    contrast: 1
+    originalHex: '#686969'

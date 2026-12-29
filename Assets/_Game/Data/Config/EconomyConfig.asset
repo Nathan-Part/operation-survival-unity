@@ -74,7 +74,7 @@ MonoBehaviour:
     crateGrenades: 3
     crateHeal: 50
     crateMedkits: 2
-    raptorShare: 0.5
+    raptorShare: 0.4
     raptorTargets: 2
     cannonShare: 0.35
     cannonMin: 75

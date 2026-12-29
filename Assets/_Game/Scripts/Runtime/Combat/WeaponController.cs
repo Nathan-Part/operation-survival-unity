@@ -48,6 +48,10 @@ namespace Game.Runtime
         public float EffectiveDmgMult { get; private set; }
         public float EffectiveRecoil { get; private set; }
 
+        // Masque et ensemble (GearRules), posés avant Init : temps de rechargement et dispersion.
+        [NonSerialized] public float reloadMult = 1f, spreadMult = 1f;
+        public float ReloadSeconds => Weapon != null ? Weapon.reload * reloadMult : 0f;
+
         public event Action<int, int> AmmoChanged;
         public event Action<bool> ReloadingChanged;
         public event Action Fired;                                       // chaque coup parti : recul, muzzle flash, kick caméra
@@ -69,7 +73,7 @@ namespace Game.Runtime
             EffectiveDmgMult = UpgradeFormulas.WeaponDamageMult(weapon.dmgMult, levels.damage);
             EffectiveRecoil = UpgradeFormulas.WeaponRecoil(weapon.recoil, levels.recoil);
             baseMag = UpgradeFormulas.WeaponMag(weapon.mag, levels.mag);
-            ammo = new AmmoModel(baseMag, weapon.reload);
+            ammo = new AmmoModel(baseMag, ReloadSeconds);
             Mode = FireModeModel.Default(weapon.id, weapon.semiAuto);
             AmmoChanged?.Invoke(ammo.InMag, ammo.MagSize);
         }
@@ -270,7 +274,7 @@ namespace Game.Runtime
             int pellets = Mathf.Max(1, Weapon.pellets);
             for (int i = 0; i < pellets; i++)
             {
-                Vector2 spread = UnityEngine.Random.insideUnitCircle * (EffectiveRecoil * 0.01f + moveSpread);
+                Vector2 spread = UnityEngine.Random.insideUnitCircle * ((EffectiveRecoil * 0.01f + moveSpread) * spreadMult);
                 Ray ray = aimCamera.ViewportPointToRay(new Vector3(0.5f + spread.x, 0.5f + spread.y, 0f));
                 if (AimCast(ray, out RaycastHit hit))
                 {

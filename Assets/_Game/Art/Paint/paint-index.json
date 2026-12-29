@@ -27,10 +27,10 @@
   {
    "name": "blue-soldier-head",
    "glb": "Assets/_Game/Art/Characters/Heads/blue-soldier-head.glb",
-   "reference": 0.259,
+   "reference": 0.2592,
    "contrast": 1.0,
-   "original": "#3a434d",
-   "textureSha1": "e0a8fe6e9d610171b257fd6d5870487dfdae2f3d"
+   "original": "#3a424c",
+   "textureSha1": "9569adaad51178133056f35f36f32788efb21347"
   },
   {
    "name": "guard-head",
@@ -47,6 +47,62 @@
    "contrast": 1.0,
    "original": "#99abc3",
    "textureSha1": "0ee2f2c3fc880428902efb611d0652edb3decf6b"
+  },
+  {
+   "name": "titane",
+   "glb": "Assets/_Game/Art/Characters/titane.glb",
+   "reference": 0.4055,
+   "contrast": 1.0,
+   "original": "#d62688",
+   "textureSha1": "a9f155664a202957face6df96c7a9a4852c0df67"
+  },
+  {
+   "name": "croa",
+   "glb": "Assets/_Game/Art/Characters/croa.glb",
+   "reference": 0.6014,
+   "contrast": 1.0,
+   "original": "#86b117",
+   "textureSha1": "fd38b50885505e2fd678ed41bb27ba3cb737c2cb"
+  },
+  {
+   "name": "titane-head",
+   "glb": "Assets/_Game/Art/Characters/Heads/titane-head.glb",
+   "reference": 0.4081,
+   "contrast": 1.0,
+   "original": "#c12d7f",
+   "textureSha1": "7c45e0f6ecbdd3434fb8877bf1ae9640ffbcaf83"
+  },
+  {
+   "name": "titane-head-sans-queue",
+   "glb": "Assets/_Game/Art/Characters/Heads/titane-head-sans-queue.glb",
+   "reference": 0.4083,
+   "contrast": 1.0,
+   "original": "#c72883",
+   "textureSha1": "115bd633e4aa006e882de3a3b9e13afbdbcd13cc"
+  },
+  {
+   "name": "croa-head",
+   "glb": "Assets/_Game/Art/Characters/Heads/croa-head.glb",
+   "reference": 0.5497,
+   "contrast": 1.0,
+   "original": "#7aa413",
+   "textureSha1": "5a6be5698a27130db97cc8270687ff2a030eb2b8"
+  },
+  {
+   "name": "sentinel-suit",
+   "glb": "Assets/_Game/Art/Suits/sentinel-suit.glb",
+   "reference": 0.3882,
+   "contrast": 1.0,
+   "original": "#686969",
+   "textureSha1": "561ee5a02db861e503755d908bb180b79e9aeb29"
+  },
+  {
+   "name": "sentinel-mask",
+   "glb": "Assets/_Game/Art/Accessories/sentinel-mask.glb",
+   "reference": 0.4196,
+   "contrast": 1.0,
+   "original": "#6f7070",
+   "textureSha1": "3ba5876a5bab5157c0a63c7180c6f5d86b5c8c10"
   },
   {
    "name": "aeterna-c1",

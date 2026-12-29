@@ -194,6 +194,7 @@
 
 .shop-wname-row {
     flex-direction: row;
+    flex-wrap: wrap; /* nom long : la rareté passe dessous */
     align-items: center;
     margin-top: 4px;
 }

@@ -32,6 +32,7 @@ namespace Game.Runtime
         public float incomingMult = 1f;      // killstreak ×0.5, kevlar ×0.7, difficulté (posé par les autres systèmes)
         [NonSerialized] public bool invincible; // mode développeur
         [NonSerialized] public float petGuard = 1f; // familier Rempart à côté : la meilleure des deux protections compte
+        [NonSerialized] public float resistance; // personnage et tenue : part des dégâts en moins, en plus des protections
         public bool hardcore;                // posé au Lot 7 (gèle régén PV + bouclier)
 
         public event Action<float, float> HealthChanged;
@@ -41,10 +42,11 @@ namespace Game.Runtime
         public event Action<float> HealthLost;            // PV réellement perdus (hors bouclier et dernier souffle, web dmgThisWave)
         public event Action SecondWind;                   // « dernier souffle » : flash de soin HUD
 
-        public void Init(CharacterData character, MovementConfig movement, int healthUpgradeLevel = 0, int regenUpgradeLevel = 0)
+        public void Init(CharacterData character, MovementConfig movement, int healthUpgradeLevel = 0, int regenUpgradeLevel = 0,
+            float bonusHealth = 0f, float bonusRegen = 0f)
         {
-            MaxHealth = StatFormulas.MaxHealth(character.baseHealth, healthUpgradeLevel, 0f);
-            regenRate = StatFormulas.RegenRate(character.baseRegen, regenUpgradeLevel, 0f);
+            MaxHealth = StatFormulas.MaxHealth(character.baseHealth, healthUpgradeLevel, bonusHealth);
+            regenRate = StatFormulas.RegenRate(character.baseRegen, regenUpgradeLevel, bonusRegen);
             Health = MaxHealth;
             secondWindRemaining = movement.secondWindUsesPerRun;
             secondWindInvulnSeconds = movement.secondWindInvulnSeconds;
@@ -75,7 +77,7 @@ namespace Game.Runtime
             float now = timeSource();
             if (amount <= 0f || Health <= 0f || now < invulnerableUntil) return;
             lastDamageTime = now;
-            amount *= Mathf.Min(incomingMult, petGuard);                                   // web: kevlar/ks/difficulté
+            amount *= Mathf.Min(incomingMult, petGuard) * (1f - resistance);                                   // web: kevlar/ks/difficulté
             if (shield != null) { shield.NoteDamage(now); amount = shield.Absorb(amount); }
             if (amount <= 0f) { HealthChanged?.Invoke(Health, MaxHealth); return; } // tout absorbé
             Health -= amount;

@@ -15,6 +15,7 @@ namespace Game.Runtime
         Vector3 slideDirection, center;
         float height;
         float speedMult = 1f;
+        [NonSerialized] public float jumpMult = 1f; // personnage : vitesse initiale du saut
 
         Vector2 moveInput;
         bool wantsRun;
@@ -135,7 +136,7 @@ namespace Game.Runtime
                     isAirborne = false;
                 }
                 verticalVelocity = -2f; // colle au sol (stepDownSnap approximé par le CharacterController)
-                if (jumpRequested && !IsLow) verticalVelocity = config.jumpSpeed;
+                if (jumpRequested && !IsLow) verticalVelocity = config.jumpSpeed * jumpMult;
             }
             else
             {

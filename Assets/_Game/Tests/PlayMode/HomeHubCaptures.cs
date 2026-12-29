@@ -28,7 +28,7 @@ namespace Game.Runtime.PlayTests
         }
 
         [UnityTest, Timeout(300000)]
-        public IEnumerator Home([Values("utopia-1920-aeterna-blue-soldier", "utopia-2400-raptor-robot", "orion-1920-ember-robot", "urban-1920-raptor-guard", "utopia-1920-default-blue-soldier-ecrans")] string shot)
+        public IEnumerator Home([Values("utopia-1920-aeterna-blue-soldier", "utopia-2400-raptor-robot", "orion-1920-ember-robot", "urban-1920-raptor-titane", "utopia-1920-default-blue-soldier-ecrans")] string shot)
         {
             Assert.IsNotNull(MetaProgress.PathOverride);
             Directory.CreateDirectory(Out);
@@ -36,7 +36,7 @@ namespace Game.Runtime.PlayTests
             int width = int.Parse(part[1]);
             string character = part[3] == "blue" ? "perso:blue-soldier" : "perso:" + part[3];
             var save = new SaveData { money = 1240, selectedCharacterId = character, selectedWeapon = part[2], bestWave = 7, bestCombo = 23 };
-            foreach (var c in new[] { "perso:robot", "perso:guard" }) save.ownedCharacters.Add(c);
+            foreach (var c in new[] { "perso:robot", "perso:titane" }) save.ownedCharacters.Add(c);
             foreach (var w in new[] { "aeterna", "raptor", "ember" }) save.ownedWeapons.Add(w);
             save.settings.mapId = part[0];
             save.leaderboard.Add(new LeaderboardEntry { score = 15300, wave = 7, kills = 88, headshots = 20, accuracy = 0.42f, date = "2026-12-01" });

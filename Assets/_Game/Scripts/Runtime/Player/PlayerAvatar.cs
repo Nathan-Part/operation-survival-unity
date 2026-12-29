@@ -12,6 +12,7 @@ namespace Game.Runtime
         PlayerMotor motor;
         AnimationLibrary library;
         MotionClip slide, walkBack, strafeLeft, strafeRight, airborne;
+        CharacterData character;
         string special;
         AnimRole current = AnimRole.Idle;
         bool dying;
@@ -25,10 +26,12 @@ namespace Game.Runtime
             CharacterData character = null, AccessoryData costume = null)
         {
             this.motor = motor;
+            this.character = character;
             if (modelPrefab == null) return;
 
             visual = SuitedModel.Spawn(modelPrefab, character, costume, transform);
             if (character != null) Painter?.Invoke(visual, character.id);
+            SuitedModel.PaintGear(visual, null, costume, null, character, Painter);
             visual.transform.localPosition = Vector3.zero; // pivot GLB aux pieds (hypothèse — corrigée ci-dessous si fausse)
             visual.transform.localRotation = Quaternion.identity;
 
@@ -131,8 +134,9 @@ namespace Game.Runtime
         public GameObject AttachHelmet(AccessoryData helmet)
         {
             if (visual == null || helmet == null || helmet.modelPrefab == null) return null;
-            var go = HeadAccessory.Attach(visual.transform, helmet.modelPrefab, helmet.fitScale, helmet.fitOffset);
-            if (go == null) Debug.LogWarning($"PlayerAvatar: tête introuvable — '{helmet.id}' non attaché.");
+            var go = SuitedModel.AttachMask(visual.transform, helmet, character);
+            if (go != null) SuitedModel.PaintGear(null, go, null, helmet, character, Painter);
+            else Debug.LogWarning($"PlayerAvatar: tête introuvable — '{helmet.id}' non attaché.");
             return go;
         }
 

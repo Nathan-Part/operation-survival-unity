@@ -9,7 +9,7 @@ CAP = ROOT / "work/cap/accueil"
 rows = [
     [("Image choisie", ROOT / "work/futur/hub/accueil-valide.png"), ("Dans le jeu (16:9, Aeterna C1)", CAP / "utopia-1920-aeterna-blue-soldier.png")],
     [("Téléphone 20:9, Raptor X5", CAP / "utopia-2400-raptor-robot.png")],
-    [("Orion, Ember-6", CAP / "orion-1920-ember-robot.png"), ("Arène urbaine, Raptor X5", CAP / "urban-1920-raptor-guard.png")],
+    [("Orion, Ember-6", CAP / "orion-1920-ember-robot.png"), ("Arène urbaine, Raptor X5", CAP / "urban-1920-raptor-titane.png")],
     [("Quêtes", CAP / "ecran-quests.png"), ("Succès", CAP / "ecran-achievements.png"), ("Classement", CAP / "ecran-scores.png")],
 ]
 strips = []

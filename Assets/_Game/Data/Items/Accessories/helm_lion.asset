@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d037f587e43380479326ac6ff7a126c, type: 3}
+  m_Name: helm_lion
+  m_EditorClassIdentifier: Game.Data::Game.Data.AccessoryData
+  id: helm:lion
+  displayName: Lion d'Or
+  accessoryType: 0
+  price: 1800
+  rarity: 3
+  desc: "La crini\xE8re du roi."
+  bonuses: []
+  image: {fileID: 21300000, guid: 8354bfcb545f81640933fc8bbb0f2938, type: 3}
+  modelPrefab: {fileID: 3591916445023146618, guid: d22b300a6b4ca204a8d6a29d81655bce, type: 3}
+  fitScale: 1
+  fitOffset: {x: 0, y: 0, z: 0}
+  coversHead: 1

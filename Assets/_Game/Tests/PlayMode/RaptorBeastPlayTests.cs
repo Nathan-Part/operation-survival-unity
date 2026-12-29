@@ -166,7 +166,7 @@ namespace Game.Runtime.PlayTests
             int full = enemy.Health;
             yield return Tap(Key.X);
             yield return new WaitForSeconds(0.5f);
-            Assert.AreEqual(full - Mathf.CeilToInt(full * StreakRules.Power.raptorShare), enemy.Health, 1, "une morsure = la moitié d'un ennemi de base");
+            Assert.AreEqual(full - Mathf.CeilToInt(full * StreakRules.Power.raptorShare), enemy.Health, 1, "une morsure = 40 % d'un ennemi de base");
             weapon.enabled = true;
             health.TakeDamage(80f, enemy.transform.position); // le bouclier en absorbe une partie
             Assert.Less(health.Health, hp, "le cavalier reste vulnérable");

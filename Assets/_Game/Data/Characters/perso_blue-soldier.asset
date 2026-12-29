@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: perso_blue-soldier
   m_EditorClassIdentifier: Game.Data::Game.Data.CharacterData
   id: perso:blue-soldier
-  displayName: Blue-Soldier
+  displayName: Lone Soldier
   price: 0
   rarity: 0
-  desc: "Soldat d'\xE9lite polyvalent. Fiable au feu comme \xE0 la man\u0153uvre."
+  desc: "Soldat polyvalent, sans point faible. Fiable au feu comme \xE0 la man\u0153uvre."
   baseHealth: 100
   baseRegen: 10
   baseSpeed: 1
@@ -32,4 +32,5 @@ MonoBehaviour:
     desc: "\xC0 l'aise dans toutes les situations."
   modelPrefab: {fileID: 8771091787928289351, guid: f2e48d4d61522a94393e740759f5a4b0, type: 3}
   headModel: {fileID: -7926712668835955520, guid: 60071295c87c14d48b004c4a2eb827f6, type: 3}
+  maskedHeadModel: {fileID: 0}
   icon: {fileID: 0}

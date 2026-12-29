@@ -35,7 +35,7 @@ namespace Game.Runtime
         Label danceCounter;
 
         Button accBuyButton, accEquipButton;
-        Label accEquippedBadge, accItemName;
+        Label accEquippedBadge, accItemName, accStats, accSet;
 
         string activeSlot = "helmet"; // "helmet" | "costume" | "dance" — parité web shopAccSlot
         // web: shopAccPreview = {helmet:null, costume:null} (main.js:220) — aperçus indépendants par slot.
@@ -70,6 +70,13 @@ namespace Game.Runtime
             accEquippedBadge = content.Q<Label>("shop-acc-equipped-badge");
             accItemName = content.Q<Label>("shop-acc-name");
 
+            // Vrais effets en partie de l'article regardé, puis bonus quand masque et costume vont ensemble.
+            accStats = GearLabel("shop-acc-stats");
+            accSet = GearLabel("shop-acc-set");
+            var buybar = accItemName.parent;
+            buybar.Insert(buybar.IndexOf(accItemName) + 1, accStats);
+            buybar.Insert(buybar.IndexOf(accStats) + 1, accSet);
+
             // Grille en flex-wrap façon grille (le ScrollView reste vertical, un seul réglage — pas de
             // classe USS dédiée par grille, comportement identique masque/costume/danses).
             ShopTiles.SetupWrap(accGrid);
@@ -94,6 +101,32 @@ namespace Game.Runtime
             };
 
             Render();
+        }
+
+        static Label GearLabel(string name)
+        {
+            var label = new Label { name = name };
+            label.AddToClassList("buybar-detail");
+            label.style.whiteSpace = WhiteSpace.Normal;
+            return label;
+        }
+
+        void RenderGear(SaveData save, AccessoryData focus)
+        {
+            var config = GearCatalog.Config;
+            var item = GearRules.Item(config, focus.id);
+            var set = GearRules.SetOf(config, focus.id);
+            accStats.text = item != null ? string.Join("  ·  ", GearRules.Lines(item.stats)) : "";
+            accStats.style.display = accStats.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            accSet.style.display = set != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (set == null) return;
+            bool mask = focus.accessoryType == AccessoryType.Helmet;
+            save.equipped.TryGetValue(mask ? "costume" : "helmet", out string other);
+            bool complete = other == (mask ? set.costume : set.helmet);
+            string bonus = string.Join(", ", GearRules.Lines(set.stats));
+            accSet.text = complete ? $"✓ ENSEMBLE {set.displayName.ToUpperInvariant()} : {bonus}"
+                : $"ENSEMBLE {set.displayName.ToUpperInvariant()} : {bonus} avec {(mask ? "le costume" : "le masque")} assorti";
+            accSet.style.color = complete ? new Color(0.09f, 0.5f, 0.26f) : new Color(0.42f, 0.25f, 0.85f);
         }
 
         void WireSubTab(string key, string uxmlSuffix)
@@ -162,19 +195,22 @@ namespace Game.Runtime
                 bool active = focus != null && candidate.id == focus.id;
 
                 var captured = candidate;
-                accGrid.Add(ShopTiles.Build(new ShopTiles.Cell
+                var tile = ShopTiles.Build(new ShopTiles.Cell
                 {
                     Icon = candidate.ResolveIcon(db.placeholders),
                     Fallback = type == AccessoryType.Helmet ? Game.Runtime.UI.Tactical.TacticalIconType.Person
                                                             : Game.Runtime.UI.Tactical.TacticalIconType.Cube,
                     Rarity = candidate.rarity, Name = candidate.displayName,
+                    Detail = string.Join("\n", GearRules.Lines(GearRules.Item(GearCatalog.Config, candidate.id)?.stats)),
                     Selected = active, Owned = owned, Equipped = candidate.id == equippedId,
                 }, () =>
                 {
                     preview[captured.accessoryType] = captured.id;
                     TryOn(captured);
                     Render();
-                }));
+                });
+                tile.name = candidate.id;
+                accGrid.Add(tile);
             }
 
             RenderAccessoryBuyBar(save, focus, equippedId);
@@ -210,6 +246,7 @@ namespace Game.Runtime
             bool equipped = equippedId == focus.id;
 
             if (accItemName != null) accItemName.text = focus.displayName.ToUpperInvariant();
+            RenderGear(save, focus);
             accEquippedBadge.style.display = equipped ? DisplayStyle.Flex : DisplayStyle.None;
             accEquipButton.style.display = (owned && !equipped) ? DisplayStyle.Flex : DisplayStyle.None;
             accBuyButton.style.display = owned ? DisplayStyle.None : DisplayStyle.Flex;

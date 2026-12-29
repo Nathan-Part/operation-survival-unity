@@ -7,8 +7,8 @@ namespace Game.Runtime.Tests
 {
     public class SuitedModelTests
     {
-        static readonly string[] Heroes = { "blue-soldier", "guard", "robot" };
-        static readonly string[] Suits = { "insect-viber-suit", "skeleton-ram-suit" };
+        static readonly string[] Heroes = { "blue-soldier", "robot", "titane", "croa" };
+        static readonly string[] Suits = { "insect-viber-suit", "skeleton-ram-suit", "akemi-suit", "lion-suit", "requin-suit", "tele-suit", "chevalier-suit", "camo-suit", "abysse-suit", "garde-suit", "sentinel-suit" };
 
         static GameObject Load(string path) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Art/{path}.glb");
 
@@ -35,6 +35,38 @@ namespace Game.Runtime.Tests
                 Assert.IsNotNull(PlayerAvatar.FindHandBone(go.transform), "main droite absente : arme non tenue");
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        static bool Hidden(Transform t) => System.Array.TrueForAll(t.GetComponentsInChildren<Renderer>(true), r => !r.enabled);
+        static Transform Named(GameObject go, string name) => System.Array.Find(go.GetComponentsInChildren<Transform>(true), t => t.name == name);
+
+        /// Masque fermé : plus de tête dessous. Masque ouvert : la tête reste, sans queue de cheval pour Titane.
+        [Test]
+        public void Mask_HidesTheHeroHead_OnlyWhenItIsClosed()
+        {
+            var db = AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            var suit = System.Array.Find(db.accessories, a => a.id == "cost:lion");
+            foreach (var hero in db.characters)
+                foreach (var mask in System.Array.FindAll(db.accessories, a => a.accessoryType == AccessoryType.Helmet && a.modelPrefab != null))
+                {
+                    var worn = SuitedModel.Spawn(hero.modelPrefab, hero, suit, null);
+                    var bare = SuitedModel.Spawn(hero.modelPrefab, hero, null, null);
+                    try
+                    {
+                        string label = hero.id + " / " + mask.id;
+                        SuitedModel.AttachMask(worn.transform, mask, hero);
+                        var onBody = SuitedModel.AttachMask(bare.transform, mask, hero);
+                        bool other = !mask.coversHead && hero.maskedHeadModel != null;
+                        Assert.AreEqual(mask.coversHead || other, Hidden(Named(worn, SuitedModel.HeadName)), label);
+                        Assert.AreEqual(other, Named(worn, SuitedModel.MaskedHeadName) != null, label);
+                        Assert.AreEqual(mask.coversHead ? MaskedHead.CoveredScale : MaskedHead.Scale, onBody.GetComponent<MaskedHead>().headScale, label);
+                        // Le masque garde la même taille une fois la tête réduite.
+                        float expected = HeadAccessory.Attach(bare.transform, mask.modelPrefab, mask.fitScale, mask.fitOffset).transform.localScale.x * MaskedHead.Scale;
+                        Assert.AreEqual(expected, onBody.transform.localScale.x * onBody.GetComponent<MaskedHead>().headScale, 1e-3f, label);
+                    }
+                    finally { Object.DestroyImmediate(worn); Object.DestroyImmediate(bare); }
+                }
+            Assert.IsTrue(System.Array.Exists(db.characters, c => c.id == "perso:titane" && c.maskedHeadModel != null));
         }
 
         [Test]

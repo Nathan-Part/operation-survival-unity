@@ -50,12 +50,41 @@ namespace Game.Data.Save
                 if (save.daily.contracts == null) save.daily.contracts = new List<SaveContract>();
                 if (!save.ownedWeapons.Contains("knife")) save.ownedWeapons.Add("knife");       // web #50
                 if (!save.consumables.ContainsKey("medkit")) save.consumables["medkit"] = 3;    // web #178
+                MoveSentinelToOutfit(save);
                 return save;
             }
             catch (JsonException)
             {
                 return new SaveData();
             }
+        }
+
+        public const string FormerSentinel = "perso:guard", SentinelHelmet = "helm:sentinel", SentinelCostume = "cost:sentinel", DefaultHero = "perso:blue-soldier";
+
+        /// Sentinel était un personnage, c'est maintenant une tenue : qui l'avait acheté reçoit le masque et le costume,
+        /// dans la couleur achetée. S'il était choisi, Lone Soldier les porte.
+        static void MoveSentinelToOutfit(SaveData save)
+        {
+            if (save.ownedCharacters == null) save.ownedCharacters = new List<string>();
+            if (save.ownedAccessories == null) save.ownedAccessories = new SaveData().ownedAccessories;
+            if (save.equipped == null) save.equipped = new SaveData().equipped;
+            bool owned = save.ownedCharacters.RemoveAll(id => id == FormerSentinel) > 0;
+            if (!save.ownedCharacters.Contains(DefaultHero)) save.ownedCharacters.Insert(0, DefaultHero);
+            bool selected = save.selectedCharacterId == FormerSentinel;
+            if (selected) save.selectedCharacterId = DefaultHero;
+            if (!owned) return;
+
+            foreach (var id in new[] { SentinelHelmet, SentinelCostume })
+            {
+                if (!save.ownedAccessories.Contains(id)) save.ownedAccessories.Add(id);
+                if (save.ownedPaints.TryGetValue(FormerSentinel, out var paints) && paints != null) save.ownedPaints[id] = new List<string>(paints);
+                if (save.selectedPaints.TryGetValue(FormerSentinel, out string paint)) save.selectedPaints[id] = paint;
+            }
+            save.ownedPaints.Remove(FormerSentinel);
+            save.selectedPaints.Remove(FormerSentinel);
+            if (!selected) return;
+            save.equipped["helmet"] = SentinelHelmet;
+            save.equipped["costume"] = SentinelCostume;
         }
 
         public static string ToJson(SaveData save) => JsonConvert.SerializeObject(save);

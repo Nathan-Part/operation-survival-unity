@@ -35,7 +35,7 @@ namespace Game.Runtime.Tests
             Assert.AreEqual((4f, 400, 8f), (p.strikeShare, p.strikeMin, p.strikeRadius));
             Assert.AreEqual((0.3f, 30, 250f), (p.petShare, p.petMin, p.petHealth));
             Assert.AreEqual((250, 3, 50f, 2), (p.crateMoney, p.crateGrenades, p.crateHeal, p.crateMedkits));
-            Assert.AreEqual((0.5f, 2), (p.raptorShare, p.raptorTargets));
+            Assert.AreEqual((0.4f, 2), (p.raptorShare, p.raptorTargets));
             Assert.AreEqual((0.35f, 75, 1f, 140, 500f), (p.cannonShare, p.cannonMin, p.punchShare, p.punchMin, p.robotArmour));
         }
 
@@ -65,7 +65,7 @@ namespace Game.Runtime.Tests
             Assert.AreEqual(ordinary, StreakRules.Damage(Enemy("tank", wave), 1f), 1);
             var boss = Enemy("boss", wave);
             Assert.AreEqual(ordinary * 0.5f, StreakRules.Damage(boss, 1f), 1);
-            Assert.AreEqual(32, Mathf.Ceil((float)boss.MaxHealth / StreakRules.Damage(boss, 0.5f)), 1, "morsures de raptor pour le Boss");
+            Assert.AreEqual(40, Mathf.Ceil((float)boss.MaxHealth / StreakRules.Damage(boss, Economy.streakPower.raptorShare)), 1, "morsures de raptor pour le Boss");
         }
     }
 }

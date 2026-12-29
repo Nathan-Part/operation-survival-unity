@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a4945c7edbd9a04a8d8ab3a0c01d9de, type: 3}
+  m_Name: perso_croa
+  m_EditorClassIdentifier: Game.Data::Game.Data.CharacterData
+  id: perso:croa
+  displayName: "Commando Cro\xE2"
+  price: 1800
+  rarity: 1
+  desc: 'Rapide et bondissant. Fragile : il vaut mieux ne pas se faire toucher.'
+  baseHealth: 85
+  baseRegen: 10
+  baseSpeed: 1.15
+  skills: []
+  modelPrefab: {fileID: 8771091787928289351, guid: 2054cfc948ff5a442a1269d6c185c2ef, type: 3}
+  headModel: {fileID: -7926712668835955520, guid: d7abf820ff956e14b9b158b52325b48c, type: 3}
+  maskedHeadModel: {fileID: 0}
+  icon: {fileID: 0}

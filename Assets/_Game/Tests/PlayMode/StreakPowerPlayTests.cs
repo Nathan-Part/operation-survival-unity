@@ -173,7 +173,7 @@ namespace Game.Runtime.PlayTests
             yield return Feed(new System.Func<Vector3>[] { () => root.position + root.forward * 1.9f + root.right * 0.7f, () => root.position + root.forward * 1.9f - root.right * 0.7f }, () => !ride.IsRiding);
             Press();
             Note($"raptor : {kills} éliminations à la morsure seule");
-            Assert.That(kills, Is.InRange(20, 30));
+            Assert.That(kills, Is.InRange(16, 20)); // 40 % : trois morsures par ennemi (deux à 50 %, soit 28)
         }
 
         [UnityTest, Timeout(240000)]

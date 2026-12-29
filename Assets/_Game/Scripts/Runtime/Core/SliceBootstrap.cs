@@ -55,8 +55,18 @@ namespace Game.Runtime
             bool training = LaunchParams.Training; LaunchParams.Reset();
 
             int UpgLevel(string key) => save.playerUpgrades.TryGetValue(key, out int lvl) ? lvl : 0;
-            motor.Init(db.movementConfig, StatFormulas.SpeedMult(character.baseSpeed, UpgLevel("speed"), 0f));
-            health.Init(character, db.movementConfig, UpgLevel("health"), UpgLevel("regen"));
+            // Personnage + masque + costume + ensemble : chiffres dans Resources/GearConfig.
+            save.equipped.TryGetValue("helmet", out string helmetId);
+            save.equipped.TryGetValue("costume", out string costumeId);
+            var helmet = System.Array.Find(db.accessories, a => a != null && a.id == helmetId);
+            var costume = System.Array.Find(db.accessories, a => a != null && a.id == costumeId);
+            var gear = GearRules.Total(GearCatalog.Config, character.id, helmetId, costumeId);
+            motor.Init(db.movementConfig, StatFormulas.SpeedMult(character.baseSpeed, UpgLevel("speed"), gear.speed));
+            motor.jumpMult = GearRules.JumpMult(gear.jump);
+            health.Init(character, db.movementConfig, UpgLevel("health"), UpgLevel("regen"), gear.health, gear.regen);
+            health.resistance = gear.resistance;
+            weapon.reloadMult = 1f - gear.reload;
+            weapon.spreadMult = 1f - gear.precision;
             health.shield = new ShieldModel();
             health.hardcore = hardcore; // web: aucune régén PV/bouclier en hardcore
             if (hardcore) health.DisableSecondWind(); // web: pas de dernier souffle en hardcore
@@ -90,13 +100,11 @@ namespace Game.Runtime
             var avatar = motor.gameObject.AddComponent<PlayerAvatar>();
             System.Action<GameObject, string> paint = (model, id) => ModelPainter.Apply(model, db, meta.Data, id); // couleurs de la boutique
             avatar.Painter = paint;
-            save.equipped.TryGetValue("helmet", out string helmetId);
-            save.equipped.TryGetValue("costume", out string costumeId);
             avatar.Init(context.ResolveCharacterModel(character), db.animationLibrary, motor,
                 weaponData.ResolveWorldModel(db.placeholders), weaponData,
-                character, System.Array.Find(db.accessories, a => a != null && a.id == costumeId));
-            weapon.ReloadingChanged += r => { if (r) avatar.PlayReload(weapon.Weapon != null ? weapon.Weapon.reload : 0f); else avatar.StopReload(); };
-            avatar.AttachHelmet(System.Array.Find(db.accessories, a => a != null && a.id == helmetId));
+                character, costume);
+            weapon.ReloadingChanged += r => { if (r) avatar.PlayReload(weapon.ReloadSeconds); else avatar.StopReload(); };
+            avatar.AttachHelmet(helmet);
 
             // Vue 1ʳᵉ/3ᵉ personne (V) + visée (Q) + séquence de mort
             var view = motor.gameObject.AddComponent<PlayerViewController>();

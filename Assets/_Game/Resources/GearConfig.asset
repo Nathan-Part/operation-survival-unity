@@ -1,0 +1,529 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ddb887ef6374d938ae0cf1e56dee1c0, type: 3}
+  m_Name: GearConfig
+  m_EditorClassIdentifier: Game.Data::Game.Data.GearConfig
+  maxResistance: 0.3
+  maxReload: 0.25
+  maxPrecision: 0.3
+  heroes:
+  - id: perso:blue-soldier
+    displayName: "Lone Soldier"
+    desc: "Soldat polyvalent, sans point faible. Fiable au feu comme \u00e0 la man\u0153uvre."
+    price: 0
+    rarity: 0
+    file: 
+    health: 100
+    regen: 10
+    speed: 1
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: perso:robot
+    displayName: "Cyborg"
+    desc: "Corps renforc\u00e9 qui se r\u00e9pare seul : plus de vie et de r\u00e9g\u00e9n\u00e9ration."
+    price: 3000
+    rarity: 2
+    file: 
+    health: 140
+    regen: 15
+    speed: 1
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: perso:titane
+    displayName: "Titane"
+    desc: "Encaisse mieux que les autres, mais se d\u00e9place un peu moins vite."
+    price: 2200
+    rarity: 2
+    file: titane
+    health: 120
+    regen: 10
+    speed: 0.92
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0.15
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: perso:croa
+    displayName: "Commando Cro\u00e2"
+    desc: "Rapide et bondissant. Fragile : il vaut mieux ne pas se faire toucher."
+    price: 1800
+    rarity: 1
+    file: croa
+    health: 85
+    regen: 10
+    speed: 1.15
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0.25
+      reload: 0
+      precision: 0
+  helmets:
+  - id: helm:insect
+    displayName: "Insecto\u00efde"
+    desc: ""
+    price: 400
+    rarity: 1
+    file: 
+    coversHead: 0
+    stats:
+      health: 0
+      regen: 1
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0.04
+  - id: helm:skull-soldier
+    displayName: "Cr\u00e2ne Soldat"
+    desc: ""
+    price: 800
+    rarity: 2
+    file: 
+    coversHead: 0
+    stats:
+      health: 0
+      regen: 1
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.06
+      precision: 0
+  - id: helm:skull-ram
+    displayName: "Cr\u00e2ne B\u00e9lier"
+    desc: ""
+    price: 1500
+    rarity: 3
+    file: 
+    coversHead: 0
+    stats:
+      health: 0
+      regen: 2
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.08
+      precision: 0.08
+  - id: helm:sentinel
+    displayName: "Casque Sentinel"
+    desc: "Le casque du garde lourd."
+    price: 600
+    rarity: 1
+    file: sentinel
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.05
+      precision: 0.05
+  - id: helm:tele
+    displayName: "T\u00e9l\u00e9 R\u00e9tro"
+    desc: "Un \u00e9cran cathodique vis\u00e9 sur les \u00e9paules."
+    price: 700
+    rarity: 1
+    file: tele
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0.08
+  - id: helm:requin
+    displayName: "Masque Requin"
+    desc: "La gueule grande ouverte, toujours pr\u00eate \u00e0 mordre."
+    price: 900
+    rarity: 2
+    file: requin
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 1
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.08
+      precision: 0
+  - id: helm:abysse
+    displayName: "Casque des Abysses"
+    desc: "Fait pour respirer l\u00e0 o\u00f9 personne ne descend."
+    price: 1000
+    rarity: 2
+    file: abysse
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 3
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.04
+      precision: 0
+  - id: helm:akemi
+    displayName: "Masque Akemi"
+    desc: "Regard fixe et tir pr\u00e9cis."
+    price: 1200
+    rarity: 2
+    file: akemi
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.04
+      precision: 0.1
+  - id: helm:chevalier
+    displayName: "Heaume Acier"
+    desc: "Une fente noire, rien d'autre \u00e0 lire."
+    price: 1300
+    rarity: 2
+    file: chevalier
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 3
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0.04
+  - id: helm:lion
+    displayName: "Lion d'Or"
+    desc: "La crini\u00e8re du roi."
+    price: 1800
+    rarity: 3
+    file: lion
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 2
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.08
+      precision: 0.04
+  - id: helm:garde
+    displayName: "Masque du Soleil"
+    desc: "Un visage d'or qui ne cligne jamais."
+    price: 1800
+    rarity: 3
+    file: garde
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 2
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0.1
+  costumes:
+  - id: cost:camo
+    displayName: "Camo Urbain"
+    desc: "Tenue de base : un peu de vie en plus."
+    price: 200
+    rarity: 0
+    file: camo
+    coversHead: 0
+    stats:
+      health: 5
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:insect
+    displayName: "Carapace Insecte"
+    desc: ""
+    price: 700
+    rarity: 2
+    file: 
+    coversHead: 0
+    stats:
+      health: 5
+      regen: 0
+      speed: 0.05
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:bone
+    displayName: "Armure Ossuaire"
+    desc: ""
+    price: 1400
+    rarity: 3
+    file: 
+    coversHead: 0
+    stats:
+      health: 15
+      regen: 0
+      speed: 0
+      resistance: 0.06
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:tele
+    displayName: "Tenue R\u00e9tro"
+    desc: "Assortie \u00e0 la T\u00e9l\u00e9 R\u00e9tro."
+    price: 800
+    rarity: 1
+    file: tele
+    coversHead: 0
+    stats:
+      health: 10
+      regen: 0
+      speed: 0
+      resistance: 0.03
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:sentinel
+    displayName: "Blindage Sentinel"
+    desc: "Le blindage du garde lourd."
+    price: 900
+    rarity: 1
+    file: sentinel
+    coversHead: 0
+    stats:
+      health: 10
+      regen: 0
+      speed: 0
+      resistance: 0.05
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:requin
+    displayName: "Tenue Requin"
+    desc: "Glisse entre les balles."
+    price: 1000
+    rarity: 2
+    file: requin
+    coversHead: 0
+    stats:
+      health: 5
+      regen: 0
+      speed: 0.06
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:abysse
+    displayName: "Scaphandre des Abysses"
+    desc: "Tr\u00e8s solide, un peu lourd."
+    price: 1200
+    rarity: 2
+    file: abysse
+    coversHead: 0
+    stats:
+      health: 20
+      regen: 0
+      speed: -0.04
+      resistance: 0.05
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:akemi
+    displayName: "Tenue Akemi"
+    desc: "L\u00e9g\u00e8re, faite pour courir."
+    price: 1300
+    rarity: 2
+    file: akemi
+    coversHead: 0
+    stats:
+      health: 0
+      regen: 0
+      speed: 0.08
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:chevalier
+    displayName: "Armure d'Acier"
+    desc: "De l'acier plein, au prix d'un peu de vitesse."
+    price: 1500
+    rarity: 2
+    file: chevalier
+    coversHead: 0
+    stats:
+      health: 0
+      regen: 0
+      speed: -0.03
+      resistance: 0.1
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:lion
+    displayName: "Armure du Lion d'Or"
+    desc: "L'armure du roi."
+    price: 2000
+    rarity: 3
+    file: lion
+    coversHead: 0
+    stats:
+      health: 15
+      regen: 0
+      speed: 0.04
+      resistance: 0.04
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:garde
+    displayName: "Tenue du Soleil"
+    desc: "L'or des gardes du temple."
+    price: 2000
+    rarity: 3
+    file: garde
+    coversHead: 0
+    stats:
+      health: 10
+      regen: 0
+      speed: 0.05
+      resistance: 0.05
+      jump: 0
+      reload: 0
+      precision: 0
+  sets:
+  - displayName: "Insecte"
+    helmet: helm:insect
+    costume: cost:insect
+    stats:
+      health: 0
+      regen: 0
+      speed: 0.03
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "B\u00e9lier"
+    helmet: helm:skull-ram
+    costume: cost:bone
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0.04
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "Sentinel"
+    helmet: helm:sentinel
+    costume: cost:sentinel
+    stats:
+      health: 10
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "T\u00e9l\u00e9 R\u00e9tro"
+    helmet: helm:tele
+    costume: cost:tele
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0.04
+  - displayName: "Requin"
+    helmet: helm:requin
+    costume: cost:requin
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.05
+      precision: 0
+  - displayName: "Abysses"
+    helmet: helm:abysse
+    costume: cost:abysse
+    stats:
+      health: 0
+      regen: 2
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "Akemi"
+    helmet: helm:akemi
+    costume: cost:akemi
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0.05
+  - displayName: "Chevalier"
+    helmet: helm:chevalier
+    costume: cost:chevalier
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0.04
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "Lion d'Or"
+    helmet: helm:lion
+    costume: cost:lion
+    stats:
+      health: 10
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "Soleil"
+    helmet: helm:garde
+    costume: cost:garde
+    stats:
+      health: 0
+      regen: 2
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
