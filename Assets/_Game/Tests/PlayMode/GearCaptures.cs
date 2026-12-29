@@ -79,12 +79,62 @@ namespace Game.Runtime.PlayTests
             Debug.LogWarning("GearCaptures: aucun lieu dégagé.");
         }
 
-        static void Shot(Transform body, Transform visual, float yaw, float up, string name, float size = 2.25f)
+        /// Tenue d'arme d'un costume épais : 4 héros, 3 tailles d'arme, au repos, en visée, en course, en glissade et au rechargement.
+        [UnityTest, Timeout(900000)]
+        public IEnumerator DivingSuitHold()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            var db = UnityEditor.AssetDatabase.LoadAssetAtPath<GameDatabase>("Assets/_Game/Data/GameDatabase.asset");
+            foreach (var look in new[] { "croa|abysse", "blue-soldier|abysse", "robot|none", "titane|none" })
+            {
+                var part = look.Split('|');
+                yield return PetShopPlayTests.Load("Utopia", GearPlayTests.Dressed("perso:" + part[0], "helm:" + part[1], "cost:abysse"));
+                Object.FindAnyObjectByType<WaveManager>().StopWaves();
+                var motor = Object.FindAnyObjectByType<PlayerMotor>();
+                motor.GetComponent<PlayerInputBridge>().enabled = false;
+                var avatar = Object.FindAnyObjectByType<PlayerAvatar>();
+                var view = Object.FindAnyObjectByType<PlayerViewController>();
+                var visual = avatar.VisualRoot;
+                visual.gameObject.SetActive(true);
+                Stand(motor);
+                foreach (var file in new[] { "ar-15", "specter-p", "phantom-l115" })
+                {
+                    var weapon = db.weapons.First(w => w != null && w.modelPrefab != null && w.modelPrefab.name == file);
+                    avatar.HoldWeapon(weapon.ResolveWorldModel(db.placeholders), weapon);
+                    string name = $"abysse4-{part[0]}-{file}";
+                    void Angles(string pose, params float[] yaws) { foreach (float yaw in yaws) Shot(motor.transform, visual, yaw, 0.1f, $"{name}-{pose}-{yaw:0}", 1.6f, 0.3f); }
+                    yield return new WaitForSeconds(0.8f);
+                    Angles("repos", 0f, 45f, 90f, -45f);
+                    view.enabled = false;
+                    avatar.Holder.AimPoint = () => motor.transform.position + motor.transform.forward * 30f + Vector3.up * 1.4f;
+                    avatar.Holder.Aiming = true;
+                    yield return new WaitForSeconds(0.6f);
+                    Angles("visee", 0f, 45f, 90f, -45f);
+                    avatar.Holder.Aiming = false;
+                    yield return new WaitForSeconds(0.4f);
+                    avatar.PlayReload(2f);
+                    yield return new WaitForSeconds(0.34f); Angles("recharge-a", -20f, 60f);
+                    yield return new WaitForSeconds(0.5f); Angles("recharge-b", -20f, 60f);
+                    yield return new WaitForSeconds(1.3f);
+                    var place = motor.transform.position;
+                    motor.SetMoveInput(Vector2.up, true);
+                    yield return new WaitForSeconds(0.6f); Angles("course", 0f, 60f);
+                    if (motor.RequestSlide()) { yield return new WaitForSeconds(0.3f); Angles("glissade", -40f, 60f); }
+                    motor.SetMoveInput(Vector2.zero, false);
+                    yield return new WaitForSeconds(0.8f);
+                    var body = motor.GetComponent<CharacterController>();
+                    body.enabled = false; motor.transform.position = place; body.enabled = true;
+                    view.enabled = true;
+                }
+            }
+        }
+
+        static void Shot(Transform body, Transform visual, float yaw, float up, string name, float size = 2.25f, float raise = 0f)
         {
             float feet = visual.position.y;
             var cam = new GameObject("Photo").AddComponent<Camera>();
             cam.CopyFrom(Camera.main); cam.enabled = false; cam.cullingMask = ~0; cam.fieldOfView = 28f; cam.nearClipPlane = 0.05f;
-            Vector3 center = new Vector3(visual.position.x, feet + 0.95f, visual.position.z);
+            Vector3 center = new Vector3(visual.position.x, feet + 0.95f + raise, visual.position.z);
             if (size < 1f) center = visual.GetComponentsInChildren<Transform>(true).First(t => t.name == "Head").position + Vector3.up * 0.05f;
             var direction = Quaternion.Euler(0f, yaw, 0f) * visual.forward;
             cam.transform.position = center + direction * (size / 2f / Mathf.Tan(14f * Mathf.Deg2Rad)) + Vector3.up * up * size * 0.5f;

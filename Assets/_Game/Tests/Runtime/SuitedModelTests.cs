@@ -113,6 +113,48 @@ namespace Game.Runtime.Tests
             Object.DestroyImmediate(bare);
         }
 
+        /// Scaphandre : gants fermés posés exactement sur l'arme, au repos comme en visée. Les autres tenues gardent la prise commune.
+        [Test, Combinatorial]
+        public void DivingSuit_HoldsTheWeaponWithBothHands([ValueSource(nameof(Heroes))] string hero, [Values("pistol", "rifle")] string kind, [Values(0f, 1f)] float aim)
+        {
+            var (character, costume) = Pair(Load($"Characters/Heads/{hero}-head"), Load("Suits/abysse-suit"));
+            costume.rigidNeck = true;
+            var go = SuitedModel.Spawn(Load($"Characters/{hero}"), character, costume, null);
+            var mount = new GameObject("mount").transform;
+            try
+            {
+                float Bone(string a, string b) => Vector3.Distance(Named(go, a).position, Named(go, b).position);
+                var hold = GripHold.Find(go.transform, Bone("RightArm", "RightForeArm") + Bone("RightForeArm", "RightHand"));
+                Assert.IsNotNull(hold, "repères de prise absents");
+                hold.Apply(mount, kind == "pistol", aim, Vector3.forward, Vector3.up, () => new Vector3(0f, 1.4f, 30f), 0.01f, 0.2f, 0f);
+                Assert.Less(Vector3.Distance(Named(go, GripHold.RightName).position, mount.position), 0.005f, "main droite hors de la poignée");
+                var left = mount.InverseTransformPoint(Named(go, GripHold.LeftName).position);
+                var expected = kind == "pistol" ? new Vector3(-0.05f, -0.052f, 0.004f) : new Vector3(0f, 0.01f, 0.2f);
+                Assert.Less(Vector3.Distance(left, expected), 0.01f, "main gauche hors de l'arme");
+                if (aim > 0f) Assert.Less(Vector3.Angle(mount.forward, Vector3.forward), 3f, "canon hors de la cible");
+            }
+            finally { Object.DestroyImmediate(go); Object.DestroyImmediate(mount.gameObject); }
+        }
+
+        [Test]
+        public void OnlyTheDivingSuit_UsesTheGripHold([ValueSource(nameof(Suits))] string suit)
+        {
+            var (character, costume) = Pair(Load("Characters/Heads/croa-head"), Load($"Suits/{suit}"));
+            var go = SuitedModel.Spawn(Load("Characters/croa"), character, costume, null);
+            Assert.AreEqual(suit == "abysse-suit", GripHold.Find(go.transform, 0.45f) != null, suit);
+            Object.DestroyImmediate(go);
+        }
+
+        [Test]
+        public void ReloadPath_LeavesTheWeaponAndComesBack()
+        {
+            Vector3 support = Vector3.forward, magazine = Vector3.zero, belt = Vector3.down;
+            Assert.AreEqual(support, GripHold.ReloadPath(support, magazine, belt, 0f));
+            Assert.Less(Vector3.Distance(magazine, GripHold.ReloadPath(support, magazine, belt, 0.18f)), 0.01f);
+            Assert.Less(Vector3.Distance(belt, GripHold.ReloadPath(support, magazine, belt, 0.45f)), 0.01f);
+            Assert.Less(Vector3.Distance(support, GripHold.ReloadPath(support, magazine, belt, 1f)), 0.001f);
+        }
+
         [Test]
         public void Viewmodel_LongWeaponMovesForward_ShortOneStays()
         {

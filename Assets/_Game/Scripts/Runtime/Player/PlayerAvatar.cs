@@ -105,12 +105,13 @@ namespace Game.Runtime
         /// Rechargement vu de l'extérieur : le buste seul, en la durée de l'arme.
         public void PlayReload(float seconds)
         {
+            if (!dying && !dancing && Holder != null && Holder.PlayReload(seconds)) return;
             var reload = library != null ? library.Motion("reload") : null;
             if (reload == null || driver == null || dying || dancing) return;
             driver.PlayGesture(reload.clip, seconds);
         }
 
-        public void StopReload() { if (driver != null) driver.StopGesture(); }
+        public void StopReload() { if (Holder != null) Holder.StopReload(); if (driver != null) driver.StopGesture(); }
 
         /// Mouvement propre à la situation (en l'air, pas arrière, pas de côté), null = marche et course communes.
         MotionClip Situation()

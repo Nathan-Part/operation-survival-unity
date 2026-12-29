@@ -33,6 +33,7 @@ namespace Game.Runtime
         float underside = -0.005f; // hauteur du dessous du garde-main, repère de l'arme
         Vector3 leftFingers; // direction des doigts dans le repère de la main (prolonge l'avant-bras en pose de repos)
 
+        GripHold grips; // costume épais aux gants fermés : tenue à part
         float free;
         bool inLeft;
         Vector3 rightHold, leftHold;             // arme vue de chaque main pendant la tenue normale
@@ -87,7 +88,18 @@ namespace Game.Runtime
                 leftFingers = leftHand.InverseTransformDirection(leftHand.position - leftForeArm.position).normalized;
             if (twoHanded)
                 armLength = Vector3.Distance(rightArm.position, rightForeArm.position) + Vector3.Distance(rightForeArm.position, rightHand.position);
+            grips = twoHanded ? GripHold.Find(transform, armLength) : null;
         }
+
+        /// Rechargement avec une tenue à prises : la main gauche seule va au chargeur. Faux = jouer le geste commun.
+        public bool PlayReload(float seconds)
+        {
+            if (grips == null) return false;
+            grips.Reload(seconds);
+            return true;
+        }
+
+        public void StopReload() => grips?.StopReload();
 
         static float Inverse(float v) => Mathf.Abs(v) > 1e-5f ? 1f / v : 1f;
 
@@ -153,6 +165,13 @@ namespace Game.Runtime
             if (Weapon == null) return;
             if (Weapon.activeSelf == Stowed) Weapon.SetActive(!Stowed);
             if (Stowed || !twoHanded) return;
+
+            if (grips != null)
+            {
+                aim = Mathf.MoveTowards(aim, Aiming && !grips.Reloading ? 1f : 0f, BlendPerSecond * Time.deltaTime);
+                grips.Apply(Weapon.transform.parent, pistol, Mathf.SmoothStep(0f, 1f, aim), transform.forward, transform.up, AimPoint, underside, foregrip, Time.deltaTime);
+                return;
+            }
 
             if (free <= 0f) inLeft = CarryLeft;
             free = Mathf.MoveTowards(free, FreeArms ? 1f : 0f, FreePerSecond * Time.deltaTime);

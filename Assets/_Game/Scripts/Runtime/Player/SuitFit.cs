@@ -16,8 +16,15 @@ namespace Game.Runtime
         /// Casque rigide porté : verrouille la tête tant qu'il existe.
         [System.NonSerialized] public GameObject rigidHelmet;
 
-        Transform head, chest;
-        Quaternion headRest, chestRest;
+        /// Repère du costume (facultatif) : centre et axe de la collerette, autour desquels tourne un casque vissé.
+        public const string SeatName = "HelmetSeat";
+
+        Transform head, chest, seat, turned;
+        Quaternion headRest, chestRest, helmetRotation;
+        Vector3 helmetPosition;
+
+        /// Orientation du buste dans le monde (identité = pose de repos du modèle, face à +Z).
+        public Quaternion Body => chest.rotation * chestRest;
 
         public static SuitFit Add(GameObject suit, bool rigidNeck, float chestDepth)
         {
@@ -29,7 +36,7 @@ namespace Game.Runtime
                 if (chest == null || torso < 0 || skin.sharedMesh == null) continue;
                 var fit = suit.AddComponent<SuitFit>();
                 var bind = skin.sharedMesh.bindposes;
-                fit.head = skin.bones[head]; fit.chest = chest;
+                fit.head = skin.bones[head]; fit.chest = chest; fit.seat = chest.Find(SeatName);
                 fit.headRest = Quaternion.Inverse(bind[head].inverse.rotation);
                 fit.chestRest = Quaternion.Inverse(bind[torso].inverse.rotation);
                 fit.rigidNeck = rigidNeck; fit.chestDepth = chestDepth;
@@ -47,6 +54,22 @@ namespace Game.Runtime
             Quaternion body = chest.rotation * chestRest;
             head.rotation = body * Limit(Quaternion.Inverse(body) * head.rotation * headRest, locked ? 0f : MaxTilt, locked ? 0f : MaxTurn)
                 * Quaternion.Inverse(headRest);
+        }
+
+        /// Tourne la tête de `degrees` par rapport au buste, avec le poids `weight` : buste de profil en visée, regard sur la cible.
+        /// Casque vissé : il pivote dans sa collerette, sans que l'os bouge.
+        public void TurnHead(float degrees, float weight)
+        {
+            if (rigidNeck && rigidHelmet != null)
+            {
+                var helmet = rigidHelmet.transform;
+                if (turned != helmet) { turned = helmet; helmetPosition = helmet.localPosition; helmetRotation = helmet.localRotation; }
+                helmet.localPosition = helmetPosition; helmet.localRotation = helmetRotation;
+                if (seat != null) helmet.RotateAround(seat.position, seat.up, degrees * weight);
+                return;
+            }
+            if (head != null && weight > 0f)
+                head.rotation = Quaternion.Slerp(head.rotation, Body * Quaternion.AngleAxis(degrees, Vector3.up) * Quaternion.Inverse(headRest), weight);
         }
 
         /// Logique pure : rotation autour de la verticale et inclinaison, limitées séparément.
