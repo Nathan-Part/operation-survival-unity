@@ -36,7 +36,40 @@ namespace Game.Runtime
         string equippedCostumeId, previewCostumeId;
         AccessoryData wornCostume;
 
+        // Arme choisie par le joueur, tenue à l'accueil ; rangée pendant la boutique et les danses.
+        WeaponData heldWeapon;
+        WeaponHolder holder;
+        /// Arme visible dans les mains du héros (null si aucune).
+        public WeaponData HeldWeapon => holder != null && !holder.Stowed && visual.activeInHierarchy ? heldWeapon : null;
+        public GameObject HeldWeaponModel => holder != null ? holder.Weapon : null;
+
         public void Init(GameDatabase database) => db = database;
+
+        /// Le héros est reconstruit : l'arme se cale sur les bras au repos, avant toute animation.
+        public void SetWeapon(WeaponData weapon)
+        {
+            if (heldWeapon == weapon) return;
+            heldWeapon = weapon;
+            var data = db != null ? System.Array.Find(db.characters, c => c != null && c.id == currentCharacterId) : null;
+            if (visual != null && data != null) Respawn(data);
+        }
+
+        void AttachWeapon()
+        {
+            holder = visual != null && heldWeapon != null ? WeaponHolder.Attach(visual, heldWeapon.ResolveWorldModel(db.placeholders), heldWeapon) : null;
+            PaintWeapon();
+            StowWeapon();
+        }
+
+        void PaintWeapon()
+        {
+            if (holder != null && paints != null) ModelPainter.Apply(holder.Weapon, db, paints, heldWeapon.id);
+        }
+
+        void StowWeapon()
+        {
+            if (holder != null) holder.Stowed = framing != Framing.Lobby || driver != null && driver.IsPlayingOneShot;
+        }
 
         /// Masque/ré-affiche le perso courant sans le détruire (vitrine Armes de la boutique,
         /// Phase 5 bis point 8) — l'anim et l'état de sélection survivent au passage d'onglet.
@@ -87,6 +120,7 @@ namespace Game.Runtime
             bool hidden = visual != null && !visual.activeSelf; // vitrine Armes : le perso reste masqué
             if (visual != null) { visual.SetActive(false); Destroy(visual); }
             driver = null;
+            head = face = null;
 
             var model = data.ResolveModel(db.placeholders);
             if (model == null) return; // pas de placeholder configuré : rien à afficher, pas de plantage
@@ -94,8 +128,9 @@ namespace Game.Runtime
             wornCostume = FindAccessory(VisibleCostumeId);
             visual = SpawnAnimatedVisual(data, Vector3.zero, out driver, wornCostume);
             if (previewPaint != null) RefreshPaint();
+            AttachWeapon();
             if (visual != null) PlayLobbyLocomotion();
-            if (visual != null) PlayPose(data.id);
+            if (visual != null && (holder == null || holder.Stowed)) PlayPose(data.id); // bras levés : jamais avec une arme
             RefreshHelmet();
             EnsureShadow();
             if (hidden) SetVisible(false);
@@ -137,7 +172,7 @@ namespace Game.Runtime
         /// Cadrage : le perso se tient au centre du socle peint sur le fond, à une hauteur d'écran voulue.
         /// La place du socle est réglée par carte (LobbyBackdropLibrary). Il suit l'image (« cover ») : le perso reste posé dessus quel que soit le format d'écran.
         const float CharacterHeight = 1.8f;
-        const float LobbyFraction = 0.47f;      // part de la hauteur d'écran occupée par le perso
+        const float LobbyFraction = 0.54f;      // part de la hauteur d'écran occupée par le perso
         const float CharactersFraction = 0.40f; // onglet Personnage : place pour le panneau de stats dessous
         const float FittingFraction = 0.52f;    // essayage (accessoires)
 
@@ -156,6 +191,8 @@ namespace Game.Runtime
             framing = value;
             // Choix du perso : on montre son vrai corps, sinon le costume rend tous les persos identiques.
             RefreshCostume();
+            StowWeapon();
+            if (driver != null && !driver.IsPlayingOneShot) PlayLobbyLocomotion();
         }
 
         // Couleurs de la boutique : celles de la sauvegarde, ou celle en essai sur le perso central.
@@ -167,6 +204,7 @@ namespace Game.Runtime
             paints = save;
             previewPaint = null;
             RefreshPaint();
+            PaintWeapon();
         }
 
         /// Essai d'une couleur (vide = origine), null = retour à la couleur portée.
@@ -184,7 +222,27 @@ namespace Game.Runtime
             ModelPainter.Paint(model, db.paintLibrary, characterId, db.economyConfig.PaintHex(paintId ?? Game.Data.Rules.ShopRules.PaintOf(paints, characterId)));
         }
 
-        void LateUpdate() => PlaceOnPedestal();
+        void LateUpdate()
+        {
+            PlaceOnPedestal();
+            FaceTheCamera();
+        }
+
+        Transform head, face;
+
+        /// Arme en main, la posture de combat regarde de côté : la tête revient vers le joueur, après l'animation.
+        void FaceTheCamera()
+        {
+            if (!HoldsWeapon || holder.Stowed || visual == null) return;
+            if (head == null)
+                foreach (var t in visual.GetComponentsInChildren<Transform>())
+                    if (t.name == "Head" || t.name == "mixamorig:Head") head = t;
+                    else if (t.name == "headfront" || t.name == "mixamorig:headfront") face = t;
+            if (head == null || face == null) return;
+            Vector3 look = Vector3.ProjectOnPlane(face.position - head.position, Vector3.up);
+            float turn = Vector3.SignedAngle(look, transform.forward, Vector3.up);
+            head.rotation = Quaternion.AngleAxis(turn * 0.85f, Vector3.up) * head.rotation;
+        }
 
         void PlaceOnPedestal()
         {
@@ -358,6 +416,7 @@ namespace Game.Runtime
             if (dance == null || dance.animationClip == null) return;
 
             driver.PlayOneShot(dance.animationClip, FadeSeconds, ReturnToLocomotion);
+            StowWeapon();
         }
 
         /// Pose du héros quand il apparaît, puis retour à la marche du lobby. Rien sans clip.
@@ -386,7 +445,13 @@ namespace Game.Runtime
         // web: playLobbyIdle (implicite via previewDance/ShowCharacter) — même repli walk-sinon-idle
         // que ShowCharacter ci-dessus, factorisé ici pour servir à la fois de callback de fin naturelle
         // (PlayOneShot) et d'action d'interruption explicite (StopDance).
-        void ReturnToLocomotion() => PlayLobbyLocomotion();
+        void ReturnToLocomotion()
+        {
+            PlayLobbyLocomotion();
+            StowWeapon();
+        }
+
+        bool HoldsWeapon => holder != null && framing == Framing.Lobby;
 
         /// Boucle du lobby, dans l'ordre du web : Casual_Walk (AnimRole.Lobby) d'abord — les replis
         /// Walk (walking_man, marche rapide) puis Idle (Alert, posture de combat) lisaient comme un
@@ -394,7 +459,9 @@ namespace Game.Runtime
         void PlayLobbyLocomotion()
         {
             if (driver == null) return;
-            if (driver.HasClip(AnimRole.Lobby)) driver.Play(AnimRole.Lobby, FadeSeconds);
+            // Arme en main : appuis de combat, les bras sont guidés par WeaponHolder.
+            if (HoldsWeapon && driver.HasClip(AnimRole.Idle)) driver.Play(AnimRole.Idle, FadeSeconds);
+            else if (driver.HasClip(AnimRole.Lobby)) driver.Play(AnimRole.Lobby, FadeSeconds);
             else if (driver.HasClip(AnimRole.Walk)) driver.Play(AnimRole.Walk, FadeSeconds);
             else if (driver.HasClip(AnimRole.Idle)) driver.Play(AnimRole.Idle, FadeSeconds);
         }

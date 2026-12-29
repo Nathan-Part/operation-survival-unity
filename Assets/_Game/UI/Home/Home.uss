@@ -1,5 +1,5 @@
-/* Layout du lobby — parité homepage.png (passe 2026-07-10) : typographie condensée majuscules,
-   cartes ancrées aux bords, icônes TacticalIcon dans des carrés indigo. Référence 1920x1080. */
+/* Accueil : cartes violettes à gauche, boutique et contrats à droite, JOUER doré au centre. Le personnage et le décor
+   restent au premier plan. Formes et dégradés dessinés par HubCard / HubPlayButton. Référence 1920x1080. */
 
 .home-root {
     position: absolute;
@@ -9,59 +9,13 @@
     bottom: 0;
 }
 
+/* Place et échelle réglées par HomeController : zone sûre du téléphone, et toujours 1080 unités de haut. */
 .lobby {
-    flex-grow: 1;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 30px 40px;
-}
-
-.hub-top {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-}
-
-/* Carte opérateur (haut-gauche) : icône personne + RANG en violet, comme homepage.png. */
-.op-card {
-    flex-direction: row;
-    align-items: center;
-    width: 330px;
-}
-
-.op-text {
-    flex-grow: 1;
-    margin-left: 14px;
-}
-
-.rank-label {
-    color: var(--color-purple);
-    font-size: 30px;
-    -unity-font-style: bold;
-    margin-top: 2px;
-}
-
-.rank-bar {
-    height: 6px;
-    background-color: rgba(23, 26, 38, 0.12);
-    border-radius: 3px;
-    margin-top: 6px;
-    overflow: hidden;
-}
-
-.rank-bar-fill {
-    height: 100%;
-    width: 0%;
-    background-color: var(--color-purple);
-}
-
-/* Titre central : OPÉRATION / SURVIE empilés, énormes (parité homepage.png). */
-.hub-center {
     position: absolute;
-    left: 25%;
-    right: 25%;
+    left: 0;
     top: 0;
-    align-items: center;
+    right: 0;
+    bottom: 0;
 }
 
 .eyebrow-purple {
@@ -69,91 +23,10 @@
     letter-spacing: 4px;
 }
 
-.title-word {
-    font-size: 62px;
-    -unity-font-style: bold;
-    color: var(--color-text);
-    letter-spacing: 2px;
-    margin-top: -6px;
-}
-
-.title-gradient {
-    color: var(--color-purple);
-    margin-top: -18px;
-}
-
-.subtitle {
-    color: var(--color-text-dim);
-    font-size: 13px;
-    margin-top: 4px;
-    -unity-text-align: middle-center;
-}
-
-.subtitle-hero {
-    color: var(--color-text);
-    -unity-font-style: bold;
-    letter-spacing: 3px;
-    margin-top: 0;
-}
-
-/* Décor sombre (Orion, Arène urbaine) : textes posés directement sur l'image en clair, avec une ombre. */
-.dark-backdrop .hub-center .title-word,
-.dark-backdrop .hub-center .subtitle-hero { color: white; text-shadow: 0 2px 10px rgba(8, 8, 24, 0.75); }
-.dark-backdrop .hub-center .title-gradient { color: #b79cff; }
-.dark-backdrop .hub-center .eyebrow-purple,
+/* Décor sombre (Orion, Arène urbaine) : textes de la boutique posés directement sur l'image, en clair. */
 .dark-backdrop .shop-title-eyebrow { color: #d9ccff; text-shadow: 0 1px 6px rgba(8, 8, 24, 0.85); }
 
-/* Statuts haut-droite : cartes crédits/vague + boutons carrés réglages/aide. */
-.hub-status {
-    flex-direction: row;
-    align-items: flex-start;
-}
-
-.stat-card {
-    flex-direction: row;
-    align-items: center;
-    margin-left: 10px;
-    padding: 10px 14px;
-}
-
-.stat-text {
-    margin-left: 10px;
-}
-
-.stat-value {
-    color: var(--color-text);
-    font-size: 26px;
-    -unity-font-style: bold;
-}
-
-.stat-sub {
-    color: var(--color-text-dim);
-    font-size: 10px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    margin-top: 1px;
-}
-
-.icon-button {
-    margin-left: 10px;
-    width: 46px;
-    height: 46px;
-    background-color: rgba(255, 255, 255, 0.94);
-    border-width: 1px;
-    border-color: var(--color-border);
-    border-radius: 10px;
-    color: var(--color-text);
-    justify-content: center;
-    align-items: center;
-    padding: 0;
-}
-
-.icon-button-text {
-    font-size: 20px;
-    -unity-font-style: bold;
-}
-
-/* Carrés d'icônes indigo (le glyphe blanc est un TacticalIcon monté en code — cf. HomeController). */
+/* Carrés d'icônes indigo des panneaux (glyphe blanc monté en code par TacticalIcon). */
 .icon-square {
     width: 58px;
     height: 58px;
@@ -162,271 +35,501 @@
     flex-shrink: 0;
 }
 
-.icon-square-sm {
+.hub-title, .hub-sub, .map-chosen, .shop-offer, .small-title, .small-value, .play-title, .rank-label, .credits-value, .credits-badge,
+.board-title, .board-name, .board-state, .board-reward, .board-value {
+    -unity-font-definition: url("/Assets/_Game/Art/UI/Fonts/BarlowCondensed-Bold.ttf");
+    margin: 0;
+    padding: 0;
+}
+
+/* Tous les boutons de l'accueil répondent au doigt et à la souris. */
+.player-card, .credits-card, .square-button, .hub-card, .small-card, .play-button, .char-arrow {
+    margin: 0;
+    padding: 0;
+    transition-property: scale;
+    transition-duration: 0.12s;
+}
+
+.player-card:hover, .credits-card:hover, .square-button:hover, .hub-card:hover, .small-card:hover, .play-button:hover, .char-arrow:hover { scale: 1.025; }
+.player-card:active, .credits-card:active, .square-button:active, .hub-card:active, .small-card:active, .play-button:active, .char-arrow:active { scale: 0.97; }
+
+/* Joueur, en haut à gauche. */
+.player-card {
+    position: absolute;
+    left: 30px;
+    top: 18px;
+    width: 495px;
+    height: 102px;
+}
+
+.player-portrait {
+    position: absolute;
+    left: 11px;
+    top: 8px;
+    width: 86px;
+    height: 86px;
+    border-radius: 8px;
+    background-color: rgb(58, 50, 92);
+}
+
+.player-text {
+    position: absolute;
+    left: 120px;
+    top: 8px;
+    width: 326px;
+    -unity-text-align: middle-left;
+}
+
+.char-name {
+    color: white;
+    font-size: 36px;
+    letter-spacing: 1px;
+    margin: 0;
+    padding: 0;
+}
+
+.rank-label {
+    color: #c79bff;
+    font-size: 23px;
+    letter-spacing: 1px;
+    margin-top: -3px;
+}
+
+.rank-bar {
+    width: 324px;
+    height: 12px;
+    margin-top: 5px;
+    border-width: 2px;
+    border-color: rgba(178, 150, 255, 0.75);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.rank-bar-fill {
+    height: 100%;
+    width: 0%;
+    background-color: #a75bff;
+}
+
+.rank-icon {
+    position: absolute;
+    left: 402px;
+    top: 18px;
     width: 46px;
     height: 46px;
 }
 
-/* Les cartes crédits/vague du haut-droit ont des carrés VIOLETS (homepage.png), pas indigo. */
-.stat-card .icon-square {
-    background-color: rgb(103, 58, 235);
-}
-
-.icon-square-deploy {
-    width: 52px;
-    height: 52px;
-    background-color: rgba(24, 16, 54, 0.9);
-}
-
-.icon-plain {
-    width: 30px;
-    height: 30px;
-}
-
-.purple-text {
-    color: var(--color-purple);
-}
-
-/* En-tête de carte : petite icône violette + titre condensé sombre. */
-.card-header {
+/* Crédits et réglages, en haut à droite. */
+.hub-status {
+    position: absolute;
+    right: 24px;
+    top: 20px;
     flex-direction: row;
     align-items: center;
-    margin-bottom: 8px;
 }
 
-.card-header-icon {
-    width: 22px;
-    height: 22px;
-    margin-right: 8px;
+.credits-card {
+    flex-direction: row;
+    align-items: center;
+    height: 84px;
+    min-width: 236px;
+    padding: 0 16px 0 14px;
 }
 
-.card-title {
-    color: var(--color-text);
-    font-size: 17px;
-    -unity-font-style: bold;
-    letter-spacing: 2px;
+.credits-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    border-width: 2px;
+    border-color: #e3d2ff;
+    background-color: #7c35e6;
+    color: white;
+    font-size: 22px;
+    -unity-text-align: middle-center;
 }
 
-/* Zone principale : Intel/Équipement collés à gauche, Déployer/Objectif à droite. */
-.hub-main {
+.credits-value {
     flex-grow: 1;
-    flex-direction: row;
-    justify-content: space-between;
+    color: white;
+    font-size: 34px;
+    margin-left: 16px;
+    margin-right: 4px;
+    -unity-text-align: middle-center;
+}
+
+.credits-plus {
+    width: 50px;
+    height: 50px;
+}
+
+.square-button {
+    width: 88px;
+    height: 88px;
+    margin-left: 16px;
     align-items: center;
-    margin-top: 16px;
+    justify-content: center;
 }
 
-.hub-main-col {
-    flex-direction: column;
+.square-icon {
+    width: 60px;
+    height: 60px;
 }
 
-.hub-card-slot {
-    margin-bottom: 16px;
-    width: 330px;
-    padding: 18px;
+/* Cartes violettes. */
+.hub-left {
+    position: absolute;
+    left: 54px;
+    top: 226px;
+    width: 500px;
 }
 
-.intel-row {
-    flex-direction: row;
-    justify-content: space-between;
-    margin-top: 7px;
-}
-
-.intel-key {
-    color: rgb(42, 48, 64);
-    font-size: 13px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-
-.intel-value {
-    color: var(--color-text);
-    font-size: 14px;
-    -unity-font-style: bold;
-}
-
-/* Colonne centrale : le selecteur de perso se pose en bas, au pied du socle (parite homepage.png). */
-.hub-deploy-col {
-    align-items: center;
-    justify-content: flex-end;
-    align-self: stretch;
-    flex-grow: 1;
-    padding-bottom: 6px;
-}
-
-.hub-main-col-right {
+.hub-right {
+    position: absolute;
+    right: 38px;
+    top: 262px;
+    width: 531px;
     align-items: flex-end;
 }
 
-/* Fond/coins coupes/degrade/rayures fournis par TacticalButton (Painter2D). */
-.deploy-button {
-    width: 400px;
-    height: 150px;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 16px;
+.hub-card {
+    width: 500px;
+    height: 142px;
+    margin-bottom: 10px;
+    align-items: flex-start;
 }
 
-.deploy-row {
-    flex-direction: row;
-    align-items: center;
-    margin-top: 4px;
-    margin-bottom: 4px;
+.card-icon {
+    position: absolute;
+    left: 54px;
+    top: 18px;
+    width: 62px;
+    height: 62px;
 }
 
-/* Textes secondaires du Deployer : blancs sur le degrade violet. */
-.deploy-eyebrow {
-    color: rgba(255, 255, 255, 0.8);
-    letter-spacing: 3px;
-}
-
-.deploy-sub {
-    color: rgba(255, 255, 255, 0.88);
-    -unity-font-style: bold;
-    letter-spacing: 2px;
-}
-
-.deploy-title {
-    font-size: 44px;
-    -unity-font-style: bold;
+.hub-title {
+    position: absolute;
+    left: 56px;
+    top: 76px;
     color: white;
-    letter-spacing: 2px;
-    margin-left: 14px;
+    font-size: 41px;
+    -unity-font-style: bold-and-italic;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 6px rgba(8, 4, 30, 0.7);
 }
 
-.objectif-card {
-    width: 400px;
+.hub-sub {
+    position: absolute;
+    left: 56px;
+    top: 128px;
+    color: #cfa4ff;
+    font-size: 25px;
+    -unity-font-style: italic;
+    letter-spacing: 1px;
 }
 
-/* Pilule aux proportions homepage.png (point 7) : hauteur fixe, radius = moitié de la
-   hauteur (vraie pilule, plus le boudin du radius 999 sur un bloc haut). */
-.char-selector {
+.map-chosen {
+    position: absolute;
+    right: 44px;
+    top: 86px;
+    color: white;
+    font-size: 27px;
+    letter-spacing: 1px;
+    text-shadow: 0 1px 6px rgba(4, 4, 20, 0.95);
+}
+
+/* Image de la carte MAPS (lue par HubCard) : une ligne par carte du jeu. */
+.map-card-utopia { --hub-picture: url("/Assets/_Game/Art/UI/map-utopia.jpg"); }
+.map-card-orion { --hub-picture: url("/Assets/_Game/Art/UI/map-orion.jpg"); }
+.map-card-urban { --hub-picture: url("/Assets/_Game/Art/UI/map-urban.jpg"); }
+
+.card-picture {
+    position: absolute;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.armory-picture {
+    right: 10px;
+    top: 6px;
+    width: 270px;
+    height: 130px;
+}
+
+.streak-pictures {
+    right: 24px;
+    top: 16px;
+    width: 230px;
+    height: 58px;
     flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    background-color: rgba(255, 255, 255, 0.95);
-    height: 52px;
-    border-radius: 26px;
-    padding: 0 14px;
-    min-width: 330px;
+    justify-content: flex-end;
 }
 
-.char-center {
-    align-items: center;
-    flex-grow: 1;
+.streak-picture {
+    width: 58px;
+    height: 58px;
+    margin-left: 10px;
+    padding: 9px;
+    border-width: 2px;
+    border-color: rgba(190, 150, 255, 0.8);
+    border-radius: 10px;
+    background-color: rgba(120, 60, 220, 0.45);
 }
 
-.char-arrow {
+.training-picture {
+    right: 22px;
+    top: 10px;
+    width: 180px;
+    height: 122px;
+}
+
+.hub-shop-card {
+    width: 531px;
+    height: 262px;
+    margin-bottom: 52px;
+}
+
+.shop-picture {
+    left: 50px;
+    top: 14px;
+    width: 440px;
+    height: 150px;
+}
+
+.shop-offer {
+    position: absolute;
+    left: 62px;
+    top: 24px;
+    color: #ffd15c;
+    font-size: 24px;
+    letter-spacing: 1px;
+}
+
+.shop-icon {
+    position: absolute;
+    left: 76px;
+    top: 180px;
+    width: 58px;
+    height: 58px;
+}
+
+.shop-title-hub {
+    left: 164px;
+    top: 168px;
+    font-size: 66px;
+}
+
+.contracts-card {
+    width: 503px;
+    height: 186px;
+}
+
+.contracts-card .hub-title { font-size: 37px; top: 80px; }
+
+.contracts-picture {
+    right: 26px;
+    top: 26px;
+    width: 132px;
+    height: 124px;
+}
+
+.hub-badge {
+    position: absolute;
+    right: 8px;
+    top: -14px;
     width: 34px;
     height: 34px;
     border-radius: 17px;
-    background-color: transparent;
-    border-width: 0;
-    color: var(--color-text);
+    background-color: #f2313f;
+    color: white;
     font-size: 20px;
     -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
 }
 
-.char-name {
-    color: var(--color-text);
-    font-size: 21px;
-    -unity-font-style: bold;
-    letter-spacing: 2px;
+/* Petits boutons du bas. */
+.hub-bottom {
+    position: absolute;
+    bottom: 60px;
+    flex-direction: row;
 }
 
-.char-dots {
+.hub-bottom-left { left: 60px; }
+.hub-bottom-right { right: 52px; }
+
+.small-card {
+    width: 158px;
+    height: 114px;
+    align-items: center;
+    justify-content: center;
+}
+
+.hub-bottom-left .small-card { margin-right: 16px; }
+.hub-bottom-right .small-card { margin-left: 16px; }
+
+.small-icon {
+    width: 50px;
+    height: 50px;
+}
+
+.small-title {
+    color: white;
+    font-size: 25px;
+    letter-spacing: 1px;
+    margin-top: 6px;
+}
+
+.small-value {
+    height: 50px;
+    color: #ffd15c;
+    font-size: 32px;
+    letter-spacing: 1px;
+    -unity-text-align: middle-center;
+}
+
+.help-mark {
+    color: white;
+    font-size: 48px;
+}
+
+/* Changer de personnage : discret, de part et d'autre du héros. */
+.hub-center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 500px;
     flex-direction: row;
     justify-content: center;
-    margin-top: 4px;
 }
 
-.dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 4px;
-    background-color: rgba(23, 26, 38, 0.25);
-    margin-left: 3px;
-    margin-right: 3px;
+.char-arrow {
+    width: 92px;
+    height: 112px;
+    margin-left: 200px;
+    margin-right: 200px;
+    border-width: 0;
+    border-radius: 14px;
+    background-color: rgba(22, 18, 44, 0.42);
+    align-items: center;
+    justify-content: center;
 }
 
-.dot-active {
-    background-color: var(--color-purple);
+.char-arrow:hover { background-color: rgba(92, 46, 190, 0.7); }
+.char-arrow:active { background-color: rgba(92, 46, 190, 0.9); }
+
+.char-arrow-icon {
+    width: 46px;
+    height: 46px;
 }
 
-.objectif-thumb {
-    height: 130px;
-    background-image: url("/Assets/_Game/Art/UI/objectif.jpg");
-    -unity-background-scale-mode: scale-and-crop;
-    border-radius: 8px;
-    margin-top: 4px;
+/* JOUER. */
+.hub-play {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 36px;
+    align-items: center;
+}
+
+.play-button {
+    width: 672px;
+    height: 162px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.play-icon {
+    width: 150px;
+    height: 150px;
+    margin-right: -22px;
+}
+
+.play-title {
+    color: #2a1503;
+    font-size: 112px;
+    -unity-font-style: bold-and-italic;
+    letter-spacing: 2px;
+    margin-left: 8px;
+    margin-right: 26px;
+    margin-top: -6px;
+}
+
+/* Bouton du mode développeur, sous les crédits (absent de la version publiée). */
+.icon-button {
+    background-color: rgba(255, 255, 255, 0.94);
+    border-width: 1px;
+    border-color: var(--color-border);
+    border-radius: 10px;
+    color: var(--color-text);
+}
+
+/* Panneaux Quêtes, Succès et Classement. */
+.board {
+    width: 980px;
+}
+
+.board-title {
+    color: var(--color-text);
+    font-size: 48px;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+}
+
+.board-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 14px 20px;
     margin-bottom: 10px;
+    border-width: 1px;
+    border-color: rgba(124, 77, 255, 0.22);
+    border-radius: 8px;
+    background-color: rgb(238, 240, 246);
 }
 
-.objectif-text {
-    color: var(--color-text);
-    font-size: 12px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    white-space: normal;
+.board-done { background-color: rgb(226, 216, 255); }
+.board-grow { flex-grow: 1; flex-shrink: 1; }
+.board-indent { margin-left: 14px; }
+.board-name { color: var(--color-text); font-size: 26px; white-space: normal; }
+.board-desc { color: var(--color-text-dim); font-size: 18px; margin: 0; padding: 0; white-space: normal; }
+
+.board-track {
+    height: 10px;
+    margin-top: 8px;
+    border-radius: 5px;
+    background-color: rgba(23, 26, 38, 0.14);
+    overflow: hidden;
 }
 
-/* Rangée du bas : 4 tuiles compactes à gauche, carte Difficulté à droite (parité homepage.png —
-   les tuiles ne s'étirent plus sur toute la largeur). */
-.hub-deploy {
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: flex-end;
-    margin-top: 16px;
-}
+.board-fill { height: 100%; background-color: var(--color-purple); }
+.board-state { color: var(--color-text); font-size: 26px; width: 120px; margin-left: 20px; -unity-text-align: middle-right; }
+.board-reward { color: #8a5a00; font-size: 28px; width: 130px; margin-left: 10px; -unity-text-align: middle-right; }
+.board-note, .board-count { color: var(--color-text-dim); font-size: 19px; white-space: normal; margin: 4px 0; }
+.board-count { color: var(--color-purple); -unity-font-style: bold; margin-bottom: 10px; }
+.board-list { max-height: 470px; } /* tient aussi en 20:9, où la hauteur utile tombe à 864 */
+.board-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.achievement-row { width: 474px; }
 
-/* Fond/coins coupes fournis par TacticalButton (Painter2D). */
-.hub-tile {
-    flex-direction: row;
+.board-records { flex-direction: row; margin-bottom: 14px; }
+
+.board-record {
+    flex-grow: 1;
+    flex-basis: 0;
     align-items: center;
-    margin-right: 14px;
-    padding: 12px 18px 12px 12px;
-    flex-shrink: 1; /* jamais coupé : la tuile se comprime plutôt que de sortir de l'écran */
+    padding: 10px 4px;
+    margin-right: 8px;
+    border-radius: 8px;
+    background-color: rgb(40, 32, 74);
 }
 
-.tile-text {
-    margin-left: 10px;
-    align-items: flex-start;
-}
-
-.tile-title {
-    color: var(--color-text);
-    font-size: 19px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-
-.tile-subtitle {
-    color: var(--color-text-dim);
-    font-size: 10px;
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-    margin-top: 1px;
-}
-
-/* Carte Difficulté croissante : poussée à droite, texte violet + barres montantes. */
-.hub-indicator {
-    margin-left: auto;
-    flex-direction: row;
-    align-items: center;
-    padding: 12px 16px;
-    flex-shrink: 0;
-}
-
-.hub-indicator .tile-text {
-    margin-left: 0;
-    margin-right: 12px;
-    align-items: flex-start;
-}
-
-.icon-diff {
-    width: 34px;
-    height: 34px;
-}
+.board-value { color: white; font-size: 40px; }
+.board-label { color: #cdb8ff; font-size: 16px; -unity-font-style: bold; margin: 0; padding: 0; }
+.score-row { flex-direction: row; padding: 9px 12px; border-bottom-width: 1px; border-bottom-color: rgba(124, 77, 255, 0.2); }
+.score-cell { flex-grow: 1; flex-basis: 0; color: var(--color-text); font-size: 21px; margin: 0; padding: 0; -unity-text-align: middle-center; }
+.score-header .score-cell { color: var(--color-purple); font-size: 17px; -unity-font-style: bold; }
+.board-back { font-size: 24px; padding: 14px; }
 
 .panel {
     position: absolute;
@@ -755,402 +858,4 @@
     width: 0%;
     height: 100%;
     background-color: var(--color-purple);
-}
-
-/* Accueil — composition cinématique : le décor et l'opérateur restent au premier plan. */
-.lobby {
-    padding: 24px 34px 22px;
-}
-
-.hub-top {
-    align-items: center;
-}
-
-.op-card {
-    width: 260px;
-    min-height: 68px;
-    padding: 10px 14px;
-    background-color: rgba(14, 18, 34, 0.76);
-    border-radius: 12px;
-}
-
-.op-card .eyebrow,
-.op-card .rank-bar {
-    display: none;
-}
-
-.op-card .icon-square {
-    width: 42px;
-    height: 42px;
-    background-color: rgba(124, 77, 255, 0.92);
-}
-
-.rank-label {
-    color: white;
-    font-size: 22px;
-    letter-spacing: 1px;
-}
-
-.hub-center {
-    top: 8px;
-}
-
-.hub-center .eyebrow-purple {
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 10px;
-    letter-spacing: 4px;
-}
-
-.title-word {
-    color: white;
-    font-size: 48px;
-    letter-spacing: 3px;
-    margin-top: -4px;
-}
-
-.title-gradient {
-    color: #a98aff;
-    margin-top: -15px;
-}
-
-.subtitle-hero {
-    color: rgba(255, 255, 255, 0.82);
-    font-size: 10px;
-    letter-spacing: 2px;
-}
-
-.hub-status {
-    align-items: center;
-}
-
-.stat-card {
-    min-height: 56px;
-    margin-left: 8px;
-    padding: 7px 12px;
-    background-color: rgba(14, 18, 34, 0.78);
-    border-radius: 11px;
-}
-
-.stat-card .icon-square {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
-}
-
-.stat-value {
-    color: white;
-    font-size: 21px;
-}
-
-.stat-sub {
-    color: rgba(255, 255, 255, 0.68);
-    font-size: 9px;
-}
-
-.icon-button {
-    width: 42px;
-    height: 42px;
-    margin-left: 8px;
-    background-color: rgba(14, 18, 34, 0.78);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.16);
-    border-radius: 11px;
-    color: white;
-}
-
-.hub-main {
-    position: absolute;
-    left: 0;
-    top: 100px;
-    right: 0;
-    bottom: 100px;
-    margin: 0;
-    align-items: center;
-    justify-content: center;
-}
-
-.hub-main-left,
-.objectif-card {
-    display: none;
-}
-
-.hub-deploy-col {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding-bottom: 0;
-    align-items: center;
-    justify-content: flex-end;
-}
-
-.char-selector {
-    position: absolute;
-    bottom: 12px;
-    min-width: 280px;
-    height: 46px;
-    padding: 0 10px;
-    background-color: rgba(14, 18, 34, 0.86);
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.18);
-}
-
-.char-name {
-    color: white;
-    font-size: 17px;
-    letter-spacing: 1.5px;
-}
-
-.char-arrow {
-    color: white;
-}
-
-.hub-main-col-right {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    align-items: flex-end;
-}
-
-.deploy-button {
-    width: 340px;
-    height: 116px;
-    margin: 0;
-    border-radius: 14px;
-}
-
-.deploy-eyebrow,
-.deploy-sub {
-    display: none;
-}
-
-.deploy-row {
-    margin: 0;
-}
-
-.deploy-title {
-    font-size: 36px;
-    letter-spacing: 2px;
-}
-
-.icon-square-deploy {
-    width: 46px;
-    height: 46px;
-}
-
-.hub-deploy {
-    position: absolute;
-    left: 34px;
-    bottom: 22px;
-    right: 34px;
-    min-height: 74px;
-    margin: 0;
-    padding: 8px;
-    align-items: center;
-    background-color: rgba(14, 18, 34, 0.82);
-    border-radius: 16px;
-    border-width: 1px;
-    border-color: rgba(255, 255, 255, 0.15);
-}
-
-.hub-tile {
-    flex-grow: 1;
-    min-height: 58px;
-    margin: 0 4px;
-    padding: 7px 12px;
-    background-color: rgba(255, 255, 255, 0.96);
-    border-radius: 10px;
-}
-
-.hub-tile:hover {
-    background-color: white;
-}
-
-.hub-tile .icon-square-sm {
-    width: 42px;
-    height: 42px;
-    border-radius: 9px;
-    background-color: #302454;
-}
-
-.tile-title {
-    font-size: 17px;
-    letter-spacing: 0.5px;
-}
-
-.tile-subtitle,
-.hub-indicator {
-    display: none;
-}
-
-.home-root.is-mobile .lobby {
-padding: 12px;
-}
-
-.home-root.is-mobile .hub-top {
-align-items: flex-start;
-}
-
-.home-root.is-mobile .op-card {
-width: 150px;
-        min-height: 50px;
-        padding: 6px 8px;
-}
-
-.home-root.is-mobile .op-card .icon-square {
-width: 34px;
-        height: 34px;
-}
-
-.home-root.is-mobile .op-text {
-margin-left: 7px;
-}
-
-.home-root.is-mobile .rank-label {
-font-size: 16px;
-}
-
-.home-root.is-mobile .hub-center {
-left: 23%;
-        right: 23%;
-        top: 8px;
-}
-
-.home-root.is-mobile .subtitle-hero {
-display: none;
-}
-
-.home-root.is-mobile .title-word {
-font-size: 30px;
-        letter-spacing: 1px;
-}
-
-.home-root.is-mobile .title-gradient {
-margin-top: -10px;
-}
-
-.home-root.is-mobile .hub-status .stat-card {
-display: none;
-}
-
-.home-root.is-mobile .icon-button {
-width: 38px;
-        height: 38px;
-        margin-left: 5px;
-}
-
-.home-root.is-mobile .hub-main {
-top: 58px;
-        bottom: 132px;
-}
-
-.home-root.is-mobile .hub-main-col-right {
-top: auto;
-        right: 0;
-        bottom: 4px;
-}
-
-.home-root.is-mobile .deploy-button {
-width: 218px;
-        height: 66px;
-        border-radius: 12px;
-}
-
-.home-root.is-mobile .deploy-title {
-font-size: 23px;
-        margin-left: 9px;
-}
-
-.home-root.is-mobile .icon-square-deploy {
-width: 34px;
-        height: 34px;
-}
-
-.home-root.is-mobile .hub-deploy {
-left: 10px;
-        right: 10px;
-        bottom: 10px;
-        min-height: 68px;
-        padding: 5px;
-        border-radius: 13px;
-}
-
-.home-root.is-mobile .hub-tile {
-min-height: 54px;
-        margin: 0 2px;
-        padding: 5px 3px;
-        flex-direction: column;
-        justify-content: center;
-}
-
-.home-root.is-mobile .hub-tile .icon-square-sm {
-width: 27px;
-        height: 27px;
-        border-radius: 7px;
-}
-
-.home-root.is-mobile .hub-tile .tile-text {
-margin: 2px 0 0;
-        align-items: center;
-}
-
-.home-root.is-mobile .tile-title {
-font-size: 11px;
-        letter-spacing: 0;
-}
-
-.home-root.is-mobile .char-selector {
-bottom: 6px;
-        min-width: 190px;
-        height: 38px;
-}
-
-.home-root.is-mobile .char-name {
-font-size: 14px;
-}
-
-.home-root.is-mobile .char-arrow {
-width: 28px;
-        height: 28px;
-        font-size: 16px;
-}
-
-.home-root.is-phone .hub-main-col-right {
-bottom: 52px;
-        left: 0;
-        align-items: center;
-}
-
-.home-root.is-phone .deploy-button {
-width: 100%;
-        height: 58px;
-}
-
-.home-root.is-phone .deploy-title {
-font-size: 21px;
-}
-
-.home-root.is-phone .hub-main {
-bottom: 180px;
-}
-
-.home-root.is-phone .char-selector {
-display: none;
-}
-
-.home-root.is-phone .hub-deploy {
-min-height: 62px;
-}
-
-.home-root.is-phone .hub-tile {
-min-height: 50px;
-}
-
-.home-root.is-phone .hub-tile .icon-square-sm {
-width: 24px;
-        height: 24px;
-}
-
-.home-root.is-phone .tile-title {
-font-size: 10px;
 }

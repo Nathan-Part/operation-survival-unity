@@ -21,6 +21,17 @@ namespace Game.Runtime.UI.Tactical
         Sun,      // réglages
         Lock,     // item non possédé
         Blade,    // arme de mêlée
+        Gear,     // réglages (accueil)
+        Cart,     // boutique
+        Calendar, // contrats du jour
+        Clipboard,// quêtes
+        Pin,      // carte choisie
+        Pistol,   // armurerie de l'accueil
+        Chevrons, // rang
+        Left, Right, // changer de personnage
+        Crosshair,// séries de points
+        Podium,   // classement
+        Cup,      // succès
     }
 
     /// Glyphe vectoriel blanc dessiné via Painter2D (les emojis ne se rendent pas avec les TTF
@@ -241,6 +252,140 @@ namespace Game.Runtime.UI.Tactical
                     Line(painter, P(0.24f, 0.62f), P(0.32f, 0.78f));
                     break;
 
+                case TacticalIconType.Gear:
+                    painter.lineCap = LineCap.Butt;
+                    painter.lineWidth = s * 0.15f;
+                    painter.BeginPath();
+                    painter.Arc(P(0.5f, 0.5f), s * 0.2f, 0, 360);
+                    painter.Stroke();
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float a = i * Mathf.PI / 4f;
+                        var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                        Line(painter, P(0.5f, 0.5f) + dir * (s * 0.25f), P(0.5f, 0.5f) + dir * (s * 0.39f));
+                    }
+                    break;
+
+                case TacticalIconType.Cart:
+                    Line(painter, P(0.08f, 0.2f), P(0.22f, 0.2f));
+                    Line(painter, P(0.22f, 0.2f), P(0.36f, 0.66f));
+                    Line(painter, P(0.36f, 0.66f), P(0.8f, 0.66f));
+                    Line(painter, P(0.26f, 0.32f), P(0.9f, 0.32f));
+                    Line(painter, P(0.9f, 0.32f), P(0.8f, 0.54f));
+                    Line(painter, P(0.8f, 0.54f), P(0.33f, 0.54f));
+                    Dot(painter, P(0.43f, 0.82f), s * 0.065f);
+                    Dot(painter, P(0.74f, 0.82f), s * 0.065f);
+                    break;
+
+                case TacticalIconType.Calendar:
+                    StrokeRect(painter, P(0.14f, 0.22f), P(0.86f, 0.86f));
+                    Line(painter, P(0.14f, 0.40f), P(0.86f, 0.40f));
+                    Line(painter, P(0.32f, 0.12f), P(0.32f, 0.27f));
+                    Line(painter, P(0.68f, 0.12f), P(0.68f, 0.27f));
+                    for (int row = 0; row < 2; row++)
+                        for (int col = 0; col < 3; col++)
+                            FillRect(painter, P(0.27f + col * 0.18f, 0.50f + row * 0.16f), P(0.37f + col * 0.18f, 0.59f + row * 0.16f));
+                    break;
+
+                case TacticalIconType.Clipboard:
+                    StrokeRect(painter, P(0.2f, 0.2f), P(0.8f, 0.9f));
+                    FillRect(painter, P(0.36f, 0.1f), P(0.64f, 0.27f));
+                    for (int row = 0; row < 3; row++)
+                    {
+                        Dot(painter, P(0.33f, 0.43f + row * 0.16f), s * 0.03f);
+                        Line(painter, P(0.44f, 0.43f + row * 0.16f), P(0.68f, 0.43f + row * 0.16f));
+                    }
+                    break;
+
+                case TacticalIconType.Pistol:
+                    FillRect(painter, P(0.04f, 0.28f), P(0.96f, 0.48f));
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.62f, 0.46f));
+                    painter.LineTo(P(0.90f, 0.46f));
+                    painter.LineTo(P(0.98f, 0.80f));
+                    painter.LineTo(P(0.74f, 0.80f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    painter.lineWidth = s * 0.05f;
+                    Line(painter, P(0.46f, 0.48f), P(0.48f, 0.62f));
+                    Line(painter, P(0.48f, 0.62f), P(0.66f, 0.62f));
+                    break;
+
+                case TacticalIconType.Pin:
+                    painter.lineWidth = s * 0.17f;
+                    painter.BeginPath();
+                    painter.Arc(P(0.5f, 0.36f), s * 0.2f, 0, 360);
+                    painter.Stroke();
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.24f, 0.48f));
+                    painter.LineTo(P(0.5f, 0.94f));
+                    painter.LineTo(P(0.76f, 0.48f));
+                    painter.LineTo(P(0.5f, 0.6f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    break;
+
+                case TacticalIconType.Chevrons:
+                    painter.lineCap = LineCap.Butt;
+                    painter.lineJoin = LineJoin.Miter;
+                    painter.lineWidth = s * 0.15f;
+                    for (int i = 0; i < 2; i++)
+                    {
+                        painter.BeginPath();
+                        painter.MoveTo(P(0.1f, 0.2f + i * 0.28f));
+                        painter.LineTo(P(0.5f, 0.5f + i * 0.28f));
+                        painter.LineTo(P(0.9f, 0.2f + i * 0.28f));
+                        painter.Stroke();
+                    }
+                    break;
+
+                case TacticalIconType.Left:
+                case TacticalIconType.Right:
+                    painter.lineWidth = s * 0.12f;
+                    float back = Icon == TacticalIconType.Left ? 0.62f : 0.38f, tip = 1f - back;
+                    Line(painter, P(back, 0.22f), P(tip, 0.5f));
+                    Line(painter, P(tip, 0.5f), P(back, 0.78f));
+                    break;
+
+                case TacticalIconType.Crosshair:
+                    painter.lineWidth = s * 0.08f;
+                    painter.BeginPath();
+                    painter.Arc(P(0.5f, 0.5f), s * 0.36f, 0, 360);
+                    painter.Stroke();
+                    painter.BeginPath();
+                    painter.Arc(P(0.5f, 0.5f), s * 0.13f, 0, 360);
+                    painter.Stroke();
+                    Line(painter, P(0.5f, 0.04f), P(0.5f, 0.22f));
+                    Line(painter, P(0.5f, 0.78f), P(0.5f, 0.96f));
+                    Line(painter, P(0.04f, 0.5f), P(0.22f, 0.5f));
+                    Line(painter, P(0.78f, 0.5f), P(0.96f, 0.5f));
+                    break;
+
+                case TacticalIconType.Podium:
+                    FillRect(painter, P(0.12f, 0.52f), P(0.34f, 0.86f));
+                    FillRect(painter, P(0.39f, 0.16f), P(0.61f, 0.86f));
+                    FillRect(painter, P(0.66f, 0.38f), P(0.88f, 0.86f));
+                    break;
+
+                case TacticalIconType.Cup:
+                    painter.BeginPath();
+                    painter.MoveTo(P(0.27f, 0.12f));
+                    painter.LineTo(P(0.73f, 0.12f));
+                    painter.LineTo(P(0.69f, 0.42f));
+                    painter.LineTo(P(0.5f, 0.6f));
+                    painter.LineTo(P(0.31f, 0.42f));
+                    painter.ClosePath();
+                    painter.Fill();
+                    FillRect(painter, P(0.46f, 0.56f), P(0.54f, 0.78f));
+                    FillRect(painter, P(0.32f, 0.78f), P(0.68f, 0.88f));
+                    painter.BeginPath();
+                    painter.Arc(P(0.27f, 0.27f), s * 0.12f, 80, 280);
+                    painter.Stroke();
+                    painter.BeginPath();
+                    painter.Arc(P(0.73f, 0.27f), s * 0.12f, -100, 100);
+                    painter.Stroke();
+                    break;
+
                 case TacticalIconType.Sun:
                     painter.BeginPath();
                     painter.Arc(P(0.5f, 0.5f), s * 0.13f, 0, 360);
@@ -253,6 +398,13 @@ namespace Game.Runtime.UI.Tactical
                     }
                     break;
             }
+        }
+
+        static void Dot(Painter2D painter, Vector2 center, float radius)
+        {
+            painter.BeginPath();
+            painter.Arc(center, radius, 0, 360);
+            painter.Fill();
         }
 
         static void Line(Painter2D painter, Vector2 a, Vector2 b)

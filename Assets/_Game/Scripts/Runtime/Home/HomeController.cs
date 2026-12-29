@@ -35,14 +35,13 @@ namespace Game.Runtime
 
         VisualElement root;
 
-        Label rankLabel;
-        VisualElement rankBarFill;
-        Label creditsChip, waveChip, comboChip;
-        Label intelBestWave, intelBestCombo, intelBestScore, intelPrestige, intelAchievements, intelCredits;
-        Label equipWeapon, equipHelmet, equipCostume;
-        Label charName;
-        VisualElement charDots;
+        Label rankLabel, creditsChip, charName, shopOffer, contractsSub, difficultyValue, mapName;
+        VisualElement rankBarFill, portrait, armoryPicture, shopPicture, contractsPicture, streakPictures;
+        HubCard mapCard;
         Button charPrev, charNext;
+
+        HomeStudio studio;
+        HomeBoards boards;
 
         readonly Dictionary<string, VisualElement> panels = new Dictionary<string, VisualElement>();
         string activePanel;
@@ -84,75 +83,60 @@ namespace Game.Runtime
             var document = GetComponent<UIDocument>();
             root = document.rootVisualElement;
 
-            // Playtest Phase 5.1 (2026-07-09) : coins tactiques appliques EN CODE (voir
-            // TacticalUiKit pour la raison — les tags UXML custom <Tactical.TacticalPanel> ne se
-            // resolvent pas dans cette version d'editeur). Doit tourner AVANT les Q<Button>()
-            // ci-dessous : les elements de remplacement gardent le meme nom, donc les requetes
-            // suivantes les trouvent normalement.
-            TacticalUiKit.ReplaceWithPanel(root.Q<VisualElement>("hub-operator"), TacticalCorners.TopRight, showAccent: true);
-            TacticalUiKit.ReplaceWithPanel(root.Q<VisualElement>("credits-card"), TacticalCorners.TopRight);
-            TacticalUiKit.ReplaceWithPanel(root.Q<VisualElement>("wave-card"), TacticalCorners.TopRight);
-            TacticalUiKit.ReplaceWithPanel(root.Q<VisualElement>("intel-card"), TacticalCorners.TopRight, showAccent: true);
-            TacticalUiKit.ReplaceWithPanel(root.Q<VisualElement>("equipment-card"), TacticalCorners.TopRight, showAccent: true);
-            TacticalUiKit.ReplaceWithPanel(root.Q<VisualElement>("objectif-card"), TacticalCorners.TopRight, showAccent: true);
-            TacticalUiKit.ReplaceWithPanel(root.Q<VisualElement>("tile-indicator"), TacticalCorners.TopRight);
-            var deployTactical = TacticalUiKit.ReplaceWithButton(root.Q<Button>("deploy-button"), TacticalCorners.TopLeft | TacticalCorners.BottomRight, 18f,
-                new Color(0.631f, 0.4f, 1f), new Color(0.318f, 0.169f, 0.788f));
-            if (deployTactical != null) deployTactical.Stripes = true; // parité homepage.png : Déployer strié
-            var lightTileA = new Color(0.965f, 0.965f, 0.98f);
-            var lightTileB = new Color(0.933f, 0.941f, 0.961f);
-            TacticalUiKit.ReplaceWithButton(root.Q<Button>("tile-shop"), TacticalCorners.TopRight, 10f, lightTileA, lightTileB);
-            TacticalUiKit.ReplaceWithButton(root.Q<Button>("tile-loadout"), TacticalCorners.TopRight, 10f, lightTileA, lightTileB);
-            TacticalUiKit.ReplaceWithButton(root.Q<Button>("tile-training"), TacticalCorners.TopRight, 10f, lightTileA, lightTileB);
-            TacticalUiKit.ReplaceWithButton(root.Q<Button>("tile-map"), TacticalCorners.TopRight, 10f, lightTileA, lightTileB);
+            // Formes dessinées (HubCard) AVANT les recherches par nom : l'élément de remplacement garde le même nom.
+            new HubCard { Quiet = true, Cut = 12f, Inset = Corners(0, 0, 0, 0, 36, 0, 0, 0) }.Replace<HubCard>(root, "player-card");
+            foreach (var quiet in new[] { "credits-card", "settings-button", "quests-button", "difficulty-button", "howto-button", "scores-button", "trophies-button" })
+                new HubCard { Quiet = true, Cut = 14f }.Replace<HubCard>(root, quiet);
+            // Légère perspective : les cartes s'ouvrent vers le héros.
+            new HubCard { Inset = Corners(10, 0, 0, 22, 4, 0, 0, 6) }.Replace<HubCard>(root, "tile-armory");
+            new HubCard { Inset = Corners(6, 0, 4, 12, 8, 2, 0, 4) }.Replace<HubCard>(root, "tile-loadout");
+            new HubCard { Inset = Corners(2, 2, 12, 6, 12, 6, 0, 0) }.Replace<HubCard>(root, "tile-training");
+            mapCard = new HubCard { Inset = Corners(0, 4, 10, 0, 10, 16, 6, 0) }.Replace<HubCard>(root, "tile-map");
+            new HubCard { Cut = 34f, Shelf = 0.61f, Inset = Corners(34, 20, 0, 0, 40, 0, 0, 12) }.Replace<HubCard>(root, "tile-shop");
+            new HubCard { Inset = Corners(2, 0, 0, 12, 6, 0, 0, 16) }.Replace<HubCard>(root, "tile-contracts");
+            new HubPlayButton().Replace<HubPlayButton>(root, "deploy-button");
 
-            // Icônes vectorielles (parité homepage.png — les emojis ne se rendent pas avec Barlow).
-            // À monter APRÈS les remplacements tactiques : les slots ont été déplacés dans les
-            // nouveaux éléments, TacticalIcon.Mount les retrouve par nom sous root.
-            var purple = new Color(0.486f, 0.302f, 1f);
-            TacticalIcon.Mount(root, "op-icon", TacticalIconType.Person);
-            TacticalIcon.Mount(root, "credits-icon", TacticalIconType.Plus);
-            TacticalIcon.Mount(root, "wave-icon", TacticalIconType.Trophy);
-            TacticalIcon.Mount(root, "settings-icon", TacticalIconType.Sun, new Color(0.09f, 0.1f, 0.15f));
-            TacticalIcon.Mount(root, "intel-icon", TacticalIconType.Doc, purple);
-            TacticalIcon.Mount(root, "equip-icon", TacticalIconType.Cube, purple);
-            TacticalIcon.Mount(root, "objectif-icon", TacticalIconType.Target, purple);
-            TacticalIcon.Mount(root, "deploy-icon", TacticalIconType.Play);
-            TacticalIcon.Mount(root, "tile-shop-icon", TacticalIconType.Gun);
-            TacticalIcon.Mount(root, "tile-loadout-icon", TacticalIconType.Ring);
+            // Icônes vectorielles (les emojis ne se rendent pas avec Barlow).
+            var gold = new Color(1f, 0.80f, 0.30f);
+            TacticalIcon.Mount(root, "rank-icon", TacticalIconType.Chevrons, gold);
+            TacticalIcon.Mount(root, "credits-plus", TacticalIconType.Plus);
+            TacticalIcon.Mount(root, "settings-icon", TacticalIconType.Gear);
+            TacticalIcon.Mount(root, "tile-armory-icon", TacticalIconType.Pistol);
+            TacticalIcon.Mount(root, "tile-loadout-icon", TacticalIconType.Crosshair);
             TacticalIcon.Mount(root, "tile-training-icon", TacticalIconType.Runner);
-            TacticalIcon.Mount(root, "tile-map-icon", TacticalIconType.Map);
-            TacticalIcon.Mount(root, "diff-icon", TacticalIconType.Bars, purple);
+            TacticalIcon.Mount(root, "tile-map-icon", TacticalIconType.Pin);
+            TacticalIcon.Mount(root, "tile-shop-icon", TacticalIconType.Cart);
+            TacticalIcon.Mount(root, "tile-contracts-icon", TacticalIconType.Calendar, gold);
+            TacticalIcon.Mount(root, "quests-icon", TacticalIconType.Clipboard);
+            TacticalIcon.Mount(root, "scores-icon", TacticalIconType.Podium);
+            TacticalIcon.Mount(root, "trophies-icon", TacticalIconType.Cup);
+            TacticalIcon.Mount(root, "deploy-icon", TacticalIconType.Play, new Color(0.165f, 0.082f, 0.012f));
 
             rankLabel = root.Q<Label>("rank-label");
             rankBarFill = root.Q<VisualElement>("rank-bar-fill");
             creditsChip = root.Q<Label>("credits-chip");
-            waveChip = root.Q<Label>("wave-chip");
-            comboChip = root.Q<Label>("combo-chip");
-
-            intelBestWave = root.Q<Label>("intel-best-wave");
-            intelBestCombo = root.Q<Label>("intel-best-combo");
-            intelBestScore = root.Q<Label>("intel-best-score");
-            intelPrestige = root.Q<Label>("intel-prestige");
-            intelAchievements = root.Q<Label>("intel-achievements");
-            intelCredits = root.Q<Label>("intel-credits");
-
-            equipWeapon = root.Q<Label>("equip-weapon");
-            equipHelmet = root.Q<Label>("equip-helmet");
-            equipCostume = root.Q<Label>("equip-costume");
-
             charName = root.Q<Label>("char-name");
-            charDots = root.Q<VisualElement>("char-dots");
+            shopOffer = root.Q<Label>("shop-offer");
+            contractsSub = root.Q<Label>("contracts-sub");
+            difficultyValue = root.Q<Label>("difficulty-value");
+            mapName = root.Q<Label>("map-name");
+            portrait = root.Q<VisualElement>("player-portrait");
+            armoryPicture = root.Q<VisualElement>("armory-picture");
+            shopPicture = root.Q<VisualElement>("shop-picture");
+            contractsPicture = root.Q<VisualElement>("contracts-picture");
+            streakPictures = root.Q<VisualElement>("streak-pictures");
             charPrev = root.Q<Button>("char-prev");
             charNext = root.Q<Button>("char-next");
+            charPrev.Add(ArrowIcon(TacticalIconType.Left));
+            charNext.Add(ArrowIcon(TacticalIconType.Right));
+            var targets = new HubTargets();
+            targets.StretchToParentSize();
+            root.Q<VisualElement>("training-picture").Add(targets);
 
-            var deployButton = root.Q<Button>("deploy-button");
-            var settingsButton = root.Q<Button>("settings-button");
-            var howtoButton = root.Q<Button>("howto-button");
-            var tileShop = root.Q<Button>("tile-shop");
-            var tileLoadout = root.Q<Button>("tile-loadout");
-            var tileMap = root.Q<Button>("tile-map");
-            var tileTraining = root.Q<Button>("tile-training"); // pas de panneau : lancement direct (Task 7)
+            studio = HomeStudio.Create(db);
+            studio.PortraitReady += texture => SetPicture(portrait, texture);
+            studio.Lost += RenderLobby;
+            boards = new HomeBoards(db, root, CloseActivePanel);
 
             // "shop" n'est PAS dans ce dict : ShopScreenController possède son propre cycle
             // Open()/Close()/Render() (rail d'onglets, topbar) — voir le cas particulier dans
@@ -162,22 +146,87 @@ namespace Game.Runtime
             panels["settings"] = root.Q<VisualElement>("settings-panel");
             panels["howto"] = root.Q<VisualElement>("howto-panel");
 
+            panels["quests"] = root.Q<VisualElement>("quests-panel");
+            panels["achievements"] = root.Q<VisualElement>("achievements-panel");
+            panels["scores"] = root.Q<VisualElement>("scores-panel");
+
+            void On(string button, Action action) => root.Q<Button>(button).clicked += action;
             charPrev.clicked += () => ChangeCharacter(-1);
             charNext.clicked += () => ChangeCharacter(1);
-            settingsButton.clicked += () => { settingsPanel?.Render(meta.Data); OpenPanel("settings"); }; // web: openSettings() rend puis ouvre
-            howtoButton.clicked += () => OpenPanel("howto");
-            tileShop.clicked += () => OpenPanel("shop");
+            On("settings-button", () => OpenPanel("settings"));
+            On("difficulty-button", () => OpenPanel("settings"));
+            On("howto-button", () => OpenPanel("howto"));
+            On("tile-loadout", () => OpenPanel("loadout"));
+            On("tile-map", () => OpenPanel("map"));
+            On("tile-contracts", () => OpenPanel("quests"));
+            On("quests-button", () => OpenPanel("quests"));
+            On("credits-card", () => OpenPanel("quests")); // les contrats rapportent des crédits
+            On("player-card", () => OpenPanel("scores"));
+            On("scores-button", () => OpenPanel("scores"));
+            On("trophies-button", () => OpenPanel("achievements"));
+            On("tile-shop", () => OpenPanel("shop"));
+            On("tile-armory", OpenArmory);
+            On("tile-training", () => launcher?.Deploy(meta, training: true)); // pas de panneau : lancement direct
+            On("deploy-button", TryDeploy);
             // Phase 5 bis (point 5) : le bouton "Fermer" du shop appelle ShopScreenController.Close()
             // sans repasser par ici — l'event garantit que le lobby ré-apparaît sur TOUS les chemins.
             if (shopScreen != null) shopScreen.Closed += OnShopClosed;
-            tileLoadout.clicked += () => { loadoutPanel?.Render(meta.Data); OpenPanel("loadout"); }; // web: parité openSettings — rend puis ouvre
-            tileMap.clicked += () => { mapPanel?.Render(meta.Data); OpenPanel("map"); }; // web: parité openSettings — rend puis ouvre
-            tileTraining.clicked += () => launcher?.Deploy(meta, training: true);
-            deployButton.clicked += TryDeploy;
 
             AddDevButton();
             BuildInputMap();
             RenderLobby();
+        }
+
+        static Vector2[] Corners(float ax, float ay, float bx, float by, float cx, float cy, float dx, float dy) =>
+            new[] { new Vector2(ax, ay), new Vector2(bx, by), new Vector2(cx, cy), new Vector2(dx, dy) };
+
+        static VisualElement ArrowIcon(TacticalIconType type)
+        {
+            var icon = TacticalIcon.Create(type, Color.white, 46f);
+            icon.pickingMode = PickingMode.Ignore;
+            return icon;
+        }
+
+        static void SetPicture(VisualElement target, Texture texture) =>
+            target.style.backgroundImage = texture is RenderTexture photo ? new StyleBackground(Background.FromRenderTexture(photo)) : new StyleBackground(StyleKeyword.None);
+
+        /// L'armurerie est l'onglet Armes de la boutique, sur l'arme équipée.
+        void OpenArmory()
+        {
+            OpenPanel("shop");
+            var tab = root.Q<Button>("shop-tab-weapons");
+            if (tab == null) return;
+            using (var submit = NavigationSubmitEvent.GetPooled()) { submit.target = tab; tab.SendEvent(submit); }
+        }
+
+        Rect shownSafeArea;
+        Vector2 shownSize;
+
+        /// Encoche et coins arrondis du téléphone : l'accueil se range dans la zone sûre, le décor garde tout l'écran.
+        void FitSafeArea()
+        {
+            var lobby = root?.Q<VisualElement>("lobby");
+            var size = root != null ? root.layout.size : Vector2.zero;
+            if (lobby == null || !(size.x > 1f) || Screen.width < 1) return;
+            var safe = Screen.safeArea;
+            if (safe == shownSafeArea && size == shownSize) return;
+            shownSafeArea = safe; shownSize = size;
+            var insets = SafeInsets(safe, new Vector2(Screen.width, Screen.height), size);
+            var area = new Vector2(size.x - insets.x - insets.z, size.y - insets.y - insets.w);
+            // Écran très allongé : moins de 1080 unités de haut. Tout l'accueil est réduit d'un bloc plutôt que tassé.
+            float k = Mathf.Min(1f, area.y / 1080f);
+            var s = lobby.style;
+            s.left = insets.x; s.top = insets.y; s.right = StyleKeyword.Auto; s.bottom = StyleKeyword.Auto;
+            s.width = area.x / k; s.height = area.y / k;
+            s.transformOrigin = new TransformOrigin(0f, 0f);
+            s.scale = new Scale(new Vector2(k, k));
+        }
+
+        /// Marges gauche, haut, droite, bas en unités d'interface (logique pure).
+        public static Vector4 SafeInsets(Rect safe, Vector2 screen, Vector2 panel)
+        {
+            float x = panel.x / Mathf.Max(1f, screen.x), y = panel.y / Mathf.Max(1f, screen.y);
+            return new Vector4(Mathf.Max(0f, safe.xMin) * x, Mathf.Max(0f, screen.y - safe.yMax) * y, Mathf.Max(0f, screen.x - safe.xMax) * x, Mathf.Max(0f, safe.yMin) * y);
         }
 
         /// Sous les cartes en haut à droite. Absent de la version publiée.
@@ -235,6 +284,7 @@ namespace Game.Runtime
         void Update()
         {
             if (map == null) return;
+            FitSafeArea();
             if (leftAction.WasPressedThisFrame()) OnArrowPressed(-1);
             if (rightAction.WasPressedThisFrame()) OnArrowPressed(1);
             if (deployAction.WasPressedThisFrame()) TryDeploy();
@@ -263,6 +313,7 @@ namespace Game.Runtime
             }
 
             if (!panels.TryGetValue(name, out var panel) || panel == null) return;
+            RenderPanel(name);
             if (activePanel != null && activePanel != name)
             {
                 if (activePanel == "shop") CloseShop();
@@ -272,6 +323,21 @@ namespace Game.Runtime
             activePanel = name;
         }
 
+        /// Contenu à jour juste avant l'ouverture ; ce qui est ouvert est considéré comme vu (pastilles).
+        void RenderPanel(string name)
+        {
+            var save = meta.Data;
+            switch (name)
+            {
+                case "settings": settingsPanel?.Render(save); break;
+                case "loadout": loadoutPanel?.Render(save); break;
+                case "map": mapPanel?.Render(save); break;
+                case "quests": boards.RenderQuests(save); HomeSeen.Set("contracts", HomeBoards.Seed); break;
+                case "achievements": boards.RenderAchievements(save); HomeSeen.Set("achievements", save.unlockedAchievements.Count); break;
+                case "scores": boards.RenderScores(save); break;
+            }
+        }
+
         /// Échap : ferme le panneau ouvert ; si aucun n'est ouvert, ne fait rien (comme au lobby web).
         public void CloseActivePanel()
         {
@@ -279,6 +345,7 @@ namespace Game.Runtime
             if (activePanel == "shop") CloseShop();
             else if (panels.TryGetValue(activePanel, out var panel)) panel.AddToClassList("hidden");
             activePanel = null;
+            RenderLobby(); // carte, bonus ou difficulté ont pu changer
         }
 
         void CloseShop()
@@ -294,22 +361,22 @@ namespace Game.Runtime
         }
 
         LobbyBackdrop backdrop;
-        string heroSubtitle;
 
-        /// Le décor suit la carte choisie ; sur un fond sombre, les textes posés dessus passent en clair.
+        /// Le décor et la carte MAPS suivent la carte choisie ; sur un fond sombre, les textes posés dessus passent en clair.
         public void RefreshBackdrop()
         {
+            if (meta == null || meta.Data == null || root == null) return;
+            string chosen = meta.Data.settings.mapId;
+            foreach (var id in new[] { "utopia", "orion", "urban" }) mapCard?.EnableInClassList("map-card-" + id, id == chosen);
+            if (mapName != null) mapName.text = chosen == "orion" ? "ORION" : chosen == "urban" ? "ARÈNE URBAINE" : "UTOPIA";
             if (backdrop == null) backdrop = FindAnyObjectByType<LobbyBackdrop>();
-            if (backdrop == null || meta == null || meta.Data == null || root == null) return;
-            backdrop.Show(meta.Data.settings.mapId);
+            if (backdrop == null) return;
+            backdrop.Show(chosen);
             root.Q<VisualElement>("home-root")?.EnableInClassList("dark-backdrop", backdrop.Dark);
-            var subtitle = root.Q<Label>(className: "subtitle-hero");
-            if (subtitle == null) return;
-            heroSubtitle ??= subtitle.text;
-            subtitle.text = backdrop.Dark ? heroSubtitle.Replace("#7c4dff", "#c9b3ff") : heroSubtitle;
         }
 
-        /// Re-render idempotent de tout le lobby depuis SaveData/GameDatabase — aucune mutation ici.
+        /// Re-render idempotent de tout le lobby depuis SaveData/GameDatabase. Seul le tirage des contrats du jour est
+        /// complété en mémoire, avec la même graine qu'en partie : rien n'est enregistré ici.
         public void RenderLobby()
         {
             var save = meta != null ? meta.Data : null;
@@ -317,33 +384,73 @@ namespace Game.Runtime
 
             int rank = RankRules.OperatorRank(save.bestWave); // web: updateHomeMeta (main.js:56-57)
             float fill = RankRules.OperatorRankFill(save.bestWave);
-            // Textes en MAJUSCULES : parité homepage.png (tout l'accueil web est en capitales).
             rankLabel.text = $"RANG {rank}";
             rankBarFill.style.width = new Length(fill * 100f, LengthUnit.Percent);
-
-            int comboMultiplier = RankRules.ComboMultiplier(save.bestCombo);
             creditsChip.text = save.money.ToString();
-            waveChip.text = $"VAGUE {save.bestWave}";
-            comboChip.text = $"MEILLEUR COMBO X{comboMultiplier}";
+            save.equipped.TryGetValue("helmet", out var helmet);
+            save.equipped.TryGetValue("costume", out var costume);
+            var weapon = Array.Find(db.weapons, w => w != null && w.id == save.selectedWeapon);
 
-            int bestScore = save.leaderboard.Count > 0 ? save.leaderboard[0].score : 0;
-
-            intelBestWave.text = save.bestWave.ToString();
-            intelBestCombo.text = save.bestCombo.ToString();
-            intelBestScore.text = bestScore.ToString();
-            intelPrestige.text = save.prestige > 0 ? $"x{save.prestige}" : "—"; // pas de ★ : glyphe absent de Barlow (comme les emojis)
-            intelAchievements.text = $"{save.unlockedAchievements.Count}/{db.achievements.Length}";
-            intelCredits.text = save.money.ToString();
-
-            equipWeapon.text = FindWeaponName(save.selectedWeapon).ToUpperInvariant();
-            equipHelmet.text = FindAccessoryName(save.equipped.TryGetValue("helmet", out var helmet) ? helmet : null).ToUpperInvariant();
-            equipCostume.text = FindAccessoryName(save.equipped.TryGetValue("costume", out var costume) ? costume : null).ToUpperInvariant();
-
+            RenderCards(save, weapon);
             RefreshBackdrop();
             stage?.SetPaints(save);
             stage?.SetEquippedHelmet(helmet);
             stage?.SetEquippedCostume(costume);
+            stage?.SetWeapon(weapon);
             RenderCharacterSelector(save);
+        }
+
+        void RenderCards(Game.Data.Save.SaveData save, WeaponData weapon)
+        {
+            SetPicture(armoryPicture, studio.Weapon("armory", weapon, save));
+
+            var offer = Featured(save);
+            SetPicture(shopPicture, studio.Weapon("shop", offer ?? weapon, save));
+            shopOffer.text = offer != null ? $"{offer.displayName.ToUpperInvariant()} · {HomeBoards.Number(offer.price)} CR" : "";
+
+            streakPictures.Clear();
+            foreach (var key in save.selectedLoadout)
+            {
+                var sprite = StreakGauge.Icon(key);
+                if (sprite == null) continue;
+                var image = new Image { sprite = sprite, name = "streak-" + key, pickingMode = PickingMode.Ignore };
+                image.AddToClassList("streak-picture");
+                streakPictures.Add(image);
+            }
+
+            HomeBoards.EnsureToday(save, db);
+            var (done, total, toWin) = HomeBoards.Contracts(save, db);
+            contractsSub.text = total == 0 ? "" : done == total ? "TOUS REMPLIS !" : $"{done}/{total} · {HomeBoards.Number(toWin)} CR À GAGNER";
+            SetPicture(contractsPicture, studio.Model("contracts", "crate", db.placeholders != null ? db.placeholders.carePackageModel : null));
+
+            int newContracts = HomeSeen.Get("contracts") == HomeBoards.Seed ? 0 : total - done;
+            Badge("contracts-badge", newContracts);
+            Badge("quests-badge", newContracts);
+            Badge("trophies-badge", save.unlockedAchievements.Count - (int)HomeSeen.Get("achievements"));
+
+            difficultyValue.text = save.settings.difficulty switch { "facile" => "FACILE", "difficile" => "DIFFICILE", _ => "NORMAL" };
+        }
+
+        void Badge(string badge, int count)
+        {
+            var label = root.Q<Label>(badge);
+            label.text = count > 9 ? "9+" : count.ToString();
+            label.EnableInClassList("hidden", count <= 0);
+        }
+
+        /// Arme mise en avant sur la carte Boutique : la plus belle que le joueur peut s'offrir, sinon la moins chère. Null s'il a tout.
+        WeaponData Featured(Game.Data.Save.SaveData save)
+        {
+            WeaponData best = null;
+            foreach (var w in db.weapons)
+            {
+                if (w == null || w.modelPrefab == null || save.ownedWeapons.Contains(w.id)) continue;
+                bool affordable = w.price <= save.money;
+                if (best == null) { best = w; continue; }
+                bool bestAffordable = best.price <= save.money;
+                if (affordable != bestAffordable ? affordable : affordable ? w.price > best.price : w.price < best.price) best = w;
+            }
+            return best;
         }
 
         void RenderCharacterSelector(Game.Data.Save.SaveData save)
@@ -354,7 +461,6 @@ namespace Game.Runtime
             if (ownedCharacters.Length == 0)
             {
                 charName.text = "—";
-                charDots.Clear();
                 return;
             }
 
@@ -364,14 +470,10 @@ namespace Game.Runtime
             charName.text = ownedCharacters[index].displayName.ToUpperInvariant();
             stage?.ShowCharacter(ownedCharacters[index].id);
 
-            charDots.Clear();
-            for (int i = 0; i < ownedCharacters.Length; i++)
-            {
-                var dot = new VisualElement();
-                dot.AddToClassList("dot");
-                if (i == index) dot.AddToClassList("dot-active");
-                charDots.Add(dot);
-            }
+            studio.Portrait(ownedCharacters[index], save);
+            var arrows = ownedCharacters.Length > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            charPrev.style.display = arrows;
+            charNext.style.display = arrows;
         }
 
         // web : les flèches ne pilotent le sélecteur de perso qu'au lobby et sur l'onglet
@@ -398,19 +500,6 @@ namespace Game.Runtime
             if (!ShopRules.SelectCharacter(save, ownedCharacters[next].id)) return;
             meta.Persist();
             RenderLobby();
-        }
-
-        string FindWeaponName(string id)
-        {
-            foreach (var w in db.weapons) if (w != null && w.id == id) return w.displayName;
-            return "—";
-        }
-
-        string FindAccessoryName(string id)
-        {
-            if (string.IsNullOrEmpty(id)) return "—";
-            foreach (var a in db.accessories) if (a != null && a.id == id) return a.displayName;
-            return "—";
         }
     }
 }
