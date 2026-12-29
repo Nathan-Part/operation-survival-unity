@@ -90,8 +90,8 @@ MonoBehaviour:
     desc: ""
     price: 400
     rarity: 1
-    file: 
-    coversHead: 0
+    file: insecte
+    coversHead: 1
     stats:
       health: 0
       regen: 1
@@ -105,8 +105,8 @@ MonoBehaviour:
     desc: ""
     price: 800
     rarity: 2
-    file: 
-    coversHead: 0
+    file: squelette
+    coversHead: 1
     stats:
       health: 0
       regen: 1
@@ -130,6 +130,21 @@ MonoBehaviour:
       jump: 0
       reload: 0.08
       precision: 0.08
+  - id: helm:dino
+    displayName: "Masque Dino"
+    desc: "Des crocs, des pointes et un sale caract\u00e8re."
+    price: 500
+    rarity: 1
+    file: dino
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 2
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
   - id: helm:sentinel
     displayName: "Casque Sentinel"
     desc: "Le casque du garde lourd."
@@ -190,6 +205,21 @@ MonoBehaviour:
       jump: 0
       reload: 0.04
       precision: 0
+  - id: helm:orbita
+    displayName: "Casque Orbita"
+    desc: "Une visi\u00e8re dor\u00e9e qui voit loin."
+    price: 1100
+    rarity: 2
+    file: orbita
+    coversHead: 1
+    stats:
+      health: 0
+      regen: 2
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0.06
   - id: helm:akemi
     displayName: "Masque Akemi"
     desc: "Regard fixe et tir pr\u00e9cis."
@@ -271,7 +301,7 @@ MonoBehaviour:
     desc: ""
     price: 700
     rarity: 2
-    file: 
+    file: insecte
     coversHead: 0
     stats:
       health: 5
@@ -293,6 +323,21 @@ MonoBehaviour:
       regen: 0
       speed: 0
       resistance: 0.06
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:dino
+    displayName: "Combinaison Dino"
+    desc: "Rembourr\u00e9e de la t\u00eate aux griffes."
+    price: 700
+    rarity: 1
+    file: dino
+    coversHead: 0
+    stats:
+      health: 15
+      regen: 0
+      speed: 0
+      resistance: 0
       jump: 0
       reload: 0
       precision: 0
@@ -341,6 +386,21 @@ MonoBehaviour:
       jump: 0
       reload: 0
       precision: 0
+  - id: cost:skull-soldier
+    displayName: "Tenue Squelette"
+    desc: "Assortie au Cr\u00e2ne Soldat."
+    price: 1100
+    rarity: 2
+    file: squelette
+    coversHead: 0
+    stats:
+      health: 10
+      regen: 0
+      speed: 0
+      resistance: 0.04
+      jump: 0
+      reload: 0
+      precision: 0
   - id: cost:abysse
     displayName: "Scaphandre des Abysses"
     desc: "Tr\u00e8s solide, un peu lourd."
@@ -368,6 +428,21 @@ MonoBehaviour:
       regen: 0
       speed: 0.08
       resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - id: cost:orbita
+    displayName: "Combinaison Orbita"
+    desc: "Taill\u00e9e pour les sorties dans le vide."
+    price: 1300
+    rarity: 2
+    file: orbita
+    coversHead: 0
+    stats:
+      health: 10
+      regen: 0
+      speed: 0.04
+      resistance: 0.03
       jump: 0
       reload: 0
       precision: 0
@@ -523,6 +598,39 @@ MonoBehaviour:
       health: 0
       regen: 2
       speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "Squelette"
+    helmet: helm:skull-soldier
+    costume: cost:skull-soldier
+    stats:
+      health: 0
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0.04
+      precision: 0
+  - displayName: "Dino"
+    helmet: helm:dino
+    costume: cost:dino
+    stats:
+      health: 5
+      regen: 0
+      speed: 0
+      resistance: 0
+      jump: 0
+      reload: 0
+      precision: 0
+  - displayName: "Orbita"
+    helmet: helm:orbita
+    costume: cost:orbita
+    stats:
+      health: 0
+      regen: 0
+      speed: 0.03
       resistance: 0
       jump: 0
       reload: 0

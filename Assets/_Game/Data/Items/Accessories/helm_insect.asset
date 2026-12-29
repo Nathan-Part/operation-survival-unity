@@ -29,8 +29,8 @@ MonoBehaviour:
   - icon: target
     name: "Pr\xE9cision"
     desc: Chaque tir vise juste.
-  image: {fileID: 21300000, guid: 8f3dbfd27d4d43f4b91cf6bdddfbac6d, type: 3}
-  modelPrefab: {fileID: 1908997585399585170, guid: a9cdff92ab418184e914939db05df452, type: 3}
+  image: {fileID: 21300000, guid: c800a7bb10af70b4ea56b9e09917d836, type: 3}
+  modelPrefab: {fileID: 3591916445023146618, guid: 8d84dd5895c2d974d9da9f7133c7b38f, type: 3}
   fitScale: 1
   fitOffset: {x: 0, y: 0, z: 0}
-  coversHead: 0
+  coversHead: 1

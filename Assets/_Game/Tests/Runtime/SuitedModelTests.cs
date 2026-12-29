@@ -8,7 +8,8 @@ namespace Game.Runtime.Tests
     public class SuitedModelTests
     {
         static readonly string[] Heroes = { "blue-soldier", "robot", "titane", "croa" };
-        static readonly string[] Suits = { "insect-viber-suit", "skeleton-ram-suit", "akemi-suit", "lion-suit", "requin-suit", "tele-suit", "chevalier-suit", "camo-suit", "abysse-suit", "garde-suit", "sentinel-suit" };
+        static readonly string[] Suits = { "insect-viber-suit", "skeleton-ram-suit", "akemi-suit", "lion-suit", "requin-suit", "tele-suit", "chevalier-suit", "camo-suit", "abysse-suit", "garde-suit", "sentinel-suit",
+            "dino-suit", "insecte-suit", "squelette-suit", "orbita-suit" };
 
         static GameObject Load(string path) => AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/_Game/Art/{path}.glb");
 

@@ -27,10 +27,10 @@ namespace Game.Runtime.Editor
         // le rapport de Task 1 (source web exacte par id, voir task-1-report.md).
         static readonly (string id, string path)[] AccessoryImages =
         {
-            ("helm:insect", "Assets/_Game/Art/UI/Accessories/insect-viber-mask.png"),
-            ("helm:skull-soldier", "Assets/_Game/Art/UI/Accessories/squelette-soldier.png"),
+            ("helm:insect", "Assets/_Game/Art/UI/Accessories/insecte-mask.png"),
+            ("helm:skull-soldier", "Assets/_Game/Art/UI/Accessories/squelette-mask.png"),
             ("helm:skull-ram", "Assets/_Game/Art/UI/Accessories/squelette-belier.png"),
-            ("cost:insect", "Assets/_Game/Art/UI/Accessories/insect-viber-suit.png"),
+            ("cost:insect", "Assets/_Game/Art/UI/Accessories/insecte-suit.png"),
             ("cost:bone", "Assets/_Game/Art/UI/Accessories/skeleton-ram-suit.png"),
         };
 
@@ -38,10 +38,10 @@ namespace Game.Runtime.Editor
         static readonly (string id, string path)[] AccessoryModels =
         {
             ("helm:skull-ram", "Assets/_Game/Art/Accessories/crane-belier.glb"),
-            ("helm:skull-soldier", "Assets/_Game/Art/Accessories/squelette-soldier.glb"),
-            ("helm:insect", "Assets/_Game/Art/Accessories/insect-viber.glb"),
+            ("helm:skull-soldier", "Assets/_Game/Art/Accessories/squelette-mask.glb"),
+            ("helm:insect", "Assets/_Game/Art/Accessories/insecte-mask.glb"),
             // Costumes : corps entier riggé, remplace celui du héros (SuitedModel).
-            ("cost:insect", "Assets/_Game/Art/Suits/insect-viber-suit.glb"),
+            ("cost:insect", "Assets/_Game/Art/Suits/insecte-suit.glb"),
             ("cost:bone", "Assets/_Game/Art/Suits/skeleton-ram-suit.glb"),
         };
 
