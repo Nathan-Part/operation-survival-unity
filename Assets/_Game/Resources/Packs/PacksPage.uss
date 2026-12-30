@@ -4,7 +4,7 @@
 .packs-fill { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
 
 .packs-title, .packs-pity, .packs-name, .packs-sure, .packs-price, .packs-button-label, .packs-gold-label, .packs-opening-title,
-.packs-opening-credits, .packs-tag, .packs-gift-name, .packs-cell {
+.packs-opening-credits, .packs-legend-word, .packs-tag, .packs-gift-name, .packs-cell {
     -unity-font-definition: url("/Assets/_Game/Art/UI/Fonts/BarlowCondensed-Bold.ttf");
     margin: 0;
     padding: 0;
@@ -70,6 +70,7 @@
 .packs-opening { display: none; align-items: center; }
 .packs-opening-title { font-size: 48px; -unity-font-style: bold-and-italic; letter-spacing: 2px; margin-top: 26px; }
 .packs-opening-credits { position: absolute; top: 36px; right: 40px; font-size: 28px; color: #ffc933; }
+.packs-legend-word { position: absolute; left: 0; right: 0; bottom: 70px; opacity: 0; font-size: 128px; -unity-font-style: bold-and-italic; letter-spacing: 6px; color: #ffd45a; -unity-text-align: middle-center; -unity-text-outline-width: 1.5px; -unity-text-outline-color: #7a3d00; text-shadow: 0 4px 22px rgba(255, 170, 30, 0.85); }
 .packs-gifts { position: absolute; left: 0; right: 0; bottom: 132px; height: 214px; }
 .packs-gift { position: absolute; width: 400px; margin-left: -200px; align-items: center; }
 .packs-tag { font-size: 21px; padding: 2px 16px; border-radius: 5px; }

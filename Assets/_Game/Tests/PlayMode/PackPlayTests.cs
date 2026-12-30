@@ -65,7 +65,9 @@ namespace Game.Runtime.PlayTests
             yield return new WaitForSecondsRealtime(0.5f);
             yield return PetShopPlayTests.Load("Home", saved);
             yield return OpenShop();
-            Assert.IsTrue(Tab.Showing && !Tab.Stage.Opening);
+            Assert.IsTrue(Tab.Showing && Tab.Stage.LegendPlaying, "au retour, seulement le moment du légendaire");
+            PetShopPlayTests.Click(Root.Q("packs-opening")); yield return null; yield return null;
+            Assert.IsFalse(Tab.Stage.Opening, "un appui le passe");
             Assert.AreEqual(3, Tab.Stage.GiftsShown);
             Assert.AreEqual((saved.money, 1), (OnDisk.money, OnDisk.packs.opened));
 
@@ -91,6 +93,7 @@ namespace Game.Runtime.PlayTests
             PetShopPlayTests.Click(Root.Q("packs-open"));
             while (Tab.Stage.Elapsed < 0.5f) yield return null;
             PetShopPlayTests.Click(Root.Q("packs-opening")); yield return null; yield return null;
+            if (Tab.Stage.LegendPlaying) { PetShopPlayTests.Click(Root.Q("packs-opening")); yield return null; yield return null; }
             Assert.IsFalse(Tab.Stage.Opening, "un appui passe l'animation");
             Assert.AreEqual(20300115, OnDisk.packs.dailyDay);
             Assert.IsTrue(Shown(Root.Q("packs-again")));
@@ -105,6 +108,43 @@ namespace Game.Runtime.PlayTests
             Assert.AreEqual(0, Tab.Stage.CrateCount, "modèles libérés");
             Assert.IsTrue(Root.Q("packs-badge").ClassListContains("hidden"), "plus de pack gratuit");
             Assert.AreNotEqual(DisplayStyle.None, Root.Q("shop-rail").style.display.value);
+        }
+
+        [UnityTest, Timeout(120000)]
+        public IEnumerator Gifts_LegendaryTurnsAlone_OthersFloat_AndTheSuitIsEmptyAndStill()
+        {
+            yield return PetShopPlayTests.Load("Home", new SaveData { money = 100 });
+            yield return OpenShop();
+            var save = Object.FindAnyObjectByType<MetaProgress>().Data;
+            PackGift Gift(PackGiftKind kind, Rarity rarity, string id) => new PackGift { kind = kind, rarity = rarity, id = id, amount = 1 };
+            foreach (string suit in new[] { "cost:camo", "cost:lion" })
+            {
+                bool legend = suit == "cost:lion";
+                save.packs.pending = new PackResult { pack = "elite", gifts = new System.Collections.Generic.List<PackGift>
+                    { Gift(PackGiftKind.Consumable, Rarity.Common, "frag"), Gift(PackGiftKind.Accessory, Rarity.Rare, "helm:tele"), Gift(PackGiftKind.Accessory, legend ? Rarity.Legendary : Rarity.Epic, suit) } };
+                Tab.Preview();
+                Assert.AreEqual(legend, Tab.Stage.HasLegend);
+                Assert.LessOrEqual(Tab.Stage.Length, legend ? 5.75f : 4f);
+                yield return Reveal();
+                var stage = Tab.Stage; var body = stage.GiftAt(2);
+                Assert.AreEqual(3, stage.GiftsShown);
+                Assert.IsFalse(body.GetComponentsInChildren<Transform>(true).Any(t => t.name == SuitedModel.HeadName), "pas de tête");
+                Assert.IsFalse(body.GetComponentsInChildren<Animator>(true).Any(a => a.enabled), "pas d'animation");
+                Assert.IsEmpty(body.GetComponentsInChildren<AnimationDriver>(true));
+                float Height(string bone) => Camera.main.WorldToViewportPoint(body.GetComponentsInChildren<Transform>(true).First(t => t.name == bone).position).y;
+                Assert.That(Height("LeftArm") - Height("LeftFoot"), Is.InRange(0.3f, 0.52f), "costume entier et bien visible");
+                var hand = body.GetComponentsInChildren<Transform>(true).First(t => t.name == "LeftHand"); var still = body.InverseTransformPoint(hand.position);
+                var turn = new Quaternion[3]; var height = new float[3];
+                for (int i = 0; i < 3; i++) { turn[i] = stage.GiftAt(i).rotation; height[i] = stage.GiftAt(i).position.y; }
+                yield return new WaitForSecondsRealtime(0.6f);
+                for (int i = 0; i < 3; i++)
+                {
+                    bool turns = legend && i == 2;
+                    Assert.AreEqual(turns, Quaternion.Angle(turn[i], stage.GiftAt(i).rotation) > 5f, $"cadeau {i}");
+                    Assert.AreNotEqual(height[i], stage.GiftAt(i).position.y, "il flotte");
+                }
+                Assert.Less(Vector3.Distance(still, body.InverseTransformPoint(hand.position)), 0.002f, "costume figé");
+            }
         }
 
         [UnityTest, Timeout(120000)]

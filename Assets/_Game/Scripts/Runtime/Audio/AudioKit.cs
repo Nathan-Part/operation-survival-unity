@@ -30,6 +30,18 @@ namespace Game.Runtime
             banks["reload"] = new[] { ProceduralAudio.Noise(0.03f, 0.3f, 2500f), ProceduralAudio.Noise(0.03f, 0.3f, 2500f) };
             banks["ram"] = new[] { ProceduralAudio.Noise(0.2f, 0.9f, 1100f), ProceduralAudio.Tone(95f, 0.24f, ProceduralAudio.Waveform.Sine, 0.9f, 38f) }; // tôle et masse sourde
             banks["streakReady"] = new[] { ProceduralAudio.Tone(784f, 0.35f, ProceduralAudio.Waveform.Sine, 0.4f, 784f), ProceduralAudio.Tone(1175f, 0.6f, ProceduralAudio.Waveform.Triangle, 0.3f, 1175f) }; // série de points prête
+            // Packs : montée avant le légendaire, puis coup sourd et accord ; plus ample pour le jackpot.
+            banks["legendRise"] = new[] { ProceduralAudio.Tone(70f, 0.95f, ProceduralAudio.Waveform.Sine, 0.45f, 420f), ProceduralAudio.Tone(105f, 0.95f, ProceduralAudio.Waveform.Triangle, 0.2f, 630f) };
+            banks["legend"] = new[]
+            {
+                ProceduralAudio.Tone(90f, 0.7f, ProceduralAudio.Waveform.Sine, 0.8f, 36f), ProceduralAudio.Noise(0.25f, 0.35f, 900f), ProceduralAudio.Tone(523f, 1.4f, ProceduralAudio.Waveform.Triangle, 0.22f, 523f),
+                ProceduralAudio.Tone(659f, 1.5f, ProceduralAudio.Waveform.Triangle, 0.2f, 659f), ProceduralAudio.Tone(784f, 1.6f, ProceduralAudio.Waveform.Sine, 0.22f, 784f),
+            };
+            banks["jackpot"] = new[]
+            {
+                ProceduralAudio.Tone(80f, 1f, ProceduralAudio.Waveform.Sine, 0.9f, 30f), ProceduralAudio.Noise(0.4f, 0.4f, 900f), ProceduralAudio.Tone(587f, 1.9f, ProceduralAudio.Waveform.Triangle, 0.2f, 587f),
+                ProceduralAudio.Tone(740f, 2f, ProceduralAudio.Waveform.Triangle, 0.2f, 740f), ProceduralAudio.Tone(880f, 2.1f, ProceduralAudio.Waveform.Sine, 0.2f, 880f), ProceduralAudio.Tone(1175f, 2.2f, ProceduralAudio.Waveform.Sine, 0.16f, 1175f),
+            };
             banks["melee"] = new[] { ProceduralAudio.Noise(0.09f, 0.10f, 5000f), ProceduralAudio.Tone(90f, 0.12f, ProceduralAudio.Waveform.Sawtooth, 0.35f, 180f) };
         }
 

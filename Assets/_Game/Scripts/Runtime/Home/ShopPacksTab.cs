@@ -22,7 +22,7 @@ namespace Game.Runtime
         readonly System.Random rng = new System.Random(Guid.NewGuid().GetHashCode());
 
         VisualElement shop, page, side, view, tabIcon, list, pityFill, odds, oddsTable, overlay, cards;
-        Label tabBadge, pity, credits, title, openLabel, againLabel;
+        Label tabBadge, pity, credits, title, word, openLabel, againLabel;
         Button open, again, finish;
         string selectedId;
         bool visible, revealed;
@@ -34,6 +34,8 @@ namespace Game.Runtime
         public event Action Equipped;
 
         public PackStage Stage => stage;
+        /// Pas de temps fixe pour filmer (captures) ; 0 = temps réel.
+        public static float FilmStep;
         /// Ouverture ou résultat à l'écran.
         public bool Showing => overlay != null && overlay.style.display == DisplayStyle.Flex;
 
@@ -96,7 +98,7 @@ namespace Game.Runtime
             Quiet("packs-odds-close", () => ShowOdds(false));
 
             overlay = shop.Q("packs-opening"); cards = shop.Q("packs-gifts");
-            title = shop.Q<Label>("packs-opening-title"); credits = shop.Q<Label>("packs-opening-credits"); againLabel = shop.Q<Label>("packs-again-label");
+            title = shop.Q<Label>("packs-opening-title"); word = shop.Q<Label>("packs-legend-word"); credits = shop.Q<Label>("packs-opening-credits"); againLabel = shop.Q<Label>("packs-again-label");
             overlay.RegisterCallback<PointerDownEvent>(_ => { if (stage.Elapsed > 0.35f) stage.Skip(); }); // un double appui sur Ouvrir ne saute pas l'animation
             finish = Quiet("packs-finish", Finish);
             again = Gold("packs-again", () => { string id = meta.Data.packs.pending?.pack ?? Current.id; if (CanAgain(id)) { Dismiss(); Open(id); } });
@@ -282,6 +284,7 @@ namespace Game.Runtime
             foreach (var g in result.gifts) if (g.rarity > best) best = g.rarity;
             var color = ShopTiles.RarityColor(best);
             revealed = false;
+            word.text = PackRules.IsJackpot(result.gifts[result.gifts.Count - 1].kind) ? "JACKPOT !" : "LÉGENDAIRE";
             title.text = "";
             cards.Clear();
             for (int i = 0; i < result.gifts.Count; i++) AddGift(result.gifts[i], i, result.gifts.Count);
@@ -336,9 +339,12 @@ namespace Game.Runtime
         {
             for (int i = 0; i < cards.childCount; i++)
             {
-                float t = stage.Elapsed - PackStage.FirstGift - PackStage.GiftEvery * i - 0.15f;
-                cards[i].style.opacity = stage.Elapsed < 0f ? 1f : Mathf.Clamp01(t / 0.25f);
+                float t = stage.Elapsed - stage.SettledAt(i);
+                cards[i].style.opacity = stage.Elapsed < 0f ? 1f : Mathf.Clamp01(t / 0.25f) * (1f - stage.Dim);
             }
+            float say = stage.Word;
+            word.style.opacity = say;
+            word.style.scale = new Scale(Vector2.one * Mathf.Lerp(1.6f, 1f, say));
             if (revealed || stage.Opening) return;
             revealed = true;
             title.text = "PACK " + Cfg.Find(meta.Data.packs.pending.pack)?.displayName.ToUpperInvariant();
@@ -384,7 +390,7 @@ namespace Game.Runtime
         {
             if (!visible) return;
             FitSafeArea();
-            stage.Tick(Time.unscaledDeltaTime);
+            stage.Tick(FilmStep > 0f ? FilmStep : Time.unscaledDeltaTime);
             if (Showing) RefreshReveal();
             else ShowRow(false);
         }
@@ -414,6 +420,8 @@ namespace Game.Runtime
         {
             // L'accueil n'a pas de sons : on y pose ceux du jeu, au volume réglé par le joueur.
             if (AudioKit.Instance == null) new GameObject("AudioKit").AddComponent<AudioKit>().SetVolume(meta.Data.settings.volume);
+            if (meta.Data.settings.vibration && sound == "legend") Haptics.Buzz(180);
+            if (meta.Data.settings.vibration && sound == "jackpot") Haptics.Buzz(400);
             AudioKit.Instance.Play(sound, sound == "ram" ? 0.7f : sound == "reload" ? 0.5f : 1f);
         }
     }

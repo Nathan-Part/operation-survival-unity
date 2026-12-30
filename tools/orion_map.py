@@ -20,6 +20,7 @@ for n, c, e in (('oglace', (.52, .78, 1.), 5.), ('oambre2', (1., .5, .16), 3.)):
 for n, c, ro, me in (('ochrome', (.62, .64, .67), .16, 1.), ('oring', (.022, .024, .028), .30, .35)): M(n, color=c, rough=ro, metal=me)
 for n, c in (('oambre', (1., .42, .05)), ('oviolet', (.45, .12, .9))): M(n, color=c, emit=1.2)
 M('oglassv', color=(.30, .52, .70), alpha=.07, rough=.03); M('orayon', color=(1., .72, .45), alpha=.010, emit=.5); M('otache', color=(.68, .27, .055), alpha=.085, emit=.1, rough=.35)
+MINCE[0] = .1
 R0 = 4.4     # niveau des toits-terrasses et des passerelles
 RIM = [(12, -42), (12, -34.5), (30, -34.5), (37, -27), (46, -18), (48.5, -5), (50, 0), (59, -.5), (65.5, 5), (65.5, 14), (60, 18.5), (50, 18.5), (46, 24), (30, 34), (8, 35.5), (-34, 35.5), (-40, 23), (-54, 17.5), (-55, -4), (-50.5, -9), (-50.5, -26), (-40, -31), (-16, -34.5), (-12, -34.5), (-12, -42)]
 def inside(x, y, P): return sum((P[i][1] > y) != (P[i-1][1] > y) and x < (P[i-1][0]-P[i][0])*(y-P[i][1])/(P[i-1][1]-P[i][1])+P[i][0] for i in range(len(P))) % 2 == 1
@@ -179,7 +180,7 @@ for x in (-42, -33): lampbar(x, -15, R0-.34, 2.2, 0, 'oambre2')
 [light('veille', x, y, 2.) for x, y in ((-30.2, -14.), (-36., -22.4))]; [light('galerie', x, y, 3.2) for x, y in ((-41.4, -18.), (-33., -20.), (-42.6, -10.6))]
 carpet(-44.4, -21., -38.6, -14.6); carpet(-33.9, -21.6, -30.2, -18.4); carpet(-45., -11.9, -40.6, -8.9)
 for y in (-21.4, -18.6): shelf(-45.66, y, 90, 1.8)
-shelf(-35.2, -23.28, 180, 1.8); bb('odark', -32.9, -20.2, .02, -32.1, -19.8, .32, .02); bb('owhitep', -33.1, -20.4, .32, -31.9, -19.6, .37, .015)
+shelf(-35.2, -23.28, 180, 1.8); table_basse(-32.5, -20.)
 with at(-42.6, -8.32): bb('odark', -1.5, -.09, 1.1, 1.5, 0, 2.7, .02); screen(3, -.7, -.1, 1.3, 1.3, 1.1, False); screen(13, .7, -.1, 1.3, 1.3, 1.1, False)
 with at(-29.32, -18.2, 0, -90): sign('A-01', 0, 3.25, 1.9, -.06)
 hvac(-43, -20, R0); hvac(-33, -20.6, R0, 0, .8); mast(-44.4, -11, R0, 5); stack(-34, -13, 30, 2, 1, 1, R0); ocrate(-41.4, -15, R0, 10)
@@ -207,8 +208,11 @@ for y in (9.6, 14., 18.2): [lampbar(x, y, R0-.36, 1.8, 0, 'ofroid', 'int' if x =
 for y in (11.8, 16.2): [lampbar(x, y, R0-.36, 1.3, 90, 'oambre2') for x in (26.4, 30.4, 34.4)]
 [light('veille', x, y, 2.2) for x, y in ((26.2, 10.6), (26.2, 17.2), (38.4, 16.))]
 def bigdish(x, y, z, s=1., az=215):
+    with at(x, y, z):      # socle : joints, porte, boulons, bague d'azimut, berceau
+        lathe('orail', 0, 0, .28, [(1.5, 0), (1.515, 0), (1.515, .05), (1.5, .05)], 14); lathe('orail', 0, 0, 1.47, [(.82, 0), (.98, 0), (.98, .1), (.8, .1)], 14, tint=(2.4, 2.4, 2.5)); lathe('oblue', 0, 0, 1.62, [(.805, 0), (.815, 0), (.815, .05), (.805, .05)], 12); [cb('orail', .9*math.cos(k*.785), .9*math.sin(k*.785), 1.57, .08, .08, .05, 0, tint=(6, 6, 6)) for k in range(8)]
+        with at(0, 0, 1.55, az): [bb('ogris', -.5, e*.86-.09, .15, .5, e*.86+.09, 1.5, 0, tint=(1.2, 1.2, 1.25)) for e in (-1, 1)]; bb('orail', -1.05, -.35, .2, -.78, .35, .95, 0, tint=(2, 2, 2)); [bb('orubber', -1.06, -.28, .3+k*.13, -1.05, .28, .36+k*.13, 0) for k in range(4)]
     lathe('oconc', x, y, z, [(1.5, 0), (1.5, .6), (1.1, .9), (.8, 1.5)], 14); lathe('odark', x, y, z+1.5, [(.8, 0), (.8, 1.2), (0, 1.3)], 12); M0 = T[-1] @ Matrix.Translation((x, y, z+3.2)) @ Matrix.Rotation(math.radians(az), 4, 'Z') @ Matrix.Rotation(math.radians(48), 4, 'Y'); T.append(M0)
-    P = [(3.6*k/6, 1.15*(k/6)**2) for k in range(7)]; lathe('owhitep', 0, 0, 0, [(a, b) for a, b in P], 28, tint=(.9, .9, .9)); lathe('owhitep', 0, 0, .06, [(a, b) for a, b in P[::-1]], 28, tint=(1.1, 1.1, 1.1)); lathe('orail', 0, 0, 1.12, [(3.6, 0), (3.66, .05), (3.58, .1)], 28)
+    P = [(3.6*k/6, 1.15*(k/6)**2) for k in range(7)]; lathe('owhitep', 0, 0, 0, [(a, b) for a, b in P], 28, tint=(.9, .9, .9)); lathe('owhitep', 0, 0, .06, [(a, b) for a, b in P[::-1]], 28, tint=(1.1, 1.1, 1.1)); lathe('orail', 0, 0, 1.12, [(3.6, 0), (3.66, .05), (3.58, .1)], 28); [tube('orail', [((.7+2.8*k/3)*math.cos(q), (.7+2.8*k/3)*math.sin(q), 1.15*((.7+2.8*k/3)/3.6)**2-.05) for k in range(4)], .045, 4, False, tint=(2.4, 2.4, 2.5)) for q in [i*math.pi/6 for i in range(12)]]; lathe('orail', 0, 0, .33, [(2.0, .0), (2.06, .0), (2.06, .05)], 24, tint=(2.4, 2.4, 2.5))
     for k in range(3): a = k*2.094; tube('orail', [(2.9*math.cos(a), 2.9*math.sin(a), .8), (0, 0, 2.9)], .05, 5)
     lathe('odark', 0, 0, 2.7, [(0, 0), (.25, .05), (.25, .5), (0, .55)], 10); T.pop()
 with at(42.35, 10., 0, 90): stairs(R0, 1.9, 1.8, (True, False))
@@ -356,6 +360,21 @@ stack(50.6, 14.6, 20, 2, 1, 1)
 def tower(x, y, a=0, h=6.2):
     with at(x, y, 0, a):
         extrude('oconc', [(-1.3, 0), (1.3, 0), (.95, h), (-.95, h)], -.95, .95); P = octo(-1.9, -1.9, 1.9, 1.9, .8); band('odark', P, [(-.5, h-.5), (0, h), (0, h+.9)]); band('oglass', P, [(0, h+.9), (.15, h+2.1)]); band('odark', P, [(.15, h+2.1), (.35, h+2.2), (.35, h+2.6), (-.2, h+2.8)]); tess('odark', [offset(P, -.2)], h+2.8); tess('ogris', [P], h+2.1, False); tess('ogris', [P], h+.02); band('oblue', P, [(.352, h+2.35), (.37, h+2.35), (.37, h+2.42), (.352, h+2.42)]); lampbar(0, 0, h+2.08, 1.4, 0, 'owarm'); tube('orail', [(0, 0, h+2.8), (0, 0, h+5)], .04, 5); cb('ored', 0, 0, h+5, .12, .12, .12, 0)
+        # fût : socle, joints, cornières, porte, échelle, meurtrières, enseigne ; cabine : montants, consoles, projecteurs
+        f = lambda v: 1.3-.35*v/h; bb('odark', -1.33, -.98, 0, 1.33, .98, .32, 0); [bb('orail', -f(v)-.012, -.962, v, f(v)+.012, .962, v+.05, 0) for v in (1.6, 3.1, 4.6)]
+        for e in (-1, 1):
+            for g in (-1, 1): y0, y1 = sorted((g*.975, g*.8)); extrude('odark', [(e*u, v) for u, v in ((f(.32)-.16, .32), (f(.32)+.02, .32), (f(h-.5)+.02, h-.5), (f(h-.5)-.16, h-.5))][::e], y0, y1)
+            [extrude('odark', [(e*u, v) for u, v in ((f(h-1.2), h-1.2), (1.75, h-.5), (f(h-.5), h-.5))][::e], g-.07, g+.07) for g in (-.6, 0, .6)]
+            for v in (2.2, 3.7): extrude('oblue', [(e*u, w_) for u, w_ in ((f(v)-.02, v), (f(v)+.015, v), (f(v+.7)+.015, v+.7), (f(v+.7)-.02, v+.7))][::e], -.05, .05)
+            with at(0, 0, 0, 0 if e < 0 else 180):
+                bb('odark', -.52, -1.0, .32, .52, -.95, 2.42, 0, tint=(.8, .8, .85)) if e < 0 else None
+                if e < 0: bb('ogris', -.42, -1.02, .34, .42, -.98, 2.3, 0, tint=(.55, .55, .6)); bb('orail', -.32, -1.03, 1.5, .32, -1.015, 2.1, 0); bb('orail', .28, -1.07, 1.1, .33, -1.02, 1.35, 0, tint=(6, 6, 6)); bb('oyellow', -.42, -1.026, .4, .42, -1.018, .5, 0); bb('owarm', -.35, -1.04, 2.46, .35, -.96, 2.52, 0)
+                else: [bb('orail', u-.02, -1.12, .4, u+.02, -1.08, h-.5, 0, tint=(3, 3, 3)) for u in (-.24, .24)]; [bb('orail', -.24, -1.11, .6+k*.32, .24, -1.085, .63+k*.32, 0, tint=(3, 3, 3)) for k in range(int((h-1.2)/.32))]; [bb('orail', u-.02, -1.1, v, u+.02, -.94, v+.04, 0) for u in (-.24, .24) for v in (1., 3., 5.)]
+        bb('odark', -.62, -1.0, 3.25, .62, -.95, 4.45, 0); pic('osign', 0, -1.006, 3.31, 1.1, 1.1, SIGN['logo'])
+        for i in range(8):
+            p, q = P[i], P[(i+1) % 8]; m = 3 if i % 2 == 0 else 1
+            for k in range(m): u = k/m; a0, a1 = p[0]+(q[0]-p[0])*u, p[1]+(q[1]-p[1])*u; tube('orail', [(a0, a1, h+.88), (a0*1.07, a1*1.07, h+2.12)], .045, 4, False, tint=(2, 2, 2))
+        band('orail', P, [(.0, h+.86), (.05, h+.86), (.05, h+.94), (0, h+.94)], tint=(2, 2, 2)); [(bb('orubber', e*1.2-.18, -2.02, h+2.8, e*1.2+.18, -1.78, h+3.1, 0), bb('owhite', e*1.2-.15, -2.035, h+2.83, e*1.2+.15, -2.02, h+3.07, 0)) for e in (-1, 1)]; cb('ogris', .9, .7, h+2.8, .8, .6, .5, 0); lathe('owhitep', -.9, .8, h+2.8, [(.05, 0), (.05, .4), (.3, .5), (.32, .56), (0, .7)], 10)
 def rim(a, b, kind):
     q, L = edge(a, b)
     with at(*q):
@@ -375,7 +394,7 @@ bb('ogris', -4., -42.2, .05, 4., -41.9, 4.6, .03, tint=(.6, .6, .65)); [bb('odar
 with at(0, -41.88, 0, 180): pic('osign', 0, -.02, .3, 7.6, .46, SIGN['hazard'])
 if True:      # guérite et barrière
     block([(5., -38.6), (8., -38.6), (8., -35.8), (5., -35.8)], 2.9, {3: [(1.4, .95, 1.8, 1.4, 'glass')], 0: [(1.5, .95, 1.8, 1.4, 'glass')], 2: [(1.5, 0, 1.4, 2.3, 'open')]}, mo='odark', par=False, fascia=False); tess('odark', [offset([(5., -38.6), (8., -38.6), (8., -35.8), (5., -35.8)], .4)], 3.05); band('odark', offset([(5., -38.6), (8., -38.6), (8., -35.8), (5., -35.8)], .4), [(-.4, 2.86), (0, 2.86), (0, 3.05)]); lampbar(6.5, -37.2, 2.55, 1.6, 0, 'owarm', 'mur')
-bb('oyellow', 3.6, -36.1, 0, 4.1, -35.7, 1.05, .04); [tube('olaq', [(3.85-i*.4, -35.9, 1.0+i*.5), (3.85-(i+1)*.4, -35.9, 1.0+(i+1)*.5)], .065, 8, tint=(.5, .03, .02) if i % 2 else (.8, .8, .8)) for i in range(9)]; bb('owarm', 3.58, -35.95, .7, 3.6, -35.85, .9, 0)
+bb('oyellow', 3.6, -36.1, .08, 4.1, -35.7, 1.0, .04); bb('orail', 3.54, -36.16, 0, 4.16, -35.64, .08, 0); bb('orubber', 3.57, -36.13, .98, 4.13, -35.67, 1.05, 0); bb('ogris', 3.68, -36.115, .2, 4.02, -36.1, .8, 0, tint=(.5, .5, .55)); bb('orail', 3.8, -36.14, .55, 3.92, -36.11, .6, 0); lathe('owarm', 3.95, -35.8, 1.05, [(.05, 0), (.05, .09), (0, .11)], 8); tube('orail', [(3.85, -36.02, 1.0), (3.85, -35.78, 1.0)], .11, 10, tint=(3, 3, 3)); tube('orubber', [(3.85, -35.9, 1.0), (4.09, -35.9, .7)], .08, 6); [tube('olaq', [(3.85-i*.4, -35.9, 1.0+i*.5), (3.85-(i+1)*.4, -35.9, 1.0+(i+1)*.5)], .065, 8, tint=(.5, .03, .02) if i % 2 else (.8, .8, .8)) for i in range(9)]; bb('owarm', 3.58, -35.95, .7, 3.6, -35.85, .9, 0)
 for x, y, a in ((-6.6, -33.6, 90), (6.8, -32.6, 80), (-8.6, -37.6, 20)): barrier(x, y, a, 2.6, None)
 for p in ((-10.2, -36., 0), (43.4, 21.4, 30), (-49, 15.2, 120), (-37.6, 31.6, 0)): tower(p[0], p[1], p[2])
 for x in (-3.8, 3.8): [bollard(x, y) for y in (-33.6, -39.6)]
@@ -383,8 +402,13 @@ truck(-23.6, -26.6, 90)
 with at(-8.2, -41.5, 0, 180): pic('osign', 0, -.03, 1.1, 4.2, 1.68, SIGN['GATE'])
 desk(6.5, -36.4, 180, 1.8, 9); hvac(6.1, -37.4, 3.05, 0, .6)
 for x, y, a in ((-3.4, -30.6, 0), (4., -30.6, 0), (-11.4, -36, 90), (3.6, -17.8, 180), (-28.8, -14.9, 90), (-29.8, 5.8, 90), (24.3, 9.4, -90), (29.8, -4.9, -90), (15.2, -16.8, 180), (21.2, 26.6, 90), (-13.6, 16.8, 0), (28.7, -24.8, 90)): camera(x, y, 3.3, a)
+def projecteur(x, y, a):      # mât de projecteurs : embase, mât effilé, traverse haubanée, deux blocs à ailettes sur étrier
+    with at(x, y, 0, a):
+        S = dict(tint=(1.9, 1.9, 2.)); cb('oconc', 0, 0, 0, .44, .44, .14, 0); cb('orail', 0, 0, .14, .32, .32, .03, 0, **S); tube('orail', [(0, 0, .17), (0, 0, 5.35)], [.095, .06], 8, False, **S); bb('odark', -.11, -.17, 1.1, .11, -.07, 1.55, 0); bb('oblue', .04, -.176, 1.45, .08, -.17, 1.49, 0); bb('orail', -.56, -.04, 5.28, .56, .04, 5.36, 0, **S); [tube('orail', [(0, 0, 4.75), (e*.45, 0, 5.29)], .02, 4, False, **S) for e in (-1, 1)]
+        for e in (-1, 1):
+            u = e*.3; bb('orubber', u-.2, -.2, 5.44, u+.2, -.06, 5.74, 0); [bb('orubber', u-.18+k*.072, -.06, 5.46, u-.165+k*.072, .03, 5.72, 0) for k in range(6)]; bb('orail', u-.215, -.24, 5.74, u+.215, -.06, 5.755, 0); [bb('orail', u+f*.215-.012, -.16, 5.34, u+f*.215+.012, -.1, 5.62, 0, **S) for f in (-1, 1)]; [bb('owhite', u+f*.093-.08, -.212, 5.47, u+f*.093+.08, -.2, 5.71, 0) for f in (-1, 1)]
 for x, y, a in ((-10.6, -41.2, 150), (10.6, -41.2, 210), (-11., -31.6, 40)):      # projecteurs
-    with at(x, y, 0, a): cb('orail', 0, 0, 0, .14, .14, 5.4, .01); bb('orail', -.5, -.05, 5.3, .5, .05, 5.4, 0); [(bb('orubber', e*.3-.2, -.22, 5.4, e*.3+.2, .02, 5.72, .03), bb('owhite', e*.3-.17, -.235, 5.43, e*.3+.17, -.22, 5.69, 0)) for e in (-1, 1)]
+    projecteur(x, y, a)
 # ---------- cour : couverts ----------
 for a in ((-10.6, -20.4, 90, 2, 1, 2), (12.6, -15.9, 0, 1, 1, 2), (-15.6, -10.4, 130, 2, 1, 1), (29., 4.8, 90, 1, 1, 2), (-5.6, 15.6, 90, 1, 1, 2), (6.4, 16., 0, 2, 1, 1), (-25.6, 3.8, 90, 2, 1, 1), (4.9, 26.6, 90, 2, 1, 2), (-4.8, 25., 90, 2, 1, 1), (23., 23.6, 90, 2, 1, 2), (42.6, 5., 0, 1, 1, 2), (34.4, 25., 10, 2, 2, 2), (-36, 25, 45, 2, 1, 2), (-52.4, 8, 90, 2, 1, 1), (-48.4, -19.6, 90, 2, 1, 2), (-20.6, -20.6, 0, 2, 1, 2), (-27, -30.8, 0, 2, 1, 1), (32.6, -29, 45, 2, 1, 2), (45., -9.4, 90, 2, 1, 2), (10.4, -37.6, 90, 2, 1, 2), (-9.4, -32., 0, 1, 1, 1), (52.4, 14.8, 90, 2, 1, 1), (10.3, -20.2, 90, 1, 1, 2), (-20.4, 10.2, 0, 1, 1, 1), (-32, 33, 0, 2, 1, 2), (22, 32.6, 0, 2, 1, 1)): stack(*a)
 for x, y, a in ((-18.6, -10.8, 0), (20.4, 13.6, 0), (-7.6, 15.6, 90), (6.6, 21.8, 80), (-23, 32., 0), (-27.6, -8.4, 60), (-46, 16.6, 10), (38.6, 23.8, 0), (30.2, -16.8, 0)): barrier(x, y, a, 2.4)
@@ -393,8 +417,10 @@ ibc(-13., -26.4, 10); ibc(41.6, -16.2, 40); ibc(-51.8, 12.6, 0); forklift(-14.6,
 for x, y in ((-25, -1), (-29.2, -.6), (29.5, -3.6), (29.5, 3.2), (-20.4, 15.6), (3.9, 17), (-3.9, 17), (3.9, 29.6), (-3.9, 29.6), (47.6, 6.4), (47.6, 12), (-32.8, -4.4), (-44, -4), (41.6, 1.6), (22.2, -15.6), (-24.6, -12), (-31, 16.4), (10, 32), (-28, 33), (36.6, -18.6)): bollard(x, y)
 planter([(-53.6, -2.8), (-51.4, -2.8), (-51.4, 3.6), (-53.6, 3.6)], .6, 2, 20)
 pot(-31.2, -6.8); pot(29., 1.2); pot(9.8, -17.4); pot(-9.9, -28.6)
-def lampost(x, y, a, h=5.2):
-    with at(x, y, 0, a): cb('odark', 0, 0, 0, .4, .4, .5, .03); cb('orail', 0, 0, .5, .14, .14, h, .01); bb('odark', -.1, -.12, h+.35, 1.7, .12, h+.5, .02); bb('owarm', .4, -.08, h+.33, 1.6, .08, h+.355, 0); light('rue', 1., 0, h+.2)
+def lampost(x, y, a, h=5.2):      # lampadaire : embase boulonnée, mât octogonal effilé, trappe, crosse cintrée, tête mince à ailettes
+    with at(x, y, 0, a):
+        S = dict(tint=(1.9, 1.9, 2.)); cb('oconc', 0, 0, 0, .44, .44, .12, 0); cb('orail', 0, 0, .12, .34, .34, .03, 0, **S); [cb('orail', u, v, .15, .04, .04, .05, 0, tint=(6, 6, 6)) for u in (-.13, .13) for v in (-.13, .13)]; tube('orail', [(0, 0, .15), (0, 0, 1.15), (0, 0, 1.2), (0, 0, h-.35)], [.12, .11, .085, .06], 8, False, **S); bb('odark', -.05, -.125, .5, .05, -.09, .85, 0); bb('oblue', -.09, -.09, 1.17, .09, .09, 1.2, 0)
+        tube('orail', [(0, 0, h-.36), (.03, 0, h), (.16, 0, h+.24), (.42, 0, h+.38), (.72, 0, h+.42)], [.06, .055, .05, .045, .045], 6, False, **S); hull('odark', [(.55, [(.07, h+.37), (.09, h+.4), (.05, h+.47)]), (.8, [(.13, h+.355), (.15, h+.39), (.07, h+.5)]), (1.55, [(.13, h+.355), (.15, h+.38), (.07, h+.45)]), (1.72, [(.09, h+.36), (.1, h+.375), (.05, h+.4)])]); [bb('orail', .86+k*.1, -.1, h+.44, .88+k*.1, .1, h+.505-k*.006, 0) for k in range(6)]; bb('owarm', .72, -.11, h+.335, 1.6, .11, h+.358, 0); light('rue', 1., 0, h+.2)
 for l in ((-15.2, -8.2, 200), (14.6, 8.4, 20), (-12.4, 10.6, 0), (22.6, -3.4, 90), (-30.8, -27.4, 90), (30.4, 24.4, 180), (47, -13., 180), (-52.6, -7., 0), (8.8, -33.2, 100), (-3.9, 31.6, 0), (47, 20.4, 220), (-32, 16.4, 90)): lampost(*l)
 # ---------- falaise, mer, ville ----------
 K.FAR[0] = True; Q = []
@@ -443,13 +469,13 @@ for i in range(NA):
         m_ = sum((p.z for p in q))/4+21; n_ = (q[1]-q[0]).cross(q[3]-q[0]).normalized(); e = .75+.35*max(0, n_.dot(Vector((.64, .77, .1))))+.004*m_
         for tr in ((0, 1, 2), (0, 2, 3)): poly('orock', [q[j] for j in tr], [((q[j].x-q[j].y)/55, (q[j].z*1.6+(q[j].x+q[j].y)*.35)/55) for j in tr], tint=(.62*e, .56*e, .62*e))
 K.VEGETAL = ('olive', 'ivy', 'grass')
-finish(None, None)
+elague(creux=('oglass', 'oglassv', 'ocrystal', 'orayon', 'otache', 'omark', 'oblue', 'owarm', 'owhite', 'ored', 'oholo', 'osign', 'oscreen', 'ocity', 'osea', 'opeint', 'oambre', 'oviolet', 'oglace', 'oambre2', 'ofroid', 'oscreenmur')); finish(None, None)
 OUT = os.path.abspath(A[1])
 if len(A) > 4:
     sc = bpy.context.scene; w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; nt = w.node_tree; bg = next(n for n in nt.nodes if n.type == 'BACKGROUND'); e = nt.nodes.new('ShaderNodeTexEnvironment'); e.image = bpy.data.images.load(D+'/orion-sky.hdr'); mp = nt.nodes.new('ShaderNodeMapping'); g = nt.nodes.new('ShaderNodeTexCoord'); mp.inputs['Rotation'].default_value = (0, 0, math.radians(180-50)); nt.links.new(g.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], e.inputs[0]); nt.links.new(e.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.
     s = bpy.data.lights.new('s', 'SUN'); s.energy = 2.2; s.angle = .03; s.color = (1, .55, .3); so = bpy.data.objects.new('s', s); t = math.radians(50); so.rotation_euler = Vector((math.cos(t), math.sin(t), .2)).to_track_quat('Z', 'Y').to_euler(); bpy.context.collection.objects.link(so)
     PW = dict(ecran=(40, (.2, .5, 1)), salle=(25, (.8, .9, 1)), veille=(12, (1, .6, .3)), adn=(60, (.12, .5, 1)), soleil=(300, (1, .7, .4)), labo=(55, (1, .97, .93)), hall=(420, (.9, .95, 1)), haut=(300, (.9, .95, 1)), rue=(260, (1, .6, .3)), mur=(45, (1, .55, .22)), int=(110, (.85, .93, 1)), bleu=(60, (.2, .5, 1)), rouge=(12, (1, .08, .05)))
-    for k, p in LIGHTS: l = bpy.data.lights.new('l', 'POINT'); l.energy, l.color = PW[k]; l.shadow_soft_size = .15; lo = bpy.data.objects.new('l', l); lo.location = p; bpy.context.collection.objects.link(lo)
+    for k, p in LIGHTS: l = bpy.data.lights.new('l', 'POINT'); l.energy, l.color = PW.get(k, (30, (1, .6, .3))); l.shadow_soft_size = .15; lo = bpy.data.objects.new('l', l); lo.location = p; bpy.context.collection.objects.link(lo)
     for e in ('BLENDER_EEVEE_NEXT', 'BLENDER_EEVEE'):
         try: sc.render.engine = e; break
         except TypeError: pass
@@ -458,7 +484,7 @@ if len(A) > 4:
     try: sc.view_settings.look = 'AgX - Medium High Contrast'
     except TypeError: pass
     sc.render.resolution_x, sc.render.resolution_y = 1672, 941; sc.render.image_settings.file_format = 'JPEG'; c = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', c); bpy.context.collection.objects.link(co); sc.camera = co; c.clip_end = 900; ONLY = A[5].split(',') if len(A) > 5 else None
-    V = dict(plan=((2, -3, 118), (2, -2.9, 0), 32), ensemble=((-4, -78, 46), (4, 0, 0), 26), place=((-24, -20, 8.2), (6, 6, 2.2), 24), facade=((-18, 7.3, 1.7), (-18, 20, 4.2), 17), rue=((-12, -16, 1.7), (12, 8, 2.6), 22), a03=((-24.2, 18.4, 1.8), (-15, 25, 2.2), 18), a02=((-30.9, 5.5, 1.65), (-42.5, 5.0, 1.75), 19), a01=((-30.4, -21.8, 1.8), (-42, -11.4, 1.4), 18), b02=((26., 11.8, 1.8), (37, 17.6, 1.4), 18), b01=((30.6, -7.3, 1.75), (42, -7.3, 1.95), 20.5), c01=((-3.4, -29.4, 1.8), (3.2, -18, 1.8), 18), c02=((27.7, -26.5, 1.75), (17., -24.2, 3.0), 17), anx=((13, 20.6, 1.8), (18, 29, 1.6), 18), porte=((-8, -39.8, 1.8), (3, -30, 3.), 20), heliport=((46.4, 1.8, 2.6), (60, 12, 1.6), 22), toits=((-31.4, 4.7, R0+1.7), (14, 12, 4.2), 22))
+    V = dict(plan=((2, -3, 118), (2, -2.9, 0), 32), ensemble=((-4, -78, 46), (4, 0, 0), 26), place=((-24, -20, 8.2), (6, 6, 2.2), 24), facade=((-18, 7.3, 1.7), (-18, 20, 4.2), 17), rue=((-12, -16, 1.7), (12, 8, 2.6), 22), a03=((-24.2, 18.4, 1.8), (-15, 25, 2.2), 18), a02=((-30.9, 5.5, 1.65), (-42.5, 5.0, 1.75), 19), a01=((-30.4, -21.8, 1.8), (-42, -11.4, 1.4), 18), b02=((26., 11.8, 1.8), (37, 17.6, 1.4), 18), b01=((30.6, -7.3, 1.75), (42, -7.3, 1.95), 20.5), c01=((-3.4, -29.4, 1.8), (3.2, -18, 1.8), 18), c02=((27.7, -26.5, 1.75), (17., -24.2, 3.0), 17), anx=((13, 20.6, 1.8), (18, 29, 1.6), 18), porte=((-8, -39.8, 1.8), (3, -30, 3.), 20), heliport=((46.4, 1.8, 2.6), (60, 12, 1.6), 22), toits=((-31.4, 4.7, R0+1.7), (14, 12, 4.2), 22), camion=((2.8, -12.4, 1.75), (9., -11.5, 1.6), 25), camion_jeu=((-6.5, -11.6, 2.3), (6., -10.9, 1.9), 22), camion2=((-27.6, -18.2, 1.75), (-23.4, -25., 1.6), 24))
     for n, (p, t, f) in V.items():
         if ONLY and n not in ONLY: continue
         c.lens = f; co.location = p; co.rotation_euler = (Vector(t)-Vector(p)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = os.path.abspath(A[4]).replace('.jpg', f'-{n}.jpg'); bpy.ops.render.render(write_still=True)

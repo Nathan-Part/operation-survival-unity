@@ -5,7 +5,8 @@ import city_kit as K
 from city_kit import *
 from mathutils.geometry import tessellate_polygon
 r = random.Random(7); COL = {}; _bb = K.bb
-def bb(m, x0, y0, z0, x1, y1, z1, b=.012, **k): _bb(m, x0, y0, z0, x1, y1, z1, 0 if min(abs(x1-x0), abs(y1-y0), abs(z1-z0)) < .07 else b, **k)      # chanfrein invisible sur les pièces fines : économisé
+MINCE = [.07]      # en dessous de cette épaisseur, pas de petit chanfrein (relevé par la carte Orion)
+def bb(m, x0, y0, z0, x1, y1, z1, b=.012, **k): e = min(abs(x1-x0), abs(y1-y0), abs(z1-z0)); _bb(m, x0, y0, z0, x1, y1, z1, 0 if e < .07 or (e < MINCE[0] and b <= .021) else b, **k)      # chanfrein invisible sur les pièces fines : économisé
 K.bb = bb
 GLOW = {'oblue', 'owarm', 'owhite', 'ored', 'oscreen', 'osign', 'ocrystal', 'oglass', 'ocity', 'osea', 'omark', 'oholo'}
 _poly = K.poly
@@ -106,8 +107,12 @@ def fit_gar(w, h, k):
     for s in (-1, 1):
         x = s*(w/2-.09)
         for i in range(int((h-.5)/.4)): cb('oyellow' if i % 2 else 'orail', x, 0, i*.4, .18, .4, .4, 0)
-def fit_door(w, h, k):
-    for s in (-1, 1): bb('odark', s*.01, -.05, 0, s*w/2, .05, h, .02); bb('oyellow', s*.05, -.06, 1.0, s*(w/2-.1), .06, 1.08, 0)
+def fit_door(w, h, k):      # double porte blindée : vantail en creux, cadre, hublot, barre de poussée, plinthe d'acier
+    for s in (-1, 1):
+        bb('odark', s*.01, -.05, 0, s*w/2, .05, h, .02); a, b = sorted((s*.04, s*(w/2-.06))); c = (a+b)/2
+        for e in (-1, 1):
+            y = lambda u, v: sorted((e*u, e*v)); y0, y1 = y(.045, .062); [bb('ogris', a, y0, z0, b, y1, z1, 0, tint=(.55, .55, .6)) for z0, z1 in ((.3, .94), (1.16, 1.42), (h-.22, h-.08))]; bb('orail', a, y0, .04, b, y1, .24, 0, tint=(5, 5, 5.2)); bb('oyellow', a, y0, 1.0, b, y1, 1.05, 0)
+            y0, y1 = y(.045, .066); bb('orail', a, y0, 1.48, b, y1, h-.28, 0); y0, y1 = y(.06, .07); bb('oblack', a+.05, y0, 1.53, b-.05, y1, h-.33, 0); y0, y1 = y(.09, .115); bb('orail', a, y0, 1.075, b, y1, 1.115, 0, tint=(8, 8, 8)); y0, y1 = y(.045, .1); [bb('orail', u-.02, y0, 1.07, u+.02, y1, 1.12, 0) for u in (a+.05, b-.05)]
 FIT = dict(glass=fit_glass, auto=fit_auto, open=fit_open, gar=fit_gar, door=fit_door)
 def rails(pts, z, h=1.05, closed=False):
     for a, b in zip(pts, pts[1:]+([pts[0]] if closed else [])):
@@ -121,8 +126,13 @@ def parapet(P, H, gaps={}):
         with at(*q):
             for a, b in zip(X[::2], X[1::2]):
                 if b-a > .15: bb('oconc', a, -.3, H-.02, b, .16, H+.5, .05); rails([(a+.1, -.07), (b-.1, -.07)], H+.5, .55)
-def camera(x, y, z, a=0):       # caméra de surveillance, regarde vers -Y local
-    with at(x, y, z, a): bb('orail', -.06, -.05, -.14, .06, 0, .14, .01); tube('orail', [(0, -.03, 0), (0, -.28, .06)], .03, 6); bb('owhitep', -.08, -.62, .03, .08, -.14, .2, .03, tint=(1.3, 1.3, 1.35)); bb('orail', -.1, -.68, .19, .1, -.16, .215, .005); bb('oblack', -.06, -.63, .05, .06, -.615, .18, 0); bb('ored', .035, -.635, .06, .05, -.628, .075, 0)
+def camera(x, y, z, a=0):       # caméra de surveillance, regarde vers -Y local : platine, bras coudé, corps profilé, casquette, objectif
+    with at(x, y, z, a):
+        W = dict(tint=(1.05, 1.05, 1.1)); bb('orail', -.07, -.03, -.15, .07, 0, .15, .01, tint=(2, 2, 2)); tube('orail', [(0, -.02, -.06), (0, -.2, -.06), (0, -.3, .0), (0, -.32, .06)], .026, 6, tint=(2, 2, 2)); tube('orubber', [(.04, -.02, .08), (.04, -.09, .12), (.03, -.15, .12)], .012, 4, False)
+        S = lambda y, p, q: [(-p, y, .12-q*.7), (-p*.7, y, .12-q), (p*.7, y, .12-q), (p, y, .12-q*.7), (p, y, .12+q), (-p, y, .12+q)]; A, B = S(-.6, .088, .08), S(-.14, .07, .065)
+        for i in range(6): j = (i+1) % 6; poly('owhitep', [A[i], A[j], B[j], B[i]][::-1], **W)
+        poly('owhitep', A, **W); poly('orail', B[::-1]); bb('orail', -.1, -.7, .2, .1, -.18, .216, 0, tint=(2, 2, 2)); [bb('orail', e*.1-.006, -.7, .15, e*.1+.006, -.3, .205, 0, tint=(2, 2, 2)) for e in (-1, 1)]; bb('oblack', -.066, -.612, .055, .066, -.598, .185, 0); bb('oyellow', -.09, -.36, .1, .09, -.33, .14, 0)
+        M = T[-1] @ Matrix.Translation((0, -.6, .12)) @ Matrix.Rotation(math.radians(90), 4, 'X'); T.append(M); lathe('orail', 0, 0, 0, [(.056, 0), (.056, .05), (.044, .05), (.04, .02)], 12, tint=(3, 3, 3)); lathe('oblack', 0, 0, .015, [(.042, 0), (.02, .018), (0, .02)], 10); T.pop(); bb('ored', .045, -.622, .06, .06, -.61, .075, 0)
 def dehors(L, H, ops):       # équipement des pans extérieurs libres : panneau en retrait, grille, coffret, chemin de câbles
     X = [.7]+[v for o in sorted(ops) for v in (o[0]-o[2]/2-.25, o[0]+o[2]/2+.25)]+[L-.7]; k = int(L*7) % 3
     for a, b in zip(X[::2], X[1::2]):
@@ -149,7 +159,7 @@ def block(P, H, faces={}, mo='opanel', mi='ogris', floor='oint', gaps={}, par=Tr
     if par: parapet(P, H, gaps)
     for i in range(len(P)):      # contreforts d'angle
         a = P[i]
-        with at(a[0], a[1], 0, edge(P[i], P[(i+1) % len(P)])[0][3]): bb('oconc', -.28, -.26, 0, .28, .2, H-1.0, .06)
+        with at(a[0], a[1], 0, edge(P[i], P[(i+1) % len(P)])[0][3]): bb('oconc', -.28, -.26, 0, .28, .2, H-(1.0 if fascia else .1), .06)
 def stairs(H, w=2., land=0., solid=(True, True), run=.3):     # monte vers +x, largeur y 0..w ; bas en x = 0
     n = math.ceil(H/.2); X = n*run
     for i in range(n): z = H*(i+1)/n; bb('oconc', i*run, 0, max(0, z-.5), (i+1)*run+.02, w, z, 0, tint=(.72, .72, .74)); bb('orail', i*run-.01, .05, z-.035, i*run+.03, w-.05, z+.004, 0); [bb('oblue', i*run-.018, a, z-.045, i*run-.004, a+.34, z-.012, 0) for a in (.04, w-.38)]
@@ -159,6 +169,16 @@ def stairs(H, w=2., land=0., solid=(True, True), run=.3):     # monte vers +x, l
         extrude('oconc', [(-.25, 0), (X, 0), (X, H+.95), (X-.35, H+.95), (-.25, .85)], y, y+.22); a, b = (y+.22, y+.25) if s == 0 else (y-.03, y)
         extrude('oblue', [(.1, .42), (X-.1, H+.36), (X-.1, H+.43), (.1, .49)], a, b)
         if land: bb('oconc', X, y, 0, X+land, y+.22, H+.95, .03)
+        # face extérieure : couvertine d'acier, panneau en retrait, nervures, bandeau et plinthe
+        f = lambda x: .85+(H+.1)*(x+.25)/(X-.1); o = lambda d0, d1: (y-d1, y-d0) if s == 0 else (y+.22+d0, y+.22+d1); XM = X-.35
+        extrude('odark', [(-.27, f(-.25)-.12), (XM, f(XM)-.12), (XM, f(XM)+.025), (-.27, f(-.25)+.025)], y-.03, y+.25); bb('odark', XM, y-.03, H+.83, X+.0, y+.25, H+.975, 0); bb('odark', -.27, *(o(0, .03)[:1]), 0, X, o(0, .03)[1], .2, 0)
+        V = [.35+(X-.6)*i/4 for i in range(5)]
+        for i, (u, v) in enumerate(zip(V, V[1:])):
+            u, v = u+.07, v-.07; z0 = .34; zu, zv = f(u)-.62, f(v)-.62
+            if zv < z0+.3: continue
+            P = [(u, z0), (v, z0), (v, zv), (u, max(zu, z0+.02))]; extrude('ogris', P, *o(0, .025), tint=(.5, .5, .54))
+            if i > 0: bb('orail', u+.16, *(o(.02, .04)[:1]), z0+.18, v-.16, o(.02, .04)[1], z0+.24, 0); bb('orail', u+.16, *(o(.02, .04)[:1]), z0+.32, v-.16, o(.02, .04)[1], z0+.38, 0)
+        extrude('oblue', [(.3, f(.3)-.44), (XM-.1, f(XM-.1)-.44), (XM-.1, f(XM-.1)-.385), (.3, f(.3)-.385)], *o(0, .02))
     if land: bb('oconc', X+land-.02, -.22, H-.3, X+land+.2, w+.22, H+.95, .03)
     light('bleu', X*.5, w/2, H*.5+1.6)
 def bridge(a, b, z, w=2.6, h=2.5, posts=()):
@@ -168,7 +188,9 @@ def bridge(a, b, z, w=2.6, h=2.5, posts=()):
         for s in (-1, 1):
             y = s*w/2; bb('odark', 0, y-.1, 0, L, y+.1, .22, .02); bb('odark', 0, y-.08, h-.12, L, y+.08, h+.06, .02); bb('oblue', .1, y-s*.13, .1, L-.1, y-s*.1, .15, 0); bb('oblue', .1, y+s*.1, h-.06, L-.1, y+s*.13, h, 0)
             poly('oglass', [(0, y, .22), (L, y, .22), (L, y, h-.12), (0, y, h-.12)]); [cb('orail', L*i/n, y, .2, .09, .12, h-.3, 0) for i in range(n+1)]
-        poly('oglass', [(0, -w/2, h), (L, -w/2, h), (L, w/2, h), (0, w/2, h)]); [cb('orail', L*i/n, 0, h-.08, .09, w, .12, 0) for i in range(n+1)]
+            # rive : panneaux d'acier entre joints creux ; dessous : longeron
+            e = s*(w/2+.25); [bb('odark', L*i/n+.05, min(e, e+s*.025), -.33, L*(i+1)/n-.05, max(e, e+s*.025), -.1, 0, tint=(.9, .9, .95)) for i in range(n)]; bb('orail', 0, s*w*.3-.07, -.52, L, s*w*.3+.07, -.39, 0, tint=(1.8, 1.8, 1.9))
+        poly('oglass', [(0, -w/2, h), (L, -w/2, h), (L, w/2, h), (0, w/2, h)]); [cb('orail', L*i/n, 0, h-.08, .09, w, .12, 0) for i in range(n+1)]; [bb('orail', L*(i+.5)/n-.06, -w/2-.2, -.48, L*(i+.5)/n+.06, w/2+.2, -.39, 0, tint=(1.8, 1.8, 1.9)) for i in range(n)]; bb('oblue', .3, -.03, -.425, L-.3, .03, -.4, 0)
         for p in posts: bb('oconc', p-.4, -w/2+.1, -z, p+.4, w/2-.1, -.38, .08); bb('owarm', p-.42, -.5, -1., p+.42, .5, -.92, 0)
         for i in range(1, 3): light('bleu', L*i/3, 0, 1.8)
 # ---------- jardinières, arbres, luminaires ----------
@@ -198,18 +220,45 @@ def banner(x, y, a=0, h=4.2, k='ban'):
         for s in (-.62, .62): cb('orail', s, 0, 0, .07, .07, h, 0); cb('orail', s, 0, 0, .3, .5, .08, .02)
         bb('orail', -.66, -.03, h-.1, .66, .03, h-.04, 0); pic('osign', 0, -.012, h-2.85, 1.1, 2.75, SIGN[k])
         with at(0, 0, 0, 180): pic('osign', 0, -.012, h-2.85, 1.1, 2.75, SIGN[k])
-def mast(x, y, z, h=6.):
-    for a in range(3): t = a*2.09; cb('orail', x+.22*math.cos(t), y+.22*math.sin(t), z, .06, .06, h, 0)
-    for k in range(int(h/.9)): lathe('orail', x, y, z+.5+k*.9, [(.3, 0), (.3, .05)], 6)
-    tube('orail', [(x, y, z+h-.5), (x, y, z+h+2)], .03, 5); cb('ored', x, y, z+h+2, .1, .1, .12, 0); cb('odark', x+.3, y, z+h*.6, .2, .5, 1.1, .02)
-def hvac(x, y, z, a=0, s=1.):
+def mast(x, y, z, h=6.):      # pylône en treillis : montants, croisillons, trois antennes sectorielles, parabole, coffret
+    C = [(x+.24*math.cos(a*2.0944), y+.24*math.sin(a*2.0944)) for a in range(3)]; G = dict(tint=(2.6, 2.6, 2.8)); lathe('orail', x, y, z, [(.42, 0), (.42, .06), (0, .06)], 8)
+    [tube('orail', [(*p, z), (*p, z+h)], .032, 5, False, **G) for p in C]; k = int(h/.9)
+    for i in range(k):
+        z0, z1 = z+.1+i*(h-.2)/k, z+.1+(i+1)*(h-.2)/k
+        for j in range(3): p, q = C[j], C[(j+1) % 3]; p, q = (p, q) if i % 2 else (q, p); tube('orail', [(*p, z0), (*q, z1)], .016, 3, False, **G)
+    tube('orail', [(x, y, z+h-.5), (x, y, z+h+2)], .03, 5); cb('ored', x, y, z+h+2, .1, .1, .12, 0)
+    for a in range(3):
+        with at(x, y, z+h-1.5, a*120+30): bb('owhitep', -.11, -.44, 0, .11, -.36, 1.15, 0); bb('orail', -.03, -.37, .25, .03, -.1, .3, 0); bb('orail', -.03, -.37, .85, .03, -.1, .9, 0)
+    with at(x, y, z, 40):
+        bb('ogris', -.2, -.42, .5, .2, -.2, 1.15, 0, tint=(1.2, 1.2, 1.25)); bb('orail', -.16, -.428, .56, .16, -.42, .6, 0); bb('oblue', .1, -.43, 1.02, .15, -.42, 1.06, 0); M = T[-1] @ Matrix.Translation((0, -.3, h*.5)) @ Matrix.Rotation(math.radians(90), 4, 'X'); T.append(M); lathe('owhitep', 0, 0, 0, [(0, 0), (.16, .02), (.3, .1), (.31, .13), (.26, .1), (.14, .05), (0, .04)], 12); T.pop()
+def hvac(x, y, z, a=0, s=1.):      # groupe froid : châssis, montants, batteries à ailettes, ouïes, trappe, deux ventilateurs sous grille
     with at(x, y, z, a):
-        bb('ogris', -1.1*s, -.8*s, .15, 1.1*s, .8*s, 1.3*s, .04, tint=(1.4, 1.4, 1.4)); [cb('orail', i*s, j*s, 0, .12, .12, .16, 0) for i in (-.9, .9) for j in (-.6, .6)]
-        for i in (-.5, .5): lathe('orail', i*s, 0, 1.3*s, [(.42*s, 0), (.42*s, .08), (.05, .05), (0, .09)], 14)
-        for k in range(5): bb('orail', -1.*s, -.82*s, .35*s+k*.17*s, 1.*s, -.79*s, .42*s+k*.17*s, 0)
-def duct(x0, y0, x1, y1, z):
-    q, L = edge((x0, y0), (x1, y1))
-    with at(q[0], q[1], z, q[3]): bb('ogris', 0, -.3, .25, L, .3, .8, .03, tint=(1.3, 1.3, 1.3)); [bb('orail', i*1.8, -.33, 0, i*1.8+.08, .33, .83, 0) for i in range(int(L/1.8)+1)]
+        G, L_ = dict(tint=(1.05, 1.05, 1.08)), dict(tint=(1.45, 1.45, 1.45)); X, Y, H = 1.1*s, .8*s, 1.3*s
+        [bb('orail', -X, e*Y*.75-.06, 0, X, e*Y*.75+.06, .16, 0) for e in (-1, 1)]; bb('ogris', -X+.05*s, -Y+.05*s, .15, X-.05*s, Y-.05*s, H-.06*s, 0, **G); bb('ogris', -X, -Y, H-.09*s, X, Y, H, .03, **L_); bb('ogris', -X, -Y, .15, X, Y, .24, 0, **L_)
+        [cb('ogris', i*(X-.045*s), j*(Y-.045*s), .2, .09*s, .09*s, H-.27, 0, **L_) for i in (-1, 1) for j in (-1, 1)]; bb('ogris', -.045*s, -Y, .2, .045*s, Y, H-.05, 0, **L_)
+        z0, z1 = .28, H-.13*s
+        for q in (0, 180):
+            with at(0, 0, 0, q):
+                y0 = -Y+.05*s; bb('orubber', -X+.1*s, y0-.006, z0, -.06*s, y0, z1, 0); m = 7
+                for k in range(m): v = z0+.02+k*(z1-z0-.03)/m; poly('ogris', [(-X+.1*s, y0-.045*s, v), (-.06*s, y0-.045*s, v), (-.06*s, y0-.008, v+.1*s), (-X+.1*s, y0-.008, v+.1*s)], tint=(1.2, 1.2, 1.24))
+                bb('ogris', .1*s, y0-.025*s, z0+.03, X-.15*s, y0, z1-.03, 0, **L_); bb('orail', .16*s, y0-.05*s, z0+.3*s, .19*s, y0-.02*s, z0+.55*s, 0); bb('oyellow', .6*s, y0-.03*s, z1-.25*s, .82*s, y0-.02*s, z1-.1*s, 0); bb('orail', .3*s, y0-.03*s, z0+.1*s, .85*s, y0-.02*s, z0+.13*s, 0)
+            with at(0, 0, 0, q+90): bb('orubber', -Y+.1*s, -X+.044*s, z0, Y-.1*s, -X+.05*s, z1, 0); [bb('ogris', u*s-.012, -X+.012*s, z0, u*s+.012, -X+.05*s, z1, 0, **G) for u in (-.5, -.25, 0, .25, .5)]
+        for i in (-.52, .52):
+            lathe('orail', i*s, 0, H, [(.46*s, 0), (.46*s, .09*s), (.41*s, .012)], 12, tint=(2, 2, 2)); tess('orubber', [[(i*s+.42*s*math.cos(k*.5236), .42*s*math.sin(k*.5236)) for k in range(12)]], H+.01)
+            with at(i*s, 0, H+.03*s):
+                for k in range(5): c, d = math.cos(k*1.2566), math.sin(k*1.2566); f = lambda u, v, w: ((u*c-v*d)*s, (u*d+v*c)*s, w*s); poly('orail', [f(.08, -.05, 0), f(.38, -.11, 0), f(.38, .09, .035), f(.08, .05, .025)], tint=(5, 5, 5.2))
+                [bb('orail', *((-.44*s, -.008, .058*s, .44*s, .008, .07*s) if k else (-.008, -.44*s, .058*s, .008, .44*s, .07*s)), 0, tint=(3, 3, 3)) for k in (0, 1)]
+        tube('orail', [(X-.02, .3*s, .45*s), (X+.0, .3*s, .45*s), (X+.0, .3*s, .02)], .03, 5, tint=(4, 2.6, 1.6))
+def duct(x0, y0, x1, y1, z):      # gaine de toit : tronçons à brides boulonnées, pieds, trappe de visite, bouches grillagées
+    q, L = edge((x0, y0), (x1, y1)); n = max(1, int(L/1.8)); g = L/n; W = dict(tint=(1.5, 1.5, 1.52))
+    with at(q[0], q[1], z, q[3]):
+        for i in range(n):
+            bb('ogris', i*g, -.28, .27, (i+1)*g, .28, .78, .03, tint=(1.15+.12*(i % 2),)*3); [bb('ogris', i*g+.12+k*(g-.24)/3-.012, -.292, .3, i*g+.12+k*(g-.24)/3+.012, .292, .792, 0, **W) for k in (1, 2)]
+            if i % 2 == 0: bb('orail', (i+.5)*g-.22, -.31, .4, (i+.5)*g+.22, -.27, .66, 0, tint=(3, 3, 3)); bb('oyellow', (i+.5)*g-.03, -.33, .5, (i+.5)*g+.03, -.3, .56, 0)
+        for i in range(n+1):
+            u = i*g; bb('orail', u-.03, -.33, .22, u+.03, .33, .83, 0, tint=(3.2, 3.2, 3.4)); [cb('orail', u, e*.26, 0, .06, .06, .24, 0) for e in (-1, 1)]; bb('orail', u-.12, -.33, 0, u+.12, .33, .03, 0)
+        for e in (0, 1):
+            u = L if e else 0; s = 1 if e else -1; bb('orubber', *sorted((u, u+s*.034))[:1], -.25, .3, sorted((u, u+s*.034))[1], .25, .75, 0); [bb('ogris', min(u+s*.03, u+s*.05), -.25, .33+k*.1, max(u+s*.03, u+s*.05), .25, .37+k*.1, 0, **W) for k in range(4)]
 # ---------- caisses et mobilier ----------
 def ocrate(x, y, z, a=0, sx=1.2, sy=.9, sz=.9):
     with at(x, y, z, a):
@@ -281,15 +330,35 @@ def rack(x, y, a=0, w=2.7, levels=3, step=1.35, d=1., z=.02, fill=.85):
             bb('orail', -w/2, -d/2, zz-.03, w/2, d/2, zz, 0)
             for i in (-.5, .5):
                 if r.random() < fill: ocrate(i*w*.48, 0, zz, r.uniform(-3, 3), w*.42, d*.88, r.choice((.7, .9)))
-def server(x, y, a=0, z=.02):
-    with at(x, y, z, a): bb('odark', -.4, -.45, 0, .4, .45, 2.1, .02); [bb('oblue' if (i*7+int(x*10)) % 3 else 'owarm', -.3, -.462, .25+i*.2, r.uniform(-.1, .25), -.45, .275+i*.2, 0) for i in range(9)]
-def sofa(x, y, a=0, w=2., z=.02):
-    with at(x, y, z, a): bb('ofabric', -w/2, -.4, .12, w/2, .4, .42, .06); bb('ofabric', -w/2, .25, .4, w/2, .45, .85, .06); [bb('ofabric', s*w/2, -.4, .3, s*(w/2-.18), .4, .62, .05) for s in (-1, 1)]
-def counter(x, y, a=0, w=3.6, z=.02):
-    with at(x, y, z, a): bb('odark', -w/2, -.35, 0, w/2, .05, 1.08, .03); bb('owhitep', -w/2-.05, -.42, 1.08, w/2+.05, .1, 1.14, .02); bb('oblue', -w/2+.1, -.365, .2, w/2-.1, -.35, .25, 0); pic('osign', 0, -.362, .38, 1.7, .53, SIGN['wide']); bb('owhitep', -w/2, .05, .74, w/2, .6, .79, .01); [monitor(u, .4, .79, 7 if u < 0 else 13, .55, 180) for u in (-w/4, w/4)]
-def lockers(x, y, a=0, n=4, z=.02):
+def server(x, y, a=0, z=.02):      # baie : châssis, neuf tiroirs en retrait, voyants, poignées, grilles latérales
     with at(x, y, z, a):
-        for i in range(n): bb('ogris', i*.5, -.25, .05, i*.5+.48, .25, 2., .015, tint=(1.3, 1.4, 1.6)); bb('orail', i*.5+.36, -.265, .95, i*.5+.4, -.25, 1.15, 0); [bb('orail', i*.5+.1, -.256, 1.6+k*.07, i*.5+.38, -.25, 1.63+k*.07, 0) for k in range(3)]
+        bb('odark', -.4, -.4, 0, .4, .45, 2.1, .02); [bb('odark', e*.37-.03, -.455, .02, e*.37+.03, -.39, 2.09, 0) for e in (-1, 1)]; bb('odark', -.35, -.455, 1.98, .35, -.39, 2.09, 0); bb('odark', -.35, -.455, .02, .35, -.39, .12, 0); bb('oblue', -.3, -.462, 2.03, .3, -.452, 2.045, 0)
+        for i in range(9):
+            v, q = .15+i*.203, r.uniform(-.1, .25); bb('ogris', -.33, -.432, v, .33, -.39, v+.18, 0, tint=(.34, .34, .38) if i % 3 else (.6, .6, .65)); bb('oblue' if (i*7+int(x*10)) % 3 else 'owarm', -.28, -.44, v+.12, q-.02, -.43, v+.14, 0); bb('orail', .24, -.452, v+.03, .275, -.43, v+.15, 0, tint=(6, 6, 6.4))
+def sofa(x, y, a=0, w=2., z=.02):      # canapé : cadre d'acier sur pieds, assises et dossiers séparés, accoudoirs galbés
+    with at(x, y, z, a):
+        F, C = dict(tint=(.7, .7, .75)), dict(tint=(1.25, 1.25, 1.35)); [cb('orail', i*(w/2-.1), j*.3, 0, .05, .05, .12, 0, tint=(6, 6, 6)) for i in (-1, 1) for j in (-1, 1)]; bb('orail', -w/2+.02, -.38, .1, w/2-.02, .42, .14, 0, tint=(3, 3, 3)); bb('ofabric', -w/2, -.39, .14, w/2, .43, .28, .03, **F); n = max(2, round((w-.36)/.75)); g = (w-.38)/n
+        for i in range(n):
+            u = -w/2+.19+i*g; bb('ofabric', u+.006, -.41, .285, u+g-.006, .24, .44, .045, **C)
+            with at(u, 0, 0, 90): extrude('ofabric', [(.2, .44), (.42, .42), (.46, .8), (.42, .86), (.34, .86), (.29, .81)], -g+.006, -.006, **C); extrude('ofabric', [(.262, .56), (.279, .56), (.299, .7), (.28, .7)], -g+.1, -.1, **F)
+        for s in (-1, 1): a0, b0 = sorted((s*(w/2-.18), s*w/2)); extrude('ofabric', [(a0, .27), (b0, .27), (b0, .57), (b0-.05, .63), (a0+.05, .63), (a0, .57)], -.4, .43, **F); bb('orail', a0+.05, -.408, .3, b0-.05, -.395, .54, 0, tint=(2, 2, 2))
+def table_basse(x, y, a=0, z=.02):      # table basse : plateau à angles coupés, dalle de verre noir sertie, piètement en U et tablette
+    with at(x, y, z, a):
+        P = octo(-.6, -.4, .6, .4, .07); band('owhitep', P, [(-.02, .315), (0, .325), (0, .355), (-.015, .37)]); tess('owhitep', [offset(P, -.015)], .37); tess('owhitep', [offset(P, -.02)], .315, False); bb('oblack', -.36, -.24, .36, .36, .24, .376, 0); bb('oblue', -.36, -.25, .36, .36, -.24, .374, 0)
+        for e in (-1, 1): bb('orail', e*.46-.025, -.32, 0, e*.46+.025, .32, .03, 0, tint=(3, 3, 3)); [bb('orail', e*.46-.025, f*.3-.02, .03, e*.46+.025, f*.3+.02, .32, 0, tint=(3, 3, 3)) for f in (-1, 1)]
+        bb('odark', -.44, -.28, .1, .44, .28, .13, 0); bb('owhitep', -.3, -.18, .13, -.05, .16, .15, 0, tint=(.7, .75, .9)); bb('olaq', -.28, -.14, .15, -.04, .18, .165, 0, tint=(.10, .16, .30)); lathe('owhitep', .46, .2, .37, [(.035, 0), (.04, .09), (.034, .09), (.03, .02), (0, .02)], 8)
+def counter(x, y, a=0, w=3.6, z=.02):      # comptoir d'accueil : façade à panneaux en relief, enseigne en retrait, plinthe, plateau à nez d'acier
+    with at(x, y, z, a):
+        bb('odark', -w/2, -.31, .1, w/2, .05, 1.08, .02); bb('orubber', -w/2+.05, -.27, 0, w/2-.05, .02, .1, 0); bb('owhitep', -w/2-.05, -.42, 1.1, w/2+.05, .1, 1.14, .012); bb('orail', -w/2-.02, -.4, 1.07, w/2+.02, .08, 1.1, 0, tint=(4, 4, 4.2)); bb('oblue', -w/2+.1, -.365, .13, w/2-.1, -.31, .16, 0); n = max(1, round((w/2-1.)/.45)); g = (w/2-1.02)/n
+        for s in (-1, 1): [bb('ogris', *((lambda p, q: (min(p, q), -.35, .2, max(p, q), -.31, 1.03))(s*(1.02+i*g+.015), s*(1.02+(i+1)*g-.015))), 0, tint=(.8, .8, .86)) for i in range(n)]
+        bb('odark', -.97, -.355, .3, .97, -.31, .98, 0); bb('oblue', -.9, -.36, .335, .9, -.354, .35, 0); pic('osign', 0, -.362, .4, 1.7, .53, SIGN['wide']); bb('owhitep', -w/2, .05, .74, w/2, .6, .79, .01); [bb('odark', e*(w/2-.04)-.04, .05, 0, e*(w/2-.04)+.04, .56, .74, 0) for e in (-1, 1)]; [monitor(u, .4, .79, 7 if u < 0 else 13, .55, 180) for u in (-w/4, w/4)]
+def lockers(x, y, a=0, n=4, z=.02):      # casiers : portes en creux à deux compartiments, ouïes, serrure à voyant, porte-étiquette
+    with at(x, y, z, a):
+        bb('orail', 0, -.2, 0, n*.5-.02, .24, .07, 0); bb('ogris', 0, -.22, .07, n*.5-.02, .25, 2., 0, tint=(.75, .78, .86)); bb('ogris', -.01, -.262, 1.97, n*.5-.01, .25, 2.02, 0, tint=(1.1, 1.15, 1.3))
+        for i in range(n):
+            u = i*.5
+            for z0, z1 in ((.1, 1.0), (1.04, 1.94)):
+                bb('ogris', u+.015, -.25, z0, u+.465, -.22, z1, 0, tint=(1.25, 1.32, 1.5)); bb('ogris', u+.06, -.256, z0+.07, u+.34, -.25, z1-.26, 0, tint=(1.0, 1.05, 1.2)); [bb('orail', u+.1, -.257, z1-.2+k*.045, u+.3, -.25, z1-.18+k*.045, 0) for k in range(3)]; bb('orail', u+.375, -.27, z0+.36, u+.435, -.25, z0+.54, 0); bb('oblue' if (i+int(z0)) % 3 else 'ored', u+.395, -.274, z0+.49, u+.415, -.27, z0+.51, 0)
 def dna(x, y, z, h=2.6, R=.36, m='oholo'):
     n = 26; A = [[(x+R*math.cos(t*.42+p), y+R*math.sin(t*.42+p), z+h*t/n) for t in range(n+1)] for p in (0, math.pi)]
     for p in A: tube(m, p, .035, 5)
@@ -297,11 +366,28 @@ def dna(x, y, z, h=2.6, R=.36, m='oholo'):
 def lampbar(x, y, z, L=2.4, a=0, m='owhite', kind=None):
     with at(x, y, z, a): bb('orail', -L/2-.1, -.17, .04, L/2+.1, .17, .1, .02); [bb('orail', L*i/5-L/2-.008, -.1, -.035, L*i/5-L/2+.008, .1, 0, 0) for i in range(6)]; bb('orail', -L/2-.05, -.12, 0, L/2+.05, .12, .08, 0); bb(m, -L/2, -.1, -.02, L/2, .1, 0, 0)
     if kind: light(kind, x, y, z-.5)
-def ibc(x, y, a=0, z=0):
+_barrier = barrier
+def barrier(x, y, r_, L=2.6, paint=None, z=0):      # glissière de béton : anneaux de levage, joint d'about, bandes et réflecteurs
+    _barrier(x, y, r_, L, paint, z)
+    with at(x, y, z, r_):
+        [tube('orail', [(0, u-.07, .885), (0, u-.05, .95), (0, u+.05, .95), (0, u+.07, .885)], .014, 4, False, tint=(3, 3, 3)) for u in (-L*.3, L*.3)]
+        for e in (-1, 1):
+            [poly('oyellow' if i % 2 else 'orubber', (lambda q: q if e > 0 else q[::-1])([(e*.133, u, .56), (e*.133, u+.16, .56), (e*.112, u+.16, .76), (e*.112, u, .76)])) for i in range(6) for u in (-.48+i*.16,)]
+            bb('orail', -.09, e*L/2-.012, .3, .09, e*L/2+.012, .62, 0); [bb('owarm', e*.31-.008, u-.05, .07, e*.31+.008, u+.05, .11, 0) for u in (-L*.36, L*.36)]; [bb('orubber', e*.25-.08, u-.12, -.0, e*.25+.075, u+.12, .035, 0) for u in (-L*.25, L*.25)]
+def ibc(x, y, a=0, z=0):      # cuve sur palette : cage de tubes galvanisés, bidon translucide, bonde, vanne, plaque
     with at(x, y, z, a):
-        bb('orail', -.55, -.5, 0, .55, .5, .14, 0); bb('owhitep', -.5, -.45, .14, .5, .45, 1.05, .06)
-        for k in range(4): [bb('orail', -.54, s*.49-.012, .2+k*.27, .54, s*.49+.012, .23+k*.27, 0) for s in (-1, 1)]; [bb('orail', s*.54-.012, -.49, .2+k*.27, s*.54+.012, .49, .23+k*.27, 0) for s in (-1, 1)]
-def odrum(x, y, z=0, tint=(.10, .16, .30)): lathe('olaq', x, y, z, [(.28, 0), (.29, .02), (.285, .28), (.3, .3), (.285, .32), (.285, .56), (.3, .58), (.285, .6), (.29, .87), (.27, .88), (0, .86)], 14, tint=tint)
+        G = dict(tint=(7, 7, 7.4)); [bb('orail', -.55, u-.05, 0, .55, u+.05, .1, 0) for u in (-.44, 0, .44)]; bb('orail', -.55, -.5, .1, .55, .5, .14, 0, tint=(2.4, 2.4, 2.5)); bb('owhitep', -.485, -.435, .15, .485, .435, .98, .09, tint=(.82, .92, 1.))
+        [bb('orail', -.545, e*.48-.012, v, .545, e*.48+.012, v+.024, 0, **G) for e in (-1, 1) for v in (.2, .46, .72, .98)]; [bb('orail', e*.53-.012, -.49, v, e*.53+.012, .49, v+.024, 0, **G) for e in (-1, 1) for v in (.2, .46, .72, .98)]
+        [cb('orail', u, e*.465, .14, .024, .024, .87, 0, **G) for e in (-1, 1) for u in (-.52, -.31, -.1, .1, .31, .52)]; [cb('orail', e*.515, u, .14, .024, .024, .87, 0, **G) for e in (-1, 1) for u in (-.24, 0, .24)]
+        lathe('orubber', 0, 0, .975, [(.13, 0), (.13, .05), (.1, .065), (0, .065)], 12); [bb('orail', u-.02, -.48, .985, u+.02, .48, 1.005, 0, **G) for u in (-.27, .27)]
+        tube('orubber', [(-.18, -.42, .22), (-.18, -.495, .22)], .05, 8); bb('oyellow', -.25, -.498, .27, -.11, -.48, .295, 0); bb('odark', .0, -.497, .5, .42, -.476, .78, 0); pic('osign', .21, -.499, .52, .25, .25, SIGN['logo'])
+def odrum(x, y, z=0, tint=(.10, .16, .30)):      # fût : joncs, bande blanche, étiquette, couvercle serti à deux bondes
+    D = tuple(.62*c for c in tint); lathe('olaq', x, y, z, [(.27, .015), (.29, 0), (.3, .012), (.288, .03), (.286, .28), (.3, .295), (.3, .31), (.286, .325), (.286, .56), (.3, .575), (.3, .59), (.286, .605), (.286, .85), (.3, .862), (.3, .876), (.28, .882), (.27, .855), (0, .855)], 16, tint=D); lathe('olaq', x, y, z+.64, [(.288, 0), (.288, .13)], 16, tint=(.75, .30, .03))
+    t = math.atan2(-y, -x)      # étiquette tournée vers le centre de la carte
+    for q in (0, 2.6):
+        for u0, u1, v0, v1, R, c in ((-.42, .42, .35, .54, .289, (.62, .64, .68)), (-.36, .1, .49, .52, .291, (.03, .03, .04)), (-.36, .3, .44, .465, .291, (.03, .03, .04)), (-.36, .2, .39, .415, .291, (.03, .03, .04)), (.16, .36, .475, .53, .291, (.75, .30, .03))):
+            m = 3 if u1-u0 > .5 else 1; A = [t+q+u0+(u1-u0)*i/m for i in range(m+1)]; [poly('olaq', [(x+R*math.cos(a), y+R*math.sin(a), z+v0), (x+R*math.cos(b), y+R*math.sin(b), z+v0), (x+R*math.cos(b), y+R*math.sin(b), z+v1), (x+R*math.cos(a), y+R*math.sin(a), z+v1)], tint=c) for a, b in zip(A, A[1:])]
+    for q, R in ((t, .045), (t+2.8, .03)): lathe('orail', x+.18*math.cos(q), y+.18*math.sin(q), z+.855, [(R, 0), (R, .018), (0, .018)], 8, tint=(6, 6, 6))
 # ---------- véhicules ----------
 def wheel(x, y, z, R=.46, w=.32, s=1, lugs=True):
     M = T[-1] @ Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(90)*s, 4, 'X'); T.append(M); lathe('orubber', 0, 0, -w/2, [(R*.62, .03), (R*.7, 0), (R*.9, .01), (R*.97, .05), (R*.97, w-.05), (R*.9, w-.01), (R*.7, w), (R*.62, w-.03)], 24)
@@ -373,14 +459,103 @@ def jeep(x, y, a=0, z=0):      # 4x4 Orion, avant vers +x : caisse sombre, pare-
         # galerie, rampe de phares, antenne
         [bb('orail', u, -.67, 2.12, u+.05, .67, 2.16, 0) for u in (-1.9, -1.4, -.9, -.4, .05)]; bb('orubber', .14, -.66, 2.17, .4, .66, 2.29, .03); [(bb('oblack', .39, -.63+i*.212, 2.185, .405, -.435+i*.212, 2.275, 0), bb('owarm', .404, -.61+i*.212, 2.205, .412, -.455+i*.212, 2.255, 0)) for i in range(6)]
         ocrate(-1.35, -.02, 2.17, 90, .8, 1., .3); tube('orail', [(-2.05, .7, 2.05), (-2.12, .72, 2.95)], .008, 4)
-def truck(x, y, a=0, z=0):
+# ---------- camion ----------
+def prism(m, A, C, **k):      # volume entre un contour A et le même contour décalé C ; faces tournées vers l'extérieur, dos ouvert
+    A, C = [Vector(p) for p in A], [Vector(p) for p in C]; ca, cc = sum(A, Vector())/len(A), sum(C, Vector())/len(C)
+    def face(q, out): n = (q[1]-q[0]).cross(q[-1]-q[0]); poly(m, q if n.dot(out) > 0 else q[::-1], **k)
+    face(C, cc-ca)
+    for i in range(len(A)): j = (i+1) % len(A); face([A[i], A[j], C[j], C[i]], (A[i]+A[j]+C[i]+C[j])/4-(ca+cc)/2)
+CAB = ((1.06, 3.27, 1.08), (1.58, 3.31, 1.10), (1.68, 3.27, 1.10), (2.50, 2.97, 1.), (2.62, 2.88, .97), (2.72, 2.70, .86))      # cabine : (z, nez, demi-largeur) ; angles avant coupés
+CUT, CBACK = .22, 1.42
+def cab_at(z):
+    for (z0, x0, w0), (z1, x1, w1) in zip(CAB, CAB[1:]):
+        if z <= z1: break
+    t = (z-z0)/(z1-z0); return x0+(x1-x0)*t, w0+(w1-w0)*t
+def cab_plan(z, e=0.):       # contour horizontal décalé de e, de l'arrière droit à l'arrière gauche
+    x, w = cab_at(z); g = e*math.tan(math.pi/8); return [(CBACK, -w-e, z), (x-CUT+g, -w-e, z), (x+e, -w+CUT-g, z), (x+e, w-CUT+g, z), (x-CUT+g, w+e, z), (CBACK, w+e, z)]
+def cab_nose(m, s, y0, y1, z0, z1, e, e0=0., **k):       # bande posée sur la face avant puis sur l'angle coupé (y1 > 1 = tout l'angle)
+    F = lambda z, y, h: (cab_at(z)[0]+h, s*y, z)
+    c0 = min(cab_at(z)[1] for z in (z0, z1))-CUT; full = y1 > c0
+    G = lambda z, h: (cab_plan(z, h)[3][0], s*cab_plan(z, h)[3][1], z); H = lambda z, h, t: tuple(G(z, h)[i]+((cab_plan(z, h)[4][0], s*cab_plan(z, h)[4][1], z)[i]-G(z, h)[i])*t for i in range(3))
+    S = [[(lambda z, h: F(z, y0, h)), (lambda z, h: G(z, h) if full else F(z, y1, h))]]+([[G, lambda z, h: H(z, h, min(1, (y1-c0)/CUT))]] if full else [])
+    for a, b in S: prism(m, [f(z, e0) for f, z in ((a, z0), (b, z0), (b, z1), (a, z1))], [f(z, e) for f, z in ((a, z0), (b, z0), (b, z1), (a, z1))], **k)
+def cab_side(m, s, P, e, e0=0., **k): prism(m, [(x, s*(cab_at(z)[1]+e0), z) for x, z in P], [(x, s*(cab_at(z)[1]+e), z) for x, z in P], **k)      # relief sur le flanc
+def pane(P, w=.05, e=.022):      # vitre encastrée : joint en saillie, verre en retrait ; P = 4 points vus de l'extérieur, sens antihoraire
+    P = [Vector(p) for p in P]; n = (P[1]-P[0]).cross(P[-1]-P[0]).normalized(); c = sum(P, Vector())/4; I = []
+    for i in range(4): a, b = (P[i-1]-P[i]).normalized(), (P[(i+1) % 4]-P[i]).normalized(); I.append(P[i]+(a+b)*(w/max(.3, a.cross(b).length)))
+    for i in range(4):
+        j = (i+1) % 4; poly('orubber', [P[i]+n*e, P[j]+n*e, I[j]+n*e, I[i]+n*e]); poly('orubber', [P[i], P[j], P[j]+n*e, P[i]+n*e]); poly('orubber', [I[i]+n*e, I[j]+n*e, I[j]+n*.004, I[i]+n*.004])
+    poly('oblack', [p+n*.004 for p in I])
+def truck(x, y, a=0, z=0):      # porteur blindé Orion, avant vers +x : cabine avancée à angles coupés, calandre, optiques fines, portes, marchepieds
     with at(x, y, z, a):
+        G = dict(tint=(.108, .11, .126)); K2 = dict(tint=(.045, .046, .052)); C5 = dict(tint=(1.7, 1.7, 1.8)); ST = dict(tint=(3, 3, 3.1)); VI = dict(tint=(.30, .085, .62))
         bb('orail', -3.4, -.5, .6, 3.2, .5, .85, .02); bb('odark', -3.5, -1.15, .95, 1.2, 1.15, 3.1, .05); [bb('orail', -3.4+i*.75, s*1.15, 1., -3.34+i*.75, s*1.18, 3.05, 0) for i in range(7) for s in (-1, 1)]
-        loft('olaq', [(1.4, 1.1, 1.0, .6, 2.75), (2.5, 1.1, 1., .6, 2.7), (3.2, 1.08, 1., .6, 1.7), (3.4, 1.02, .95, .62, 1.55)], tint=(.16, .17, .19)); poly('oblack', [(3.17, -.9, 1.78), (3.17, .9, 1.78), (2.56, .9, 2.6), (2.56, -.9, 2.6)])
+        # coque
+        R = [cab_plan(q[0]) for q in CAB]
+        for p, q in zip(R, R[1:]): [poly('olaq', [p[j], p[(j+1) % 6], q[(j+1) % 6], q[j]], **G) for j in range(6)]
+        poly('olaq', R[-1], **G); poly('olaq', R[0][::-1], **K2)
+        # pare-brise en deux volets, vitres d'angle, capot d'essuie-glaces
+        for s in (-1, 1):
+            W = lambda q, v: (cab_at(v)[0], q, v); u0, u1 = .025, cab_at(1.74)[1]-CUT-.02; v1 = cab_at(2.45)[1]-CUT-.02
+            q = [W(s*u0, 1.74), W(s*u1, 1.74), W(s*v1, 2.45), W(s*u0, 2.45)]; pane(q if s > 0 else [q[i] for i in (1, 0, 3, 2)])
+            A, Z = cab_plan(1.80), cab_plan(2.43); L = lambda p, t: tuple(p[3][i]*(1-t)+p[4][i]*t for i in range(3)); q = [L(A, .16), L(A, .84), L(Z, .84), L(Z, .16)]; q = [(p[0], p[1]*s, p[2]) for p in q]; pane(q if s > 0 else [q[i] for i in (1, 0, 3, 2)], .03)
+            tube('orubber', [(3.32, s*.12, 1.7), (3.285, s*.3, 1.76), (3.17, s*.66, 2.07)], .012, 5); tube('orubber', [(3.285, s*.42, 1.755), (3.13, s*.72, 2.19)], .016, 4)
+        bb('orubber', 3.2, -.8, 1.655, 3.34, .8, 1.71, .018, **C5)
+        # visière et feux de gabarit
+        extrude('olaq', [(2.84, 2.5), (3.13, 2.455), (3.15, 2.49), (2.9, 2.6), (2.8, 2.62)], -.8, .8, tint=(.05, .051, .056)); [bb('owarm', 3.1, q-.05, 2.492, 3.14, q+.05, 2.507, 0) for q in (-.66, -.33, 0, .33, .66)]
+        # calandre : fond noir, cadre d'acier, lames, écusson
+        cab_nose('oblack', 1, -.5, .5, 1.13, 1.54, .012)
+        for q in ((-.55, .55, 1.09, 1.135), (-.55, .55, 1.525, 1.57), (-.55, -.5, 1.135, 1.525), (.5, .55, 1.135, 1.525)): cab_nose('orail', 1, *q, .055, **ST)
+        for i in range(6): v = 1.155+i*.063; k = cab_at(v)[0]; prism('orail', [(k, -.5, v), (k, .5, v), (k, .5, v+.034), (k, -.5, v+.034)], [(k+.05, -.5, v-.012), (k+.05, .5, v-.012), (k+.042, .5, v+.014), (k+.042, -.5, v+.014)], tint=(4.2, 4.2, 4.5))
+        cab_nose('orail', 1, -.15, .15, 1.19, 1.49, .062, **C5)
+        with at(cab_at(1.34)[0]+.07, 0, 1.215, 90): pic('osign', 0, 0, 0, .25, .25, SIGN['logo'])
+        for s in (-1, 1):
+            cab_nose('oblue', s, 0, 1.2, 1.605, 1.62, .012)      # filet bleu au-dessus de la calandre
+            # optiques : boîtier noir, filet de jour, deux projecteurs, clignotant d'angle
+            cab_nose('orubber', s, .585, 1.2, 1.1, 1.42, .03, **C5); cab_nose('oblack', s, .605, 1.08, 1.12, 1.4, .042); cab_nose('owhite', s, .62, 1.06, 1.366, 1.384, .05, .03)
+            for q in (.68, .81):
+                M = T[-1] @ Matrix.Translation((cab_at(1.23)[0]+.04, s*q, 1.24)) @ Matrix.Rotation(math.pi/2, 4, 'Y'); T.append(M); lathe('orail', 0, 0, 0, [(.056, 0), (.056, .022), (.044, .012)], 12, tint=(5, 5, 5)); lathe('owhitep', 0, 0, 0, [(.043, .006), (.022, .018)], 12, tint=(1.6, 1.6, 1.7)); lathe('owhite', 0, 0, 0, [(.022, .018), (0, .021)], 8); T.pop()
+            cab_nose('owarm', s, .74, 1.06, 1.15, 1.17, .05, .03)
+            # portière : joints creux, vitre, poignée, bande violette, écusson
+            D = [(1.56, 1.13), (2.98, 1.13), (2.99, 1.69), (2.69, 2.5), (1.56, 2.5)]
+            for i in range(5):
+                (p0, q0), (p1, q1) = D[i], D[(i+1) % 5]; l = math.hypot(p1-p0, q1-q0); nx, nz = -(q1-q0)/l*.013, (p1-p0)/l*.013; V = [0, *sorted(t for t in ((k-q0)/(q1-q0) for k in (1.58, 1.68) if q1 != q0) if 0 < t < 1), 1]      # joint coupé aux plis de la tôle
+                for a, b in zip(V, V[1:]): e = [(p0+(p1-p0)*t, q0+(q1-q0)*t) for t in (a, b)]; cab_side('oblack', s, [e[0], e[1], (e[1][0]+nx, e[1][1]+nz), (e[0][0]+nx, e[0][1]+nz)], .004)
+            q = [(x_, s*cab_at(z_)[1], z_) for x_, z_ in ((1.68, 1.75), (2.86, 1.75), (2.62, 2.42), (1.68, 2.42))]; pane(q if s < 0 else [q[i] for i in (1, 0, 3, 2)], .045)
+            cab_side('olaq', s, [(1.6, 1.555), (2.96, 1.555), (2.96, 1.61), (1.6, 1.61)], .006, **VI); cab_side('oblack', s, [(1.63, 1.4), (1.9, 1.4), (1.9, 1.51), (1.63, 1.51)], .006); y0, y1 = sorted((s*1.1, s*1.135)); bb('orail', 1.65, y0, 1.445, 1.88, y1, 1.475, .01, **ST)
+            with at(2.42, s*1.106, 1.245, 0 if s < 0 else 180): pic('osign', 0, 0, 0, .27, .27, SIGN['logo'])
+            [tube('orail', [(u, s*1.08, 1.2), (u, s*1.155, 1.24), (u, s*1.12, 2.02), (u, s*1.04, 2.06)], .015, 6, **ST) for u in (1.49,)]
+            # rétroviseur : deux bras, coque, glace vers l'arrière, répétiteur
+            [tube('orail', [(2.86, s*1.03, v), (2.98, s*1.27, v+.02)], .016, 6, **C5) for v in (1.95, 2.3)]; y0, y1 = sorted((s*1.2, s*1.4)); bb('orubber', 2.92, y0, 1.88, 3.06, y1, 2.4, .035, **C5); bb('oblack', 2.908, y0+.025, 1.91, 2.925, y1-.025, 2.37, 0); bb('owarm', 3.055, y0+.03, 1.95, 3.066, y1-.03, 1.965, 0)
+            # passage de roue anguleux et garde-boue
+            u = 2.4; A = [(u-.64, .5), (u-.56, .92), (u-.32, 1.08), (u+.32, 1.08), (u+.55, .92), (u+.6, .62)]; O = [(u-.74, .5), (u-.66, .99), (u-.37, 1.19), (u+.37, 1.19), (u+.66, .99), (u+.72, .62)]
+            for j in range(5): prism('orubber', [(p[0], s*.8, p[1]) for p in (A[j], A[j+1], O[j+1], O[j])], [(p[0], s*1.17, p[1]) for p in (A[j], A[j+1], O[j+1], O[j])], **C5)
+            y0, y1 = sorted((s*.52, s*.56)); bb('orubber', 1.7, y0, .55, 3.04, y1, 1.07, 0); y0, y1 = sorted((s*.8, s*1.15)); bb('orubber', 1.68, y0, .28, 1.7, y1, .55, 0)
+            # marchepieds
+            y0, y1 = sorted((s*.62, s*1.1)); bb('orubber', 1.24, y0, .46, 1.66, y1, 1.06, .02, **C5); y2, y3 = sorted((s*1.08, s*1.17))
+            for v in (.5, .78): bb('oblack', 1.28, *sorted((s*1.095, s*1.104))[:1], v+.05, 1.62, sorted((s*1.095, s*1.104))[1], v+.22, 0); bb('orail', 1.26, y2, v, 1.64, y3, v+.045, .008, **ST)
+            # réservoir cerclé, bouchon
+            tube('orail', [(-.78, s*.86, .7), (-.75, s*.86, .7), (1.05, s*.86, .7), (1.08, s*.86, .7)], [.2, .235, .235, .2], 14, tint=(2.6, 2.6, 2.75)); [tube('orubber', [(q-.03, s*.86, .7), (q+.03, s*.86, .7)], .247, 14) for q in (-.4, .7)]; tube('orail', [(.15, s*1.02, .84), (.15, s*1.08, .9)], .045, 8, **ST)
+            # pare-chocs : crochets et antibrouillards
+            y0, y1 = sorted((s*.62, s*.9)); bb('oblack', 3.36, y0, .66, 3.405, y1, .8, .01); bb('owhite', 3.4, y0+.03, .722, 3.412, y1-.03, .738, 0)
+            tube('olaq', [(3.36, s*.42, .75), (3.425, s*.42, .72), (3.425, s*.42, .6), (3.36, s*.42, .57)], .022, 6, tint=(.55, .03, .02)); bb('orail', 3.36, s*.42-.06, .53, 3.4, s*.42+.06, .79, .008, **ST)
+            # jonction : échappement vertical et flexibles
+            tube('orail', [(1.31, s*.92, 1.06), (1.31, s*.92, 2.78), (1.31, s*.97, 2.9)], .05, 8, **ST); tube('orubber', [(1.31, s*.92, 1.3), (1.31, s*.92, 2.3)], .07, 8, **C5)
+        [tube('olaq', [(1.42, q, 1.75), (1.33, q, 1.5), (1.29, q*1.3, 1.35), (1.2, q*1.2, 1.55)], .018, 5, tint=c) for q, c in ((-.2, (.5, .03, .02)), (0, (.03, .1, .45)), (.2, (.02, .02, .02)))]
+        # pare-chocs d'acier, sabot, nez bas
+        hull('orubber', [(3.03, [(1.05, .5), (1.12, .58), (1.12, .84), (1.08, .92)]), (3.2, [(1.02, .46), (1.1, .56), (1.1, .86), (1.05, .94)]), (3.38, [(.84, .46), (.9, .54), (.9, .86), (.86, .93)])], **C5)
+        A = [(2.95, -1.04), (3.02, -1.04), (3.24, -.84), (3.24, .84), (3.02, 1.04), (2.95, 1.04)]; prism('orubber', [(*p, .88) for p in A], [(*p, 1.075) for p in A]); bb('orail', 3.36, -.32, .55, 3.41, .32, .84, .015, tint=(2.2, 2.2, 2.3)); [bb('oblack', 3.405, -.26, .6+i*.07, 3.414, .26, .635+i*.07, 0) for i in range(3)]
+        prism('orail', [(3.0, -.8, .46), (3.0, .8, .46), (3.38, .8, .46), (3.38, -.8, .46)], [(3.0, -.7, .36), (3.0, .7, .36), (3.26, .7, .36), (3.26, -.7, .36)], **ST)
+        # déflecteur de toit et rampe
+        prism('olaq', [(1.45, -.84, 2.71), (2.5, -.8, 2.71), (2.5, .8, 2.71), (1.45, .84, 2.71)], [(1.3, -.78, 3.06), (1.62, -.7, 3.04), (1.62, .7, 3.04), (1.3, .78, 3.06)], **G)
+        for s in (-1, 1): tube('orail', [(2.3, s*.7, 2.72), (2.3, s*.7, 2.8)], .02, 5)
+        bb('oblack', 2.27, -.74, 2.79, 2.37, .74, 2.86, .012); [bb('owhite', 2.366, q-.13, 2.818, 2.374, q+.13, 2.832, 0) for q in (-.5, 0, .5)]
         for s in (-1, 1):
             for u in (-2.6, -1.5, 2.4): wheel(u, s*.95, .5, .5, .34, -s)
-            q = [(1.65, s*1.09, 1.65), (2.45, s*1.09, 1.65), (2.4, s*1.02, 2.5), (1.65, s*1.02, 2.5)]; poly('oblack', q if s < 0 else q[::-1]); bb('owhite', 3.36, s*.6, .85, 3.43, s*.95, 1.02, 0)
             with at(-1.15, s*1.19, 0, 0 if s < 0 else 180): pic('osign', 0, 0, 1.5, 3.2, 1., SIGN['wide'])
+_truck = truck
+def truck(x, y, a=0, z=0):      # le camion garde ses chanfreins fins
+    e = MINCE[0]; MINCE[0] = .07; _truck(x, y, a, z); MINCE[0] = e
 def forklift(x, y, a=0, z=.02, load=True):
     with at(x, y, z, a):
         O = 'oyellow'; hull(O, [(-1.12, [(.44, .4), (.5, .48), (.5, .98), (.44, 1.06)]), (-.95, [(.52, .32), (.57, .4), (.57, 1.04), (.5, 1.12)]), (-.38, [(.52, .3), (.57, .38), (.57, 1.02), (.5, 1.1)])]); hull(O, [(-.4, [(.52, .3), (.56, .36), (.56, .58), (.52, .62)]), (.5, [(.52, .3), (.56, .36), (.56, .58), (.52, .62)]), (.62, [(.5, .36), (.52, .4), (.52, .84), (.48, .9)])])
@@ -389,15 +564,31 @@ def forklift(x, y, a=0, z=.02, load=True):
         for e in (-1, 1): tube('orail', [(-.92, e*.48, 1.05), (-.72, e*.48, 2.1), (.36, e*.48, 2.1), (.58, e*.48, .88)], .035, 6); [cb('orail', .74, e*.34, .06, .1, .1, 2.35, .01), bb('orail', .86, e*.26-.06, .1, 1.95, e*.26+.06, .14, 0)]; tube('orail', [(.8, e*.12, .3), (.8, e*.12, 2.1)], .025, 6); bb('owhite', .55, e*.42-.06, 1.98, .62, e*.42+.06, 2.08, .01)
         [bb('orail', -.7+i*.2, -.48, 2.1, -.64+i*.2, .48, 2.13, 0) for i in range(6)]; [bb('orail', .72, -.38, v, .8, .38, v+.09, .01) for v in (.3, 1.2, 2.3)]; bb('orail', .8, -.45, .1, .86, .45, .2, 0); bb('orail', .8, -.45, .55, .86, .45, .64, 0); [bb('orail', .8, u-.02, .1, .85, u+.02, 1.2, 0) for u in (-.4, -.2, 0, .2, .4)]
         [wheel(u, e*.48, R, R, .22, -e, False) for u, R in ((-.78, .26), (.4, .32)) for e in (-1, 1)]; cb('owarm', -.6, 0, 2.13, .1, .1, .1, .02)
+        for e in (-1, 1):      # joints de capot, ouïes, marchepied, garde-boue
+            [bb('orubber', u-.006, e*.572-.004, .42, u+.006, e*.572+.004, 1.0, 0) for u in (-.42, -.94)]; [bb('orubber', -.9+i*.07, e*.572-.005, .84, -.86+i*.07, e*.572+.005, .98, 0) for i in range(6)]; bb('orubber', -.34, e*.5-.09, .24, .06, e*.5+.09, .28, 0); bb('orubber', -.4, e*.562-.005, .36, .48, e*.562+.005, .4, 0); bb('ored', -1.14, e*.46-.04, .94, -1.1, e*.46+.04, 1.0, 0)
+        [bb('orail', -.95, u-.02, 1.106, -.45, u+.02, 1.118, 0) for u in (-.36, .36)]; bb('orubber', .5, -.36, .62, .66, .36, .66, 0); bb('orail', .1, -.42, .86, .16, -.36, 1.04, 0)
         with at(-.68, -.575, .5): pic('osign', 0, 0, 0, .55, .17, SIGN['wide'])
         if load: ocrate(1.44, 0, .15, 90, 1.1, .9, .9)
-def wrapped(x, y, a=0, z=.02, h=1.1):       # palette sous film
-    with at(x, y, z, a): [bb('oyellow', -.55, e*.4-.05, 0, .55, e*.4+.05, .1, 0, tint=(.35, .3, .3)) for e in (-1, 0, 1)]; bb('oyellow', -.6, -.5, .1, .6, .5, .13, 0, tint=(.4, .34, .34)); bb('owhitep', -.54, -.44, .13, .54, .44, h, .07, tint=(.95, .97, 1.)); [bb('owhitep', -.55, -.45, v, .55, .45, v+.03, 0, tint=(1.2, 1.2, 1.2)) for v in np.arange(.3, h-.1, .26)]; bb('owhitep', .1, -.452, .5, .4, -.44, .72, 0, tint=(1.7, 1.7, 1.7))
+def wrapped(x, y, a=0, z=.02, h=1.1):       # palette filmée : planches, cartons visibles sous le film, cornières, sangles et étiquette
+    with at(x, y, z, a):
+        B, J = dict(tint=(.5, .55, .75)), random.Random(int(abs(x*31+y*17))); [bb('oyellow', -.55, e*.42-.05, 0, .55, e*.42+.05, .1, 0, **B) for e in (-1, 0, 1)]; [bb('oyellow', -.6+i*.2, -.5, .1, -.43+i*.2, .5, .13, 0, **B) for i in range(6)]
+        n = 3; g = (h-.15)/n
+        for k in range(n):
+            for i in range(2):
+                for j in range(2): e = J.uniform(0, .025); c = J.uniform(.82, 1.05); bb('owhitep', -.53+i*.532+e, -.43+j*.432+e, .132+k*g, -.002+i*.532-e, -.002+j*.432-e, .128+(k+1)*g, 0, tint=(.86*c, .66*c, .45*c))
+        for i in (-1, 1):
+            for j in (-1, 1): bb('owhitep', *((lambda p, q, s, t: (min(p, q), min(s, t), .13, max(p, q), max(s, t), h))(i*.48, i*.545, j*.435, j*.45)), 0, tint=(1.5, 1.55, 1.6)); bb('owhitep', *((lambda p, q, s, t: (min(p, q), min(s, t), .13, max(p, q), max(s, t), h))(i*.533, i*.545, j*.38, j*.45)), 0, tint=(1.5, 1.55, 1.6))
+        [bb('owhitep', -.548, -.452, v, .548, .452, v+.05, 0, tint=(1.35, 1.42, 1.5)) for v in (.24, .56, .88) if v < h-.1]; bb('owhitep', -.55, -.45, h-.03, .55, .45, h, 0, tint=(1.2, 1.26, 1.34)); [bb('orail', u-.02, -.456, .12, u+.02, .456, h+.006, 0) for u in (-.26, .26)]
+        for e in (-1, 1): bb('owhitep', *((-.02, -.46, .62, .2, -.45, .8) if e < 0 else (-.2, .45, .62, .02, .46, .8)), 0, tint=(1.8, 1.8, 1.8)); [bb('orubber', *((.0, -.463, .65+k*.045, .14+.03*(k % 2), -.46, .67+k*.045) if e < 0 else (-.17, .46, .65+k*.045, -.03, .463, .67+k*.045)), 0) for k in range(3)]
 def servante(x, y, a=0, z=.02):     # servante d'atelier
     with at(x, y, z, a):
         bb('oyellow', -.45, -.25, .12, .45, .25, .92, .025); bb('orubber', -.47, -.27, .92, .47, .27, .96, .01); [bb('orail', -.42, -.262, .16+i*.125, .42, -.25, .27+i*.125, .004) for i in range(6)]; [bb('owhitep', -.3, -.275, .23+i*.125, .3, -.262, .245+i*.125, 0) for i in range(6)]; [lathe('orubber', u, v, 0, [(.04, 0), (.06, .03), (.06, .09), (.04, .12)], 8) for u in (-.36, .36) for v in (-.17, .17)]; tube('orail', [(.47, -.2, .82), (.55, -.2, .85), (.55, .2, .85), (.47, .2, .82)], .015, 5)
         bb('olaq', -.3, -.1, .96, -.02, .1, 1.1, .02, tint=(.42, .03, .02)); tube('orail', [(.1, -.1, .975), (.35, .08, .975)], .012, 5); lathe('orail', .25, -.12, .96, [(.03, 0), (.03, .12), (.015, .14), (0, .14)], 8)
-def tyres(x, y, n=4, z=.02): [lathe('orubber', x+r.uniform(-.03, .03), y+r.uniform(-.03, .03), z+i*.3, [(.28, .02), (.36, 0), (.45, .04), (.47, .1), (.47, .2), (.45, .26), (.36, .3), (.28, .28), (.28, .02)], 20) for i in range(n)]
+def tyres(x, y, n=4, z=.02):      # pile de pneus à crampons
+    for i in range(n):
+        u, v = x+r.uniform(-.03, .03), y+r.uniform(-.03, .03); lathe('orubber', u, v, z+i*.3, [(.28, .02), (.36, 0), (.44, .03), (.455, .08), (.455, .22), (.44, .27), (.36, .3), (.28, .28), (.28, .02)], 18)
+        for k in range(18):
+            with at(u, v, z+i*.3, k*20+i*7): bb('orubber', .44, -.045, .05 if k % 2 else .155, .475, .045, .145 if k % 2 else .25, 0, tint=(1.5, 1.5, 1.5))
 def shelf(x, y, a=0, w=1.8, z=.02, h=2.1):      # étagère de classeurs, dos au mur (+Y)
     with at(x, y, z, a):
         [bb('odark', e*w/2-.02, -.32, 0, e*w/2+.02, 0, h, .005) for e in (-1, 1)]; bb('odark', -w/2, -.02, 0, w/2, 0, h, 0); C_ = ((.12, .2, .42), (.5, .5, .52), (.35, .18, .03), (.06, .07, .08))
@@ -408,8 +599,12 @@ def shelf(x, y, a=0, w=1.8, z=.02, h=2.1):      # étagère de classeurs, dos au
                 if r.random() < .82: bb('olaq', u, -.28, zz+.025, u+e, -.04, zz+r.uniform(.24, .32), 0, tint=C_[r.randrange(4)])
                 u += e+.006
 def carpet(x0, y0, x1, y1, z=.028): bb('ofabric', x0, y0, .02, x1, y1, z+.012, .008, tint=(1.1, 1.1, 1.15)); [bb('ofabric', x0+.12, v, z+.012, x1-.12, v+.05, z+.015, 0, tint=(2.2, 2.4, 3.2)) for v in (y0+.12, y1-.17)]
-def portique(x, y, a=0, z=.02):     # portique de détection
-    with at(x, y, z, a): [bb('odark', e*1.02-.1, -.3, 0, e*1.02+.1, .3, 2.25, .04, tint=(1.3, 1.3, 1.4)) for e in (-1, 1)]; bb('odark', -1.12, -.3, 2.1, 1.12, .3, 2.35, .04, tint=(1.3, 1.3, 1.4)); [bb('oblue', e*.98-.035, f*.31-.012, .3, e*.98+.035, f*.31+.012, 2., 0) for e in (-1, 1) for f in (-1, 1)]; screen(5, .0, -.31, 2.14, .34, .16, False)
+def portique(x, y, a=0, z=.02):     # portique de détection : montants à panneaux, semelles, bandeau d'état, écran
+    with at(x, y, z, a):
+        D = dict(tint=(1.3, 1.3, 1.4)); bb('odark', -1.12, -.3, 2.1, 1.12, .3, 2.35, .04, **D); bb('orail', -.88, -.312, 2.16, -.3, -.298, 2.3, 0); bb('orail', .3, -.312, 2.16, .88, -.298, 2.3, 0); [bb('oblue', e*.6-.24, -.318, 2.22, e*.6+.24, -.31, 2.24, 0) for e in (-1, 1)]; screen(5, .0, -.31, 2.14, .34, .16, False)
+        for e in (-1, 1):
+            bb('odark', e*1.02-.1, -.3, 0, e*1.02+.1, .3, 2.25, .04, **D); bb('orail', e*1.02-.115, -.315, 0, e*1.02+.115, .315, .1, 0, tint=(2.6, 2.6, 2.8)); [bb('oblue', e*.98-.035, f*.31-.012, .3, e*.98+.035, f*.31+.012, 2., 0) for f in (-1, 1)]; i, o = e*.92, e*1.12
+            [bb('ogris', min(i, i-e*.012), -.22, v, max(i, i-e*.012), .22, v+.5, 0, tint=(.7, .7, .76)) for v in (.2, .76, 1.32)]; [bb('ogris', min(o, o+e*.012), -.22, v, max(o, o+e*.012), .22, v+.5, 0, tint=(.7, .7, .76)) for v in (.2, .76, 1.32)]; bb('oyellow', e*1.02-.103, -.303, .12, e*1.02+.103, .303, .18, 0)
 def holotable(x, y, a=0, z=.02, w=2.6, d=1.5):
     with at(x, y, z, a):
         hull('odark', [(-w/2, [(d*.36, 0), (d*.36, .2), (d/2, .72), (d/2, .86)]), (w/2, [(d*.36, 0), (d*.36, .2), (d/2, .72), (d/2, .86)])]); bb('orail', -w/2-.04, -d/2-.04, .86, w/2+.04, d/2+.04, .91, .012); poly('oscreen', [(-w/2+.1, -d/2+.1, .915), (w/2-.1, -d/2+.1, .915), (w/2-.1, d/2-.1, .915), (-w/2+.1, d/2-.1, .915)], [(3*.25+.004, 1-.25+.006), (1-.004, 1-.25+.006), (1-.004, 1-.006), (3*.25+.004, 1-.006)])
@@ -443,7 +638,9 @@ def panneau(x, y, a, k):      # tableau technique mural : -Y local vers la pièc
         bb('ogris', -.55, -.22, .7, .15, 0, 1.9, .03, tint=(1.4, 1.45, 1.5)); bb('oyellow', -.5, -.225, 1.76, .1, -.215, 1.82, 0); bb('oblue' if k else 'owarm', -.42, -.23, 1.45, -.3, -.215, 1.5, 0); [bb('orail', -.48, -.226, .8+i*.06, .08, -.215, .83+i*.06, 0) for i in range(5)]
         [tube('orail', [(-.4+i*.12, -.06, 1.9), (-.4+i*.12, -.06, 3.6)], .025, 5) for i in range(4)]
         bb('odark', .4, -.12, 1.1, .95, 0, 1.85, .02); screen(8+k, .675, -.125, 1.35, .46)
-def extincteur(x, y, z=.02): lathe('olaq', x, y, z, [(.09, 0), (.1, .03), (.1, .48), (.05, .56), (.03, .62), (0, .62)], 10, tint=(.45, .02, .015))
+def extincteur(x, y, z=.02):      # extincteur sur socle : bague, étiquette, tête, manomètre, poignée, flexible et diffuseur
+    lathe('orubber', x, y, z, [(.13, 0), (.13, .025), (.1, .035)], 10); lathe('olaq', x, y, z+.02, [(.088, 0), (.097, .02), (.097, .42), (.085, .47), (.045, .5), (.032, .51)], 12, tint=(.42, .018, .014)); lathe('olaq', x, y, z+.2, [(.0985, 0), (.0985, .15)], 12, tint=(.7, .7, .7)); lathe('olaq', x, y, z+.29, [(.0995, 0), (.0995, .035)], 12, tint=(.03, .03, .035)); lathe('orail', x, y, z+.52, [(.034, 0), (.034, .05), (.022, .06), (0, .06)], 8, tint=(8, 8, 8))
+    with at(x, y, z, math.degrees(math.atan2(y, x))+90): bb('orubber', -.012, -.12, .57, .012, .03, .585, 0); bb('orubber', -.012, -.13, .6, .012, .03, .618, 0); bb('orubber', -.012, .015, .56, .012, .035, .61, 0); tube('orubber', [(.03, 0, .55), (.1, 0, .54), (.125, 0, .44), (.115, 0, .2)], .012, 5, False); lathe('orubber', .115, 0, .1, [(.028, 0), (.016, .1), (.012, .12)], 7)
 def dedans(L, H, ops, i, led):       # murs techniques : panneaux sombres, gaines, grilles, écrans et néons verticaux dans les travées libres ; chemin de câbles en haut
     if H < 3.5: return
     top = max([o[1]+o[3] for o in ops]+[0]); z1 = H-.95
@@ -484,3 +681,28 @@ def anneau(x, y, z, R=1.6, m='owhite', kind='int'):      # couronne lumineuse su
 def lisere(P, d=1.25, w=.1): Q = offset(P, -d); [line(*a, *b, w, z=.03) for a, b in zip(Q, Q[1:]+Q[:1])]       # bande jaune de sécurité le long des murs
 def pilier(x, y, H, led='oblue'):      # poteau d'acier : semelle, ailes, néon et bande de chantier
     cb('odark', x, y, .02, .3, .3, H, .02); [bb('orail', x+e*.17-.02, y-.2, .02, x+e*.17+.02, y+.2, H, 0) for e in (-1, 1)]; cb('orail', x, y, .02, .52, .52, .05, .01); cb('oyellow', x, y, .1, .43, .43, .5, .01); [bb('orubber', x-.22, y-.22, .2+j*.16, x+.22, y+.22, .27+j*.16, 0) for j in range(3)]; [bb(led, x-.03, y+f*.155-.01, 1.2, x+.03, y+f*.155+.01, 2.6, 0) for f in (-1, 1)]
+# ---------- allègement : faces jamais visibles ----------
+def elague(loin='loin', creux=()):      # retire les faces noyées dans un volume plein ou posées à moins de 3 cm d'un sol ; creux = matières qui ne cachent rien
+    from mathutils.bvhtree import BVHTree
+    V, F = [], []
+    for m, P in B.items():
+        if m in K.VEGETAL or m in creux: continue
+        for q, *_ in P: F.append(range(len(V), len(V)+len(q))); V += q
+    arbre, n0, n1 = BVHTree.FromPolygons(V, F), 0, 0
+    def noye(o, n, t):      # dans un volume : trois rayons écartés rencontrent chacun un envers de face
+        for d in (n, (n+t*.6).normalized(), (n-t*.45+n.cross(t)*.5).normalized()):
+            h = arbre.ray_cast(o, d, 40.)
+            if h[0] is None or h[1].dot(d) <= .02: return False
+        return True
+    for m, P in B.items():
+        if m in K.VEGETAL or m in ('oglass', 'oglassv', 'ocrystal', 'orayon', 'otache', 'osea', 'ocity', 'omark'): continue
+        G = []
+        for f in P:
+            q = f[0]; n0 += len(q)-2; n = (q[1]-q[0]).cross(q[-1]-q[0]); c = sum(q, Vector())/len(q)
+            if n.length < 1e-9 or K.region(c) == loin: G.append(f); continue
+            n.normalize(); t = (q[1]-q[0]).normalized(); S = [c]+[p.lerp(c, .04) for p in q]+[((a+b)/2).lerp(c, .04) for a, b in zip(q, q[1:]+q[:1])]
+            sol = n.z < -.99 and all((h := arbre.ray_cast(p+n*.0008, n, .03))[0] is not None and h[1].z > .9 for p in S)
+            if sol or all(noye(p+n*.0015, n, t) for p in S): n1 += len(q)-2
+            else: G.append(f)
+        P[:] = G
+    print('CITY faces cachées retirées :', n1, 'triangles sur', n0)

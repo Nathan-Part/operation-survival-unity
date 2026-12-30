@@ -38,6 +38,7 @@
     <ui:VisualElement name="packs-opening" class="packs-fill packs-opening">
         <ui:Label name="packs-opening-title" class="packs-opening-title" picking-mode="Ignore" />
         <ui:Label name="packs-opening-credits" class="packs-opening-credits" picking-mode="Ignore" />
+        <ui:Label name="packs-legend-word" class="packs-legend-word" picking-mode="Ignore" />
         <ui:VisualElement name="packs-gifts" class="packs-gifts" picking-mode="Ignore" />
         <ui:VisualElement class="packs-opening-foot" picking-mode="Ignore">
             <ui:Button name="packs-finish" class="packs-button packs-finish">
